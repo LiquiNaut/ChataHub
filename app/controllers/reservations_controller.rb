@@ -10,7 +10,7 @@ class ReservationsController < ApplicationController
   end
 
   def new
-    @reservation = current_user.reservations.build(cabin: current_cabin)
+    @reservation = current_user.reservations.build(cabin: current_cabin, **prefill_params)
     authorize @reservation
   end
 
@@ -40,6 +40,11 @@ class ReservationsController < ApplicationController
   end
 
   private
+
+  # Dates picked in the calendar
+  def prefill_params
+    params.permit(:check_in, :check_out).to_h.symbolize_keys
+  end
 
   def reservation_params
     params.expect(reservation: %i[check_in check_out])

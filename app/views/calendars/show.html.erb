@@ -1,0 +1,19 @@
+<% content_for :title, "Kalendár · ChataHub" %>
+
+<%= render layout: "shared/page", locals: { active: :calendar } do %>
+  <%= tag.div class: "flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6",
+        data: { controller: "stay-picker",
+                stay_picker_taken_value: @calendar.taken_nights.map(&:iso8601).to_json,
+                stay_picker_price_value: current_cabin.price_per_person_night_cents,
+                stay_picker_url_value: new_reservation_path } do %>
+    <div class="flex min-w-0 flex-1 flex-col gap-4">
+      <h1 class="text-2xl font-bold md:hidden">Kalendár</h1>
+      <%= turbo_frame_tag "calendar", class: "flex flex-col gap-4",
+            data: { action: "turbo:frame-render->stay-picker#render" } do %>
+        <%= render "calendars/month", calendar: @calendar %>
+      <% end %>
+    </div>
+
+    <%= render "calendars/selection" %>
+  <% end %>
+<% end %>

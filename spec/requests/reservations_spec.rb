@@ -65,6 +65,12 @@ RSpec.describe "Reservations", type: :request do
       expect(response.body).to include("reservation[check_in]", "2,50 €")
     end
 
+    it "prefills the dates picked in the calendar" do
+      get new_reservation_path(check_in: "2027-03-01", check_out: "2027-03-04")
+
+      expect(response.body).to include('value="2027-03-01"', 'value="2027-03-04"')
+    end
+
     it "creates a confirmed reservation in the current cabin" do
       expect { post reservations_path, params: stay_params(3, 5) }.to change(user.reservations, :count).by(1)
 

@@ -1,0 +1,62 @@
+require "rails_helper"
+
+RSpec.describe "Calendar", type: :request do
+  let!(:cabin) { create(:cabin, price_per_person_night_cents: 250) }
+  let(:user) { create(:user, name: "Boris Gašparovič") }
+
+  it "redirects a signed-out visitor to the login page" do
+    get root_path
+
+    expect(response).to redirect_to(new_user_session_path)
+  end
+
+  describe "signed in" do
+    before { sign_in user }
+
+    it "is the home page and shows the current month" do
+      travel_to(Date.new(2027, 1, 10)) { get root_path }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Január 2027", 'data-date="2027-01-31"', 'id="calendar"')
+    end
+
+    it "shows another month" do
+      get calendar_path(month: "2027-03")
+
+      expect(response.body).to include("Marec 2027", "month=2027-02", "month=2027-04")
+    end
+
+    it "falls back to the current month for a bad month" do
+      travel_to(Date.new(2027, 1, 10)) { get calendar_path(month: "2027-13") }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Január 2027")
+    end
+
+    it "shows who has the dates, to everyone" do
+      jana = create(:user, name: "Jana Nováková")
+      create(:reservation, user: jana, cabin: cabin, check_in: Date.new(2027, 1, 20), check_out: Date.new(2027, 1, 23))
+      create(:reservation, user: user, cabin: cabin, check_in: Date.new(2027, 1, 25), check_out: Date.new(2027, 1, 26))
+
+      travel_to(Date.new(2027, 1, 10)) { get root_path }
+
+      expect(response.body).to include("Jana Nováková", "JN", "obsadené – Jana Nováková", "tvoja rezervácia", "20. – 23. 1. 2027")
+      expect(response.body).to include("2027-01-20", "2027-01-22")
+    end
+
+    it "leaves out cancelled stays" do
+      create(:reservation, cabin: cabin, check_in: Date.new(2027, 1, 20), check_out: Date.new(2027, 1, 23), status: :cancelled)
+
+      travel_to(Date.new(2027, 1, 10)) { get root_path }
+
+      expect(response.body).to include("V tomto mesiaci je chata voľná.")
+    end
+
+    it "disables past days" do
+      travel_to(Date.new(2027, 1, 10)) { get root_path }
+
+      expect(response.body).to match(/disabled="disabled"[^>]*data-date="2027-01-09"/)
+      expect(response.body).not_to match(/disabled="disabled"[^>]*data-date="2027-01-10"/)
+    end
+  end
+end

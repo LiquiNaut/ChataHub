@@ -1,0 +1,51 @@
+<%# locals: (calendar:) %>
+<section aria-labelledby="calendar-month" class="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-4 md:p-6">
+  <div class="flex items-center justify-between gap-3">
+    <%= link_to calendar_path(month: calendar.previous.strftime("%Y-%m")), data: { turbo_action: "advance" },
+          "aria-label": "Predchádzajúci mesiac", class: "inline-flex size-11 items-center justify-center rounded-xl border border-line hover:bg-subtle" do %>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    <% end %>
+    <h2 id="calendar-month" class="text-lg font-bold md:text-2xl"><%= l(calendar.month, format: "%B %Y") %></h2>
+    <%= link_to calendar_path(month: calendar.next.strftime("%Y-%m")), data: { turbo_action: "advance" },
+          "aria-label": "Nasledujúci mesiac", class: "inline-flex size-11 items-center justify-center rounded-xl border border-line hover:bg-subtle" do %>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    <% end %>
+  </div>
+
+  <div class="grid grid-cols-7 gap-1.5 md:gap-2">
+    <% %w[Po Ut St Št Pi So Ne].each do |weekday| %>
+      <span aria-hidden="true" class="text-center text-xs font-semibold text-muted md:text-left md:text-[13px]"><%= weekday %></span>
+    <% end %>
+    <% calendar.leading_blanks.times do %>
+      <span aria-hidden="true"></span>
+    <% end %>
+    <% calendar.days.each do |day| %>
+      <%= render "calendars/day", day:, calendar: %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-wrap gap-x-4 gap-y-2 text-[13px] font-medium text-muted">
+    <span class="flex items-center gap-1.5"><span class="size-3 rounded bg-occupied"></span>Obsadené</span>
+    <span class="flex items-center gap-1.5"><span class="size-3 rounded bg-mine"></span>Moja rezervácia</span>
+    <span class="flex items-center gap-1.5"><span class="size-3 rounded bg-accent"></span>Vybrané</span>
+    <span class="flex items-center gap-1.5"><span class="size-3 rounded border border-line bg-surface bg-linear-135 from-occupied from-50% to-transparent to-50%"></span>Deň odchodu – voľné na príchod</span>
+  </div>
+</section>
+
+<section class="flex flex-col gap-2">
+  <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">Kto je na chate</h3>
+  <% if calendar.stays.empty? %>
+    <p class="text-sm text-muted">V tomto mesiaci je chata voľná.</p>
+  <% end %>
+  <% calendar.stays.each do |stay| %>
+    <% mine = calendar_mine?(stay) %>
+    <div class="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5">
+      <span class="<%= class_names("flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold", mine ? "bg-mine text-mine-ink" : "bg-occupied text-occupied-ink") %>"><%= initials(stay.user.name) %></span>
+      <span class="flex min-w-0 flex-1 flex-col">
+        <span class="truncate text-[15px] font-semibold"><%= mine ? "Ty" : stay.user.name %></span>
+        <span class="text-xs text-muted"><%= t("reservations.nights", count: stay.nights) %> · <%= t("reservations.persons", count: stay.persons) %></span>
+      </span>
+      <span class="text-[13px] font-medium text-muted"><%= format_stay(stay.check_in, stay.check_out) %></span>
+    </div>
+  <% end %>
+</section>
