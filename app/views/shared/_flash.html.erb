@@ -1,5 +1,6 @@
 <% if notice || alert %>
-  <div class="mx-auto flex max-w-[1120px] flex-col gap-2 px-4 pt-4 md:px-6">
+  <%# Floats over content, no layout shift %>
+  <div class="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 md:bottom-6 md:items-end md:px-6">
     <% if notice %>
       <%= render "shared/flash_message", message: notice, role: "status", tone: "bg-mine text-mine-ink", timeout: 5000 %>
     <% end %>

@@ -69,6 +69,15 @@ class Reservation < ApplicationRecord
     cancelled! unless cancelled?
   end
 
+  # After check-in day, until due date
+  def no_show_markable?
+    confirmed? && Date.current > check_in && Date.current <= due_on
+  end
+
+  def mark_no_show!
+    no_show! unless no_show?
+  end
+
   # DB constraint catches concurrent bookings
   def save(...)
     super

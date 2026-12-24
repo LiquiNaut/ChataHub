@@ -278,6 +278,50 @@ RSpec.describe Reservation, type: :model do
     end
   end
 
+  describe "marking a no-show" do
+    let!(:reservation) { create(:reservation, check_in: Date.current + 2, check_out: Date.current + 4) }
+
+    it "is not possible until the check-in day, inclusive" do
+      expect(reservation).not_to be_no_show_markable
+      travel_to(Date.current + 2) { expect(reservation).not_to be_no_show_markable }
+    end
+
+    it "is possible from the day after check-in" do
+      travel_to(Date.current + 3) { expect(reservation).to be_no_show_markable }
+    end
+
+    it "is possible on the due date" do
+      travel_to(reservation.due_on) { expect(reservation).to be_no_show_markable }
+    end
+
+    it "is not possible after the due date" do
+      travel_to(reservation.due_on + 1) { expect(reservation).not_to be_no_show_markable }
+    end
+
+    it "is not possible for a cancelled reservation" do
+      reservation.cancel!
+
+      travel_to(Date.current + 3) { expect(reservation).not_to be_no_show_markable }
+    end
+
+    it "marks the reservation and keeps the dates taken" do
+      travel_to(Date.current + 3) { reservation.mark_no_show! }
+
+      expect(reservation.reload).to be_no_show
+      expect(build(:reservation, cabin: reservation.cabin, check_in: reservation.check_in,
+                                 check_out: reservation.check_out)).not_to be_valid
+    end
+
+    it "is idempotent" do
+      travel_to(Date.current + 3) do
+        reservation.mark_no_show!
+
+        expect { reservation.mark_no_show! }.not_to raise_error
+      end
+      expect(reservation.reload).to be_no_show
+    end
+  end
+
   describe "#due_on" do
     it "is 7 days after check-out" do
       reservation = build(:reservation, check_in: Date.new(2027, 7, 1), check_out: Date.new(2027, 7, 4))

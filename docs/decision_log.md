@@ -20,6 +20,25 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-24 — No-show: okno nadväzuje na zrušenie, termín ostáva obsadený
+**Typ:** Rozhodnuté · **PR:** #136 (issue #78)
+
+**Kontext:** Rezervujúci si označuje „neprišiel som“ (#78). Bolo treba určiť, odkedy to ide a či sa
+tým uvoľnia dni.
+
+**Rozhodnutie:**
+- „Neprišiel som“ ide **od dňa po príchode do splatnosti** (`check_out + 7`) vrátane. Do dňa príchodu
+  vrátane sa rezervácia ruší, takže sa okná neprekrývajú a v UI je vždy najviac jedna z akcií.
+- Označuje **iba rezervujúci**, ani owner/admin nie.
+- No-show **neuvoľňuje termín** — exclusion constraint vynecháva iba `cancelled`.
+
+**Dôvod:** Jedna akcia v danom čase je jasnejšia než dve s rovnakým výsledkom. No-show je záznam
+o minulom pobyte; uvoľňovať zvyšné noci počas pobytu by bol samostatný prípad, ktorý zatiaľ nikto
+nepotrebuje.
+**Kedy prehodnotiť:** ak bude treba počas pobytu uvoľniť zvyšné noci pre iných.
+
+---
+
 ## 2026-12-24 — Zrušenie do dňa príchodu, viac chát cez prepínač, rezervácie zatiaľ bez service objektu
 **Typ:** Rozhodnuté · **PR:** #135 (issue #77)
 

@@ -42,6 +42,38 @@ RSpec.describe ReservationPolicy do
     end
   end
 
+  permissions :no_show? do
+    it "lets the booker mark a no-show after the check-in day" do
+      travel_to(Date.current + 3) { expect(subject).to permit(booker, reservation) }
+    end
+
+    it "denies it until the check-in day, inclusive" do
+      travel_to(Date.current + 2) { expect(subject).not_to permit(booker, reservation) }
+    end
+
+    it "denies it after the due date" do
+      travel_to(reservation.due_on + 1) { expect(subject).not_to permit(booker, reservation) }
+    end
+
+    it "denies everyone else, owners and admins included" do
+      travel_to(Date.current + 3) do
+        [ other_member, owner, admin ].each { |user| expect(subject).not_to permit(user, reservation) }
+      end
+    end
+
+    it "denies it for a cancelled reservation" do
+      reservation.cancel!
+
+      travel_to(Date.current + 3) { expect(subject).not_to permit(booker, reservation) }
+    end
+
+    it "allows marking an already marked no-show again" do
+      travel_to(Date.current + 3) { reservation.mark_no_show! }
+
+      travel_to(reservation.due_on + 1) { expect(subject).to permit(booker, reservation) }
+    end
+  end
+
   describe "scope" do
     it "returns only the user's own reservations" do
       create(:reservation, user: other_member)

@@ -28,6 +28,18 @@ RSpec.describe "Reservations", type: :request do
       expect(response.body).not_to include("7. – 9. 6. 2027")
     end
 
+    it "groups cancelled stays below the active ones" do
+      create(:reservation, user: user, cabin: cabin, check_in: Date.new(2027, 5, 3), check_out: Date.new(2027, 5, 5),
+                           status: :cancelled)
+      create(:reservation, user: user, cabin: cabin, check_in: Date.new(2027, 6, 7), check_out: Date.new(2027, 6, 9))
+
+      travel_to(Date.new(2027, 4, 1)) { get reservations_path }
+
+      body = response.body
+      expect(body.index("7. – 9. 6. 2027")).to be < body.index("Zrušené")
+      expect(body.index("Zrušené")).to be < body.index("3. – 5. 5. 2027")
+    end
+
     it "labels cancelled stays as free of charge" do
       create(:reservation, user: user, cabin: cabin, status: :cancelled)
 
@@ -145,6 +157,44 @@ RSpec.describe "Reservations", type: :request do
       travel_to(Date.current + 4) { patch cancel_reservation_path(reservation) }
 
       expect(reservation.reload).to be_confirmed
+    end
+  end
+
+  describe "marking a no-show" do
+    let!(:reservation) { create(:reservation, user: user, cabin: cabin, check_in: Date.current + 3, check_out: Date.current + 5) }
+
+    it "lets the booker mark a no-show after the check-in day" do
+      sign_in user
+
+      travel_to(Date.current + 4) do
+        get reservations_path
+        expect(response.body).to include("Neprišiel si na pobyt?")
+
+        patch no_show_reservation_path(reservation)
+      end
+
+      expect(reservation.reload).to be_no_show
+      expect(response).to redirect_to(reservations_path)
+      expect(flash[:notice]).to eq("Rezervácia je označená ako „neprišiel som“ – bez poplatku.")
+    end
+
+    it "is not offered before check-in" do
+      sign_in user
+
+      get reservations_path
+      patch no_show_reservation_path(reservation)
+
+      expect(response.body).not_to include("Neprišiel si na pobyt?")
+      expect(reservation.reload).to be_confirmed
+    end
+
+    it "forbids an owner" do
+      sign_in create(:user, :owner)
+
+      travel_to(Date.current + 4) { patch no_show_reservation_path(reservation) }
+
+      expect(reservation.reload).to be_confirmed
+      expect(flash[:alert]).to eq("Na toto nemáš oprávnenie.")
     end
   end
 end
