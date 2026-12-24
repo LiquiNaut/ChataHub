@@ -21,7 +21,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 ---
 
 ## 2026-12-24 — Upgrade Ruby 4.0.9 → 4.0.10 (Ruby2Shell)
-**Typ:** Rozhodnuté · **PR:** # (issue #130)
+**Typ:** Rozhodnuté · **PR:** #131 (issue #130)
 
 **Kontext:** Brakeman 8.1.1 (bump kvôli `--ensure-latest`) hlási kritickú zraniteľnosť
 CVE-2026-132825 „Ruby2Shell“ v Ruby 4.0.0–4.0.9: pretečenie haldy pri zmene veľkosti písmen
