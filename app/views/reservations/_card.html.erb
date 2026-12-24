@@ -1,0 +1,16 @@
+<%# locals: (reservation:, can_cancel:) %>
+<article class="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+  <div class="flex items-start justify-between gap-3">
+    <div class="flex flex-col gap-0.5">
+      <span class="<%= class_names("text-[17px] font-bold", "text-muted": reservation.cancelled?) %>"><%= format_stay(reservation.check_in, reservation.check_out) %></span>
+      <span class="text-sm font-medium text-muted"><%= render "reservations/summary", reservation: %></span>
+    </div>
+    <span class="shrink-0"><%= render "reservations/status_badge", reservation: %></span>
+  </div>
+  <% if reservation.confirmed? %>
+    <span class="text-[13px] text-muted">Splatné do <%= l(reservation.due_on, format: :stay) %></span>
+  <% end %>
+  <% if can_cancel %>
+    <%= render "reservations/cancel_button", reservation:, class: ui_button_classes(:secondary, block: true) %>
+  <% end %>
+</article>

@@ -10,7 +10,14 @@ class ApplicationController < ActionController::Base
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
+  helper_method :current_cabin
+
   private
+
+  # One cabin for now, see decision log
+  def current_cabin
+    @current_cabin ||= Cabin.first!
+  end
 
   def configure_permitted_parameters
     devise_parameter_sanitizer.permit(:invite, keys: %i[name role])

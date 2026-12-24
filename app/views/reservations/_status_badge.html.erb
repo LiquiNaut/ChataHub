@@ -1,0 +1,6 @@
+<%# locals: (reservation:) %>
+<% if reservation.cancelled? %>
+  <%= ui_badge t("reservations.statuses.cancelled"), tone: :neutral %>
+<% elsif reservation.no_show? %>
+  <%= ui_badge t("reservations.statuses.no_show"), tone: :no_show %>
+<% end %>

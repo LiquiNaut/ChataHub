@@ -1,0 +1,3 @@
+<%# locals: (reservation:, class:) %>
+<%= button_to "Zrušiť", cancel_reservation_path(reservation), method: :patch, class:,
+      form: { data: { turbo_confirm: "Naozaj zrušiť rezerváciu #{format_stay(reservation.check_in, reservation.check_out)}? Termín sa uvoľní pre ostatných." } } %>

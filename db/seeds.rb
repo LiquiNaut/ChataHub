@@ -8,6 +8,13 @@
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
 
+# The cabin, every environment
+Cabin.find_or_create_by!(name: "Ondrášová") do |cabin|
+  cabin.location = "Veľké Uherce, Ondrášová"
+  cabin.capacity = 10
+  cabin.price_per_person_night_cents = 250
+end
+
 # Dev login
 if Rails.env.development?
   User.find_or_create_by!(email: "admin@chatahub.test") do |user|

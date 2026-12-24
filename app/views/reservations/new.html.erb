@@ -1,0 +1,36 @@
+<% content_for :title, "Nová rezervácia · ChataHub" %>
+
+<%= render layout: "shared/page", locals: { active: :reservations } do %>
+  <div class="flex flex-col gap-2">
+    <%= link_to "‹ Moje rezervácie", reservations_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
+    <h1 class="text-2xl font-bold md:text-[28px]">Nová rezervácia</h1>
+  </div>
+
+  <%= form_with model: @reservation, class: "flex max-w-xl flex-col gap-4" do |form| %>
+    <% @reservation.errors[:base].each do |message| %>
+      <p role="alert" class="rounded-xl bg-danger px-4 py-3 text-sm font-medium text-danger-ink"><%= message %></p>
+    <% end %>
+
+    <%= render layout: "shared/card", locals: { class: "flex flex-col gap-4" } do %>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <%= render "shared/field", form:, attribute: :check_in, label: "Príchod", type: :date_field,
+              min: Date.current, required: true,
+              error: @reservation.errors.full_messages_for(:check_in).first %>
+        <%= render "shared/field", form:, attribute: :check_out, label: "Odchod", type: :date_field,
+              min: Date.current + 1, required: true,
+              error: @reservation.errors.full_messages_for(:check_out).first %>
+      </div>
+      <p class="text-xs text-muted">V deň odchodu môže začať ďalší pobyt. Minimálne 1 noc.</p>
+    <% end %>
+
+    <%= render layout: "shared/card", locals: { class: "flex flex-col gap-3" } do %>
+      <div class="flex justify-between gap-4 text-sm text-muted">
+        <span>Cena za osobu a noc</span>
+        <span><%= format_money(current_cabin.price_per_person_night_cents) %></span>
+      </div>
+      <p class="text-xs text-muted">Deti sú zadarmo. Spolucestujúcich pridáme čoskoro.</p>
+      <%= form.submit "Rezervovať", class: ui_button_classes(:primary, block: true) %>
+      <p class="text-center text-xs text-muted">Zaplatiť treba najneskôr do 7 dní po pobyte.</p>
+    <% end %>
+  <% end %>
+<% end %>

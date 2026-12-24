@@ -1,0 +1,10 @@
+<%# locals: (active:) %>
+<div class="flex min-h-screen flex-col">
+  <div class="hidden md:block"><%= render "shared/desktop_header", items: main_navigation_items, active: %></div>
+
+  <main class="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-6 px-4 py-8 md:px-6">
+    <%= yield %>
+  </main>
+
+  <div class="sticky bottom-0 md:hidden"><%= render "shared/mobile_nav", items: main_navigation_items, active: %></div>
+</div>

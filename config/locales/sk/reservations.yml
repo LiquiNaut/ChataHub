@@ -1,16 +1,8 @@
 sk:
   activerecord:
     models:
-      user: "Používateľ"
       reservation: "Rezervácia"
     attributes:
-      user:
-        email: "E-mail"
-        name: "Meno"
-        phone: "Telefón"
-        password: "Heslo"
-        password_confirmation: "Potvrdenie hesla"
-        reset_password_token: "Odkaz na zmenu hesla"
       reservation:
         check_in: "Príchod"
         check_out: "Odchod"
@@ -24,7 +16,16 @@ sk:
               in_past: "nemôže byť v minulosti"
             check_out:
               after_check_in: "musí byť aspoň deň po príchode"
-  roles:
-    member: "Člen"
-    owner: "Majiteľ"
-    admin: "Admin"
+  reservations:
+    statuses:
+      confirmed: "Potvrdená"
+      cancelled: "Zrušená"
+      no_show: "Neprišiel som"
+    nights:
+      one: "%{count} noc"
+      few: "%{count} noci"
+      other: "%{count} nocí"
+    persons:
+      one: "%{count} osoba"
+      few: "%{count} osoby"
+      other: "%{count} osôb"
