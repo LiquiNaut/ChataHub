@@ -17,6 +17,7 @@
 #
 #  index_reservations_on_cabin_id  (cabin_id)
 #  index_reservations_on_user_id   (user_id)
+#  reservations_no_overlap         (cabin_id, daterange(check_in, check_out)) WHERE (status <> 1) USING gist
 #
 # Foreign Keys
 #
@@ -29,9 +30,13 @@ class Reservation < ApplicationRecord
 
   enum :status, { confirmed: 0, cancelled: 1, no_show: 2 }, default: :confirmed, validate: true
 
+  # Half-open [check_in, check_out)
+  scope :overlapping, ->(from, to) { where(check_in: ...to).where("check_out > ?", from) }
+
   validates :check_in, :check_out, presence: true
   validate :check_out_after_check_in
   validate :check_in_not_in_past, on: :create
+  validate :dates_available, unless: :cancelled?
 
   before_validation :snapshot_price, on: :create
   before_validation :compute_total
@@ -45,6 +50,21 @@ class Reservation < ApplicationRecord
   # Companions come in #91
   def persons
     1
+  end
+
+  # DB constraint catches concurrent bookings
+  def save(...)
+    super
+  rescue ActiveRecord::ExclusionViolation
+    add_overlap_error
+    false
+  end
+
+  def save!(...)
+    super
+  rescue ActiveRecord::ExclusionViolation
+    add_overlap_error
+    raise ActiveRecord::RecordInvalid, self
   end
 
   private
@@ -64,6 +84,17 @@ class Reservation < ApplicationRecord
     return if check_out > check_in
 
     errors.add(:check_out, :after_check_in)
+  end
+
+  def dates_available
+    return unless cabin && check_in && check_out
+
+    taken = Reservation.where(cabin: cabin).where.not(status: :cancelled).where.not(id: id).overlapping(check_in, check_out)
+    add_overlap_error if taken.exists?
+  end
+
+  def add_overlap_error
+    errors.add(:base, :overlap)
   end
 
   def check_in_not_in_past

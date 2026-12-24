@@ -18,6 +18,7 @@ sk:
     errors:
       models:
         reservation:
+          overlap: "Termín je už obsadený"
           attributes:
             check_in:
               in_past: "nemôže byť v minulosti"
