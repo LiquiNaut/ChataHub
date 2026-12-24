@@ -7,7 +7,8 @@ module UiHelper
     primary: "bg-primary text-primary-ink font-bold hover:brightness-95",
     secondary: "border border-line bg-surface text-ink hover:bg-subtle",
     ghost: "bg-transparent px-3 text-accent hover:bg-subtle",
-    danger: "bg-danger text-danger-ink hover:brightness-95"
+    danger: "bg-danger text-danger-ink hover:brightness-95",
+    danger_outline: "border border-line bg-surface text-danger-ink hover:bg-danger"
   }.freeze
 
   BADGE_TONES = {

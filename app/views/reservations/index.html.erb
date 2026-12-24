@@ -6,15 +6,14 @@
     <%= link_to "Nová rezervácia", new_reservation_path, class: ui_button_classes(:primary) %>
   </div>
 
-  <% if @upcoming.empty? && @past.empty? %>
+  <% if @sections.empty? %>
     <%= render layout: "shared/card", locals: { class: "flex flex-col gap-2" } do %>
       <p class="font-semibold">Zatiaľ nemáš žiadnu rezerváciu.</p>
       <p class="text-sm text-muted">Vyber si termín a chata je tvoja – kto skôr príde, ten skôr melie.</p>
     <% end %>
   <% else %>
     <div class="flex flex-col gap-3.5 md:hidden">
-      <% { "Nadchádzajúce" => @upcoming, "Minulé" => @past }.each do |heading, reservations| %>
-        <% next if reservations.empty? %>
+      <% @sections.each do |heading, reservations| %>
         <h2 class="mt-1 text-xs font-semibold uppercase tracking-wider text-muted"><%= heading %></h2>
         <% reservations.each do |reservation| %>
           <%= render "reservations/card", reservation: %>
@@ -33,11 +32,16 @@
             <th scope="col" class="border-b border-line px-5 py-3.5 text-right font-semibold">Akcie</th>
           </tr>
         </thead>
-        <tbody>
-          <% (@upcoming + @past).each do |reservation| %>
-            <%= render "reservations/row", reservation: %>
-          <% end %>
-        </tbody>
+        <% @sections.each do |heading, reservations| %>
+          <tbody>
+            <tr>
+              <th scope="colgroup" colspan="5" class="border-b border-subtle bg-subtle px-5 py-2 text-left text-xs font-semibold uppercase tracking-wider text-muted"><%= heading %></th>
+            </tr>
+            <% reservations.each do |reservation| %>
+              <%= render "reservations/row", reservation: %>
+            <% end %>
+          </tbody>
+        <% end %>
       </table>
     </div>
   <% end %>

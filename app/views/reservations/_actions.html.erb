@@ -2,12 +2,13 @@
 <% stay = format_stay(reservation.check_in, reservation.check_out) %>
 <% if !reservation.cancelled? && policy(reservation).cancel? %>
   <%= button_to "Zrušiť", cancel_reservation_path(reservation), method: :patch,
-        class: ui_button_classes(:secondary, block:),
+        class: ui_button_classes(:danger_outline, block:),
         form: { data: { turbo_confirm: "Termín #{stay} sa uvoľní pre ostatných.",
                         confirm_title: "Zrušiť rezerváciu?", confirm_accept: "Zrušiť rezerváciu" } } %>
 <% elsif !reservation.no_show? && policy(reservation).no_show? %>
   <%= button_to "Neprišiel som", no_show_reservation_path(reservation), method: :patch,
         class: ui_button_classes(:secondary, block:),
         form: { data: { turbo_confirm: "Pobyt #{stay} sa nebude platiť. Ak si už zaplatil, peniaze sa nevracajú.",
-                        confirm_title: "Neprišiel si na pobyt?", confirm_accept: "Áno, neprišiel som" } } %>
+                        confirm_title: "Neprišiel si na pobyt?", confirm_accept: "Áno, neprišiel som",
+                        confirm_tone: "primary" } } %>
 <% end %>

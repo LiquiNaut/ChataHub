@@ -2,8 +2,11 @@ class ReservationsController < ApplicationController
   def index
     authorize Reservation
     reservations = policy_scope(Reservation)
-    @upcoming = reservations.upcoming.to_a
-    @past = reservations.past.to_a
+    @sections = {
+      "Nadchádzajúce" => reservations.not_cancelled.upcoming,
+      "Minulé" => reservations.not_cancelled.past,
+      "Zrušené" => reservations.cancelled.order(check_in: :desc)
+    }.transform_values(&:to_a).reject { |_, list| list.empty? }
   end
 
   def new

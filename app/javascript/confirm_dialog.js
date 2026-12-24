@@ -7,7 +7,9 @@ Turbo.config.forms.confirm = (message, form) => {
 
   dialog.querySelector("[data-confirm-title]").textContent = form.dataset.confirmTitle || "Naozaj?"
   dialog.querySelector("[data-confirm-message]").textContent = message
-  dialog.querySelector("[data-confirm-accept]").textContent = form.dataset.confirmAccept || "Potvrdiť"
+  const accept = dialog.querySelector("[data-confirm-accept]")
+  accept.textContent = form.dataset.confirmAccept || "Potvrdiť"
+  accept.className = form.dataset.confirmTone === "primary" ? dialog.dataset.tonePrimary : dialog.dataset.toneDanger
   dialog.returnValue = ""
   dialog.showModal()
 

@@ -43,8 +43,9 @@
     <%= render layout: "shared/card", locals: { class: "flex flex-col gap-5" } do %>
       <div class="flex flex-wrap gap-3">
         <button type="button" class="<%= ui_button_classes(:primary) %>">Rezervovať</button>
-        <button type="button" class="<%= ui_button_classes(:secondary) %>">Zrušiť</button>
-        <button type="button" class="<%= ui_button_classes(:ghost) %>">Neprišiel som</button>
+        <button type="button" class="<%= ui_button_classes(:danger_outline) %>">Zrušiť</button>
+        <button type="button" class="<%= ui_button_classes(:secondary) %>">Neprišiel som</button>
+        <button type="button" class="<%= ui_button_classes(:ghost) %>">Zabudol si heslo?</button>
         <button type="button" class="<%= ui_button_classes(:danger) %>">Zrušiť rezerváciu</button>
         <button type="button" class="<%= ui_button_classes(:primary) %>" disabled>Nedostupné</button>
       </div>

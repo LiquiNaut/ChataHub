@@ -28,6 +28,18 @@ RSpec.describe "Reservations", type: :request do
       expect(response.body).not_to include("7. – 9. 6. 2027")
     end
 
+    it "groups cancelled stays below the active ones" do
+      create(:reservation, user: user, cabin: cabin, check_in: Date.new(2027, 5, 3), check_out: Date.new(2027, 5, 5),
+                           status: :cancelled)
+      create(:reservation, user: user, cabin: cabin, check_in: Date.new(2027, 6, 7), check_out: Date.new(2027, 6, 9))
+
+      travel_to(Date.new(2027, 4, 1)) { get reservations_path }
+
+      body = response.body
+      expect(body.index("7. – 9. 6. 2027")).to be < body.index("Zrušené")
+      expect(body.index("Zrušené")).to be < body.index("3. – 5. 5. 2027")
+    end
+
     it "labels cancelled stays as free of charge" do
       create(:reservation, user: user, cabin: cabin, status: :cancelled)
 
