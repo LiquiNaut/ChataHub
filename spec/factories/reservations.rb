@@ -17,6 +17,7 @@
 #
 #  index_reservations_on_cabin_id  (cabin_id)
 #  index_reservations_on_user_id   (user_id)
+#  reservations_no_overlap         (cabin_id, daterange(check_in, check_out)) WHERE (status <> 1) USING gist
 #
 # Foreign Keys
 #

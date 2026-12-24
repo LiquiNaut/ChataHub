@@ -17,6 +17,7 @@
 #
 #  index_reservations_on_cabin_id  (cabin_id)
 #  index_reservations_on_user_id   (user_id)
+#  reservations_no_overlap         (cabin_id, daterange(check_in, check_out)) WHERE (status <> 1) USING gist
 #
 # Foreign Keys
 #
@@ -146,6 +147,102 @@ RSpec.describe Reservation, type: :model do
     end
   end
 
+  describe "overlapping stays" do
+    let(:cabin) { create(:cabin) }
+    let!(:existing) { create(:reservation, cabin: cabin, check_in: Date.current + 10, check_out: Date.current + 13) }
+
+    def stay(from, to, **attrs)
+      build(:reservation, cabin: cabin, check_in: Date.current + from, check_out: Date.current + to, **attrs)
+    end
+
+    it "rejects a stay that overlaps an existing one" do
+      reservation = stay(11, 14)
+
+      expect(reservation).not_to be_valid
+      expect(reservation.errors[:base]).to include("Termín je už obsadený")
+    end
+
+    it "rejects a stay inside an existing one" do
+      expect(stay(11, 12)).not_to be_valid
+    end
+
+    it "allows check-in on the previous check-out day" do
+      expect(stay(13, 15)).to be_valid
+    end
+
+    it "allows check-out on the next check-in day" do
+      expect(stay(8, 10)).to be_valid
+    end
+
+    it "frees the dates when the existing stay is cancelled" do
+      existing.cancelled!
+
+      expect(stay(10, 13)).to be_valid
+    end
+
+    it "keeps the dates taken by a no-show" do
+      existing.update!(status: :no_show)
+
+      expect(stay(10, 13)).not_to be_valid
+    end
+
+    it "ignores stays in another cabin" do
+      expect(build(:reservation, check_in: Date.current + 10, check_out: Date.current + 13)).to be_valid
+    end
+
+    it "does not collide with itself on update" do
+      expect(existing.update(check_out: Date.current + 14)).to be(true)
+    end
+
+    context "when only the database catches the overlap" do
+      before { allow_any_instance_of(Reservation).to receive(:dates_available) }
+
+      it "save returns false with the same message" do
+        reservation = stay(11, 14)
+
+        expect(reservation.save).to be(false)
+        expect(reservation.errors[:base]).to include("Termín je už obsadený")
+      end
+
+      it "save! raises RecordInvalid" do
+        expect { stay(11, 14).save! }.to raise_error(ActiveRecord::RecordInvalid, /Termín je už obsadený/)
+      end
+
+      it "allows an overlap with a cancelled stay" do
+        existing.cancelled!
+
+        expect(stay(10, 13).save).to be(true)
+      end
+    end
+  end
+
+  describe "concurrent bookings" do
+    self.use_transactional_tests = false
+
+    after { [ Reservation, Cabin, User ].each(&:delete_all) }
+
+    it "lets only one of two simultaneous bookings through" do
+      cabin = create(:cabin)
+      users = create_list(:user, 2)
+      allow_any_instance_of(Reservation).to receive(:dates_available)
+      barrier = Concurrent::CyclicBarrier.new(2)
+
+      results = users.map do |user|
+        Thread.new do
+          ActiveRecord::Base.connection_pool.with_connection do
+            reservation = build(:reservation, user: user, cabin: cabin,
+              check_in: Date.current + 5, check_out: Date.current + 8)
+            barrier.wait
+            reservation.save
+          end
+        end
+      end.map(&:value)
+
+      expect(results).to contain_exactly(true, false)
+      expect(Reservation.count).to eq(1)
+    end
+  end
+
   describe "database" do
     it { should have_db_column(:check_in).of_type(:date).with_options(null: false) }
     it { should have_db_column(:check_out).of_type(:date).with_options(null: false) }
@@ -160,6 +257,13 @@ RSpec.describe Reservation, type: :model do
 
       expect { reservation.update_column(:check_out, reservation.check_in) }
         .to raise_error(ActiveRecord::StatementInvalid, /check_out_after_check_in/)
+    end
+
+    it "rejects overlapping stays with an exclusion constraint" do
+      reservation = create(:reservation)
+      copy = reservation.attributes.except("id", "created_at", "updated_at")
+
+      expect { Reservation.insert!(copy) }.to raise_error(ActiveRecord::ExclusionViolation, /reservations_no_overlap/)
     end
   end
 end
