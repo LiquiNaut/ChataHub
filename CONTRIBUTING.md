@@ -58,6 +58,16 @@ Work without an issue (e.g. Dependabot bumps) may omit the number.
 
 Keep branches short-lived — rebase or merge `master` in frequently to avoid drift.
 
+## Working on an issue
+
+Before writing code:
+
+1. **Check** it isn't done already: closed issues and PRs, `docs/decision_log.md`, the code.
+2. **Analyse**: read the issue, the domain rules and glossary in `CLAUDE.md`, the related code and
+   `docs/review_rules.md`.
+3. **Propose** the steps and list open questions in the issue or PR. Agree on them first.
+4. **Code**, test first for domain logic (TDD).
+
 ## Commit messages — Conventional Commits
 
 Format: `<type>(<optional scope>): <description>`

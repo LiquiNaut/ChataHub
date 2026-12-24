@@ -27,28 +27,51 @@ Invariants every feature must respect (details and open questions in the project
   invite people, cancel others' reservations, block dates), `admin` (also manages roles). Never name
   a role `user`.
 - Reservations are **auto-confirmed** (first come, first served), **minimum 1 night**.
-- Stay dates are a **half-open range `[check_in, check_out)`** — check-out day may be the next guest's
+- Stay dates are a **half-open range `[check_in, check_out)`** — check-out day may be the next stay's
   check-in day. Overlaps are prevented by a **DB exclusion constraint**, not only a model validation.
-- Price is **€2.50 per person per night** — persons = the reserving member + selected family members
-  + extra adult guests without an account; **children are free** (mentioned in the note). Computed
+- Price is **€2.50 per person per night** — persons = the booker + companions + guests (adults
+  without an account); **children are free** (mentioned in the note). Computed
   server-side; store money as **integer cents**, never floats.
-- A reservation records **who is going** (family members + extra adult guest count) and an optional
-  **note**. Names, companions and notes are **visible to all members** (closed family group).
+- A reservation records **who is going** (companions + guest count) and an optional
+  **note**. Names, companions and notes are **visible to all users** (closed family group).
 - **Nástenka** (board) = notes with author (owners can pin) + a supplies checklist. No comments or
   reactions.
-- **No refunds**: a guest may cancel, but a payment is never returned.
-- **Payment timing:** the guest may pay at booking but doesn't have to; payment is due **7 days after
+- **No refunds**: the booker may cancel, but a payment is never returned.
+- **Payment timing:** the booker may pay at booking but doesn't have to; payment is due **7 days after
   `check_out`**. An overdue unpaid reservation blocks creating new ones.
 - **Only the system marks a payment as paid** (provider webhook / bank API, verified + idempotent) —
   no role, not even admin, has a "mark as paid" action.
 - **Cancelled reservations and no-shows are not charged**; a payment already made is never refunded.
-  The guest marks their own reservation `no_show` (after check-in, until the payment due date).
+  The booker marks their own reservation `no_show` (after check-in, until the payment due date).
 - **Payment providers** sit behind a strategy interface (`Payments::*Strategy`): **Stripe in test
   mode** now; later a **bank transfer to a Fio banka account**, auto-matched by variable symbol
   (= reservation ID) from the free Fio API in a Sidekiq job. Never use Stripe live keys in dev/test.
 - Calendar sync is a per-user secret **iCal (.ics) feed** (`icalendar` gem), not a calendar API.
 
 See the "Technické rozhodnutia" section of `docs/chatahub_project_plan.md` for the how.
+
+## Glossary
+
+One meaning per term. Code uses the English term, UI and Slovak docs the Slovak one.
+
+| Code | SK (UI, docs) | Meaning |
+| --- | --- | --- |
+| `User`, user | používateľ | Any invited account. Not "member". |
+| `member` / `owner` / `admin` | člen / majiteľ / admin | Values of `User#role` only. |
+| booker (`reservation.user`) | rezervujúci | Who made the reservation: pays, cancels, marks `no_show`. |
+| companion (`ReservationCompanion`) | spolucestujúci | Another `User` going on the stay (#91). |
+| guest (`extra_guests_count`) | hosť | Adult without an account, only counted. Never a `User`. |
+| child | dieťa | Free, only in the note, never counted. |
+| persons | osoby | booker + companions + guests; the price basis. |
+| `Reservation` | rezervácia | A `stay` or a `block` (`kind`, #122). |
+| stay / block | pobyt / blokovanie | Booking by a user / dates closed by an owner. |
+| `check_in` / `check_out` | príchod / odchod | Dates of the half-open range `[check_in, check_out)`. |
+| nights | noci | `check_out - check_in`. |
+| `confirmed` / `cancelled` / `no_show` | potvrdená / zrušená / neprišiel | `Reservation#status`. |
+| `*_cents` | — | Money in integer cents (`price_per_person_night_cents`, `total_cents`). |
+| due date | splatnosť | `check_out` + 7 days. |
+| `Cabin`, `current_cabin` | chata | The cabin; code reaches it via `current_cabin` (#77). |
+| board | nástenka | Notes + supplies checklist. |
 
 ## Tech Stack
 
@@ -110,6 +133,8 @@ See the "Technické rozhodnutia" section of `docs/chatahub_project_plan.md` for 
 - **Dependabot version updates are off** until release (#107) — only security PRs arrive. So when
   `scan_ruby` fails because a new Brakeman is out (`--ensure-latest`), bump it by hand:
   `bundle update brakeman --conservative`. Re-enable `dependabot.yml` before the first deploy (M3).
+- **Review rules:** `docs/review_rules.md` collects lessons from code review (Pravidlo / Prečo / Vzor /
+  Anti-vzor). Read it before writing code and add a rule whenever review finds a repeatable mistake.
 - **Language:** project docs (`docs/*.md` — plan, decision log), issue bodies and PR descriptions
   are in **Slovak**; code, comments, README, issue/PR titles and commit messages are in **English**.
 
