@@ -14,6 +14,7 @@ module CalendarHelper
       "aria-pressed:border-transparent aria-pressed:bg-none aria-pressed:bg-accent aria-pressed:font-bold aria-pressed:text-on-accent",
       "data-end:border-2 data-end:border-accent data-end:font-bold disabled:cursor-default",
       "text-muted": day.past?,
+      "bg-subtle": day.past? && day.reservation,
       "bg-mine text-mine-ink": active && day.reservation && tone == "mine",
       "bg-occupied text-occupied-ink": active && day.reservation && tone == "occupied",
       "border border-line bg-surface": active && day.free?,
