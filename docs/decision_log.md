@@ -36,7 +36,7 @@ bumpy gemov stále riešime až pred deployom (#109).
 **Kedy prehodnotiť:** —
 
 ## 2026-12-24 — Rezervácia si ukladá cenu za osobu a noc, kontrola termínu aj v DB
-**Typ:** Rozhodnuté · **PR:** # (issue #75)
+**Typ:** Rozhodnuté · **PR:** #121 (issue #75)
 
 **Kontext:** Cena je 2,50 € za osobu a noc, no stĺpec `Cabin#price_per_night_cents` názvom
 naznačoval cenu za celú noc. Počet osôb pribudne až v #91.
