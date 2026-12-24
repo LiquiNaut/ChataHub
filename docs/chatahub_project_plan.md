@@ -106,7 +106,7 @@ Ako presne dosiahneme kľúčové funkcie. Prečo sme sa rozhodli tak, ako sme s
 
 ### 📅 Prekrývanie rezervácií (first come, first served)
 - Termín je **polootvorený interval `[check_in, check_out)`** – deň odchodu môže byť dňom príchodu
-  ďalšieho hosťa. Minimálne 1 noc (`check_out > check_in`).
+  ďalšieho pobytu. Minimálne 1 noc (`check_out > check_in`).
 - **Hlavná ochrana je v databáze** – exclusion constraint (vyžaduje rozšírenie `btree_gist`):
   `EXCLUDE USING gist (cabin_id WITH =, daterange(check_in, check_out) WITH &&) WHERE (status <> 1)`
   – zrušené rezervácie termín neblokujú (`status` je integer enum, `1` = `cancelled`).
@@ -133,7 +133,7 @@ Ako presne dosiahneme kľúčové funkcie. Prečo sme sa rozhodli tak, ako sme s
   udalostí s unikátnym ID – duplicitná udalosť sa preskočí), spracovanie v Sidekiq jobe.
 - **Zrušená rezervácia a „no-show“ (neprišiel) sa neplatia** – platba vzniká iba za uskutočnený
   pobyt. Ak bola zaplatená vopred, peniaze sa nevracajú (no refunds).
-- **No-show označuje hosť sám:** pri vlastnej nezrušenej rezervácii môže po `check_in` až do
+- **No-show označuje rezervujúci sám:** pri vlastnej nezrušenej rezervácii môže po `check_in` až do
   splatnosti kliknúť „neprišiel som“ → stav `no_show`, platba nevzniká. (Rodinná dôvera; nejde
   o označenie platby, iba o informáciu, že pobyt sa nekonal.)
 - **Platobná brána – Strategy pattern** (`Payments::*Strategy`):
@@ -142,6 +142,27 @@ Ako presne dosiahneme kľúčové funkcie. Prečo sme sa rozhodli tak, ako sme s
   2. **`BankTransferStrategy`** – neskôr: prevod na účet chaty vo **Fio banke**; Sidekiq job
      pravidelne sťahuje pohyby z (bezplatného) Fio API a páruje ich podľa **variabilného symbolu**
      (= ID rezervácie). 0 € poplatky, žiadne ručné označovanie.
+
+### 🔌 Volanie externých služieb (Stripe, Twilio, Fio, počasie)
+Jeden postup pre všetky integrácie. Do CLAUDE.md sa presunie pri prvej integrácii (M4).
+
+- **Konfigurácia** z `Rails.application.credentials`. Nič nenastavené → služba je zámerne vypnutá
+  (napr. SMS sa nepošle, v logu raz informácia). Nastavená iba časť → chyba už pri štarte aplikácie.
+- **Timeout pri každom volaní.** Stripe gem má predvolene open 30 s / read 80 s a **0 opakovaní** →
+  nastaviť kratšie timeouty a `Stripe.max_network_retries = 2` (s idempotency key). Pri `httparty`
+  vždy `timeout:`.
+- **Dve triedy chýb** v `app/services/<služba>/`:
+  - `*::Unavailable` – timeout, výpadok siete, 5xx, 429 → **opakuje sa** (`retry_on` v jobe),
+  - `*::Rejected` – ostatné 4xx → **neopakuje sa** (`discard_on` + `Rails.error.report`).
+  - Výnimka: **Fio** vracia `409` pri dotaze častejšie ako raz za 30 s → `Unavailable`.
+- **Kontrola odpovede:** pri ručných HTTP volaniach (Fio, počasie) sa skontroluje, že JSON má
+  očakávané kľúče a typy. Aj odpoveď 2xx, ktorá nesedí, je chyba. Stripe a Twilio SDK vracajú
+  hotové objekty, tam to netreba.
+- **Tajomstvá nie v URL.** Výnimka: Fio API má token v URL (tak je navrhnuté) → URL sa nesmie
+  dostať do logov ani do error trackera (`filter_parameters`, vlastná chybová hláška bez URL).
+- **Čo používateľ nepotrebuje hneď, beží v Sidekiq jobe** (SMS, sťahovanie pohybov z Fio, počasie).
+  Job neopakuje chybu, ktorú opakovanie neopraví.
+- **Testy:** WebMock/VCR, žiadne skutočné volania v testoch; spec pre timeout, 5xx, 4xx aj zlú odpoveď.
 
 ### ⚡ Živý kalendár obsadenosti
 - Kalendár mesiaca sa vykresľuje **na serveri** (partial); Stimulus iba na výber rozsahu dátumov –
