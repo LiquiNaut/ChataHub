@@ -108,12 +108,20 @@ Ako presne dosiahneme kľúčové funkcie. Prečo sme sa rozhodli tak, ako sme s
 - Termín je **polootvorený interval `[check_in, check_out)`** – deň odchodu môže byť dňom príchodu
   ďalšieho hosťa. Minimálne 1 noc (`check_out > check_in`).
 - **Hlavná ochrana je v databáze** – exclusion constraint (vyžaduje rozšírenie `btree_gist`):
-  `EXCLUDE USING gist (cabin_id WITH =, daterange(check_in, check_out) WITH &&) WHERE (status <> 'cancelled')`
-  – zrušené rezervácie termín neblokujú.
+  `EXCLUDE USING gist (cabin_id WITH =, daterange(check_in, check_out) WITH &&) WHERE (status <> 1)`
+  – zrušené rezervácie termín neblokujú (`status` je integer enum, `1` = `cancelled`).
 - **Race condition** (dvaja klikli naraz): validácia v modeli prejde obom, ale DB pustí iba jednu
   rezerváciu; druhá dostane `PG::ExclusionViolation` → zachytíme ju a ukážeme „termín je už obsadený“.
 - Validácia v modeli ostáva len kvôli peknej chybovej hláške, nie ako ochrana.
 - Test so súbežnými vláknami, ktorý dokáže, že vznikne iba jedna rezervácia.
+
+### 🔒 Blokovanie termínu (owner)
+- Owner/admin zablokuje termín (údržba, oprava, rodinná akcia) ako **rezerváciu s `kind: block`**
+  (`enum :kind, { stay: 0, block: 1 }`) – nie samostatná tabuľka.
+- Ten istý exclusion constraint tak stráži aj prekryv blokovania s pobytmi; samostatná tabuľka by
+  potrebovala vlastnú (a pri súbežnosti nespoľahlivú) kontrolu naprieč dvoma tabuľkami.
+- Blokovanie má cenu 0, nevzniká platba, nepočíta sa do splatnosti; dôvod je v poznámke.
+- Blokovanie cez existujúcu rezerváciu DB odmietne – owner ju musí najprv zrušiť (smie).
 
 ### 💳 Platby
 - **Časovanie:** rezervácia je potvrdená hneď. Zaplatiť sa dá hneď, ale nemusí; splatnosť je
@@ -280,13 +288,11 @@ registry:
 ```
 
 ### **CI/CD Pipeline**
-```yaml
-# .github/workflows/ci.yml
-- RSpec tests
-- Security scan (brakeman)
-- Code quality (rubocop)
-- Build & deploy
-```
+- **CI** (`.github/workflows/ci.yml`, beží) – pri každom PR a pushi na `master`: Brakeman,
+  `importmap audit`, RuboCop, RSpec proti Postgresu. Aplikáciu nespúšťa.
+- **CD** (M3, #123) – push release tagu `v*` → po zelenom CI build image do `ghcr.io` a
+  `kamal deploy` na VPS; HTTPS a prepnutie bez výpadku cez kamal-proxy, rollback `kamal rollback`.
+  Push na `master` bez tagu nič nenasadzuje.
 
 ---
 
