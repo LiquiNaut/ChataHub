@@ -52,6 +52,25 @@ constraint chráni dáta aj pri zápise mimo modelu.
 
 **Kedy prehodnotiť:** ak by cena závisela od sezóny alebo by deti mali zníženú cenu.
 
+## 2026-12-24 — Zamietnuté React knižnice komponentov (Base UI, shadcn/ui, Aceternity UI)
+**Typ:** Zamietnuté · **PR:** #125
+
+**Kontext:** Zvažovali sme populárne knižnice komponentov Base UI, shadcn/ui a Aceternity UI. Všetky
+tri sú pre React: Base UI sú neštylované primitívy, shadcn/ui hotové komponenty na Base UI / Radix,
+Aceternity animácie pre landing pages (časť platená).
+
+**Rozhodnutie:** Ostávame pri Hotwire + Tailwind 4 tokenoch a vlastných partials (`UiHelper`,
+`shared/*`, `/styleguide`). Zložitejšie prvky riešime natívne v prehliadači (`<dialog>`, atribút
+`popover`) a malými Stimulus controllermi. Zamietli sme aj Rails porty (RubyUI, shadcn-phlex – pridávajú
+Phlex a sú mladé; shadcn-rails – už sa aktívne nevyvíja).
+
+**Dôvod:** React by priniesol JS bundler a druhý spôsob vykresľovania vedľa Turbo, popieral by výhody
+Hotwire a skomplikoval Hotwire Native. Komponentov je málo a máme schválený vlastný dizajn (#88).
+
+**Kedy prehodnotiť:** ak by sme potrebovali veľa hotových komponentov → najprv
+[Basecoat](https://github.com/hunvreus/basecoat) (vzhľad shadcn v čistom HTML/CSS, bez Reactu),
+napojený na naše tokeny.
+
 ## 2026-10-31 — `rate_limit` z Rails 8 namiesto Rack::Attack a Devise `lockable`
 **Typ:** Rozhodnuté · **PR:** #118
 
