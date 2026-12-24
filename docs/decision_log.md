@@ -21,7 +21,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 ---
 
 ## 2026-12-24 — No-show: okno nadväzuje na zrušenie, termín ostáva obsadený
-**Typ:** Rozhodnuté · **PR:** # (issue #78)
+**Typ:** Rozhodnuté · **PR:** #136 (issue #78)
 
 **Kontext:** Rezervujúci si označuje „neprišiel som“ (#78). Bolo treba určiť, odkedy to ide a či sa
 tým uvoľnia dni.
