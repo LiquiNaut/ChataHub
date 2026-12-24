@@ -19,7 +19,7 @@ RSpec.describe "Authorization", type: :request do
     with_routing do |routes|
       routes.draw do
         devise_for :users
-        root "home#show"
+        root "calendars#show"
         get "forbidden" => "forbidden#show"
       end
 

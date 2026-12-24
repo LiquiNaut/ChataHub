@@ -16,6 +16,14 @@
     </div>
   <% end %>
 
+  <% if policy(:invitation).create? %>
+    <%= render layout: "shared/card", locals: { class: "flex flex-col gap-3" } do %>
+      <h2 class="text-lg font-bold">Rodina</h2>
+      <p class="text-sm text-muted">Nových členov pridáš pozvánkou e-mailom.</p>
+      <%= link_to "Pozvať člena", new_user_invitation_path, class: ui_button_classes(:secondary) + " md:self-start" %>
+    <% end %>
+  <% end %>
+
   <%= render layout: "shared/card", locals: { class: "flex flex-col gap-3" } do %>
     <h2 class="text-lg font-bold">Vzhľad</h2>
     <%= render "shared/theme_switcher" %>

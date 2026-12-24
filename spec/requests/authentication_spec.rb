@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Authentication", type: :request do
   let!(:user) { create(:user, email: "jano@example.com", password: "heslo-na-chatu") }
+  let!(:cabin) { create(:cabin) }
 
   describe "guest" do
     it "is redirected to the login page" do
@@ -37,7 +38,8 @@ RSpec.describe "Authentication", type: :request do
 
       expect(response).to redirect_to(root_path)
       follow_redirect!
-      expect(response.body).to include(user.name)
+      expect(response).to have_http_status(:ok)
+      expect(controller.current_user).to eq(user)
     end
 
     it "accepts the email in a different case with spaces" do

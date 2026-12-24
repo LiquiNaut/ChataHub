@@ -26,6 +26,7 @@ Rails.application.routes.draw do
   end
 
   resource :profile, only: :show
+  resource :calendar, only: :show
 
-  root "home#show"
+  root "calendars#show"
 end

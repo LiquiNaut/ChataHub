@@ -20,6 +20,28 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Kalendár ako domovská stránka, bez system testov zatiaľ
+**Typ:** Rozhodnuté · **PR:** #138 (issue #79)
+
+**Kontext:** Kalendár obsadenosti (#79) – kde bude, ako počíta stavy dní, ako JS vie o obsadenosti
+v iných mesiacoch a ako ho testovať.
+
+**Rozhodnutie:**
+- Kalendár je **domovská stránka** (`/` = `calendars#show`), podľa dizajnu #88. „Pozvať člena“ je v profile.
+- Stavy dní počíta PORO `CalendarMonth` v `app/models` (nie service) – čistá logika bez vedľajších
+  efektov, testovaná model specom.
+- Stimulus dostane **všetky budúce obsadené noci** ako JSON, takže výber termínu funguje aj cez
+  hranicu mesiacov, hoci Turbo Frame vymení iba mriežku.
+- **Bez system specov** zatiaľ: v Alpine kontajneri nie je Chrome. JS je malý a overuje sa ručne;
+  system testy so Selenium službou → #137 (M3).
+- Detail rezervácie a formulár v bočnom paneli prídu v #91.
+
+**Dôvod:** Pre ~20 používateľov je zoznam budúcich nocí malý (stovky dátumov), jednoduchší než API
+na dotazy po mesiacoch. Selenium infra by zdvojnásobila PR kvôli jednému controlleru.
+**Kedy prehodnotiť:** keď pribudne viac JS logiky (napr. formulár v #91) → #137.
+
+---
+
 ## 2026-12-24 — No-show: okno nadväzuje na zrušenie, termín ostáva obsadený
 **Typ:** Rozhodnuté · **PR:** #136 (issue #78)
 

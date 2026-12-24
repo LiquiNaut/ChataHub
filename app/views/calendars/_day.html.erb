@@ -1,0 +1,14 @@
+<%# locals: (day:, calendar:) %>
+<% occupant = day.reservation %>
+<%= tag.button type: "button", disabled: day.past?, class: calendar_day_classes(day),
+      aria: { label: calendar_day_label(day), pressed: false },
+      data: { date: day.date.iso8601, action: "stay-picker#pick" } do %>
+  <span><%= day.date.day %></span>
+  <% if occupant %>
+    <% label_tone = calendar_mine?(occupant) ? "text-mine-ink" : "text-occupied-ink" if day.past? %>
+    <span aria-hidden="true" class="<%= class_names("text-[9px] font-bold leading-none md:hidden", label_tone) %>"><%= initials(occupant.user.name) %></span>
+    <% if day.date == occupant.check_in || day.date == calendar.month %>
+      <span aria-hidden="true" class="<%= class_names("hidden max-w-full truncate text-xs font-semibold md:block", label_tone) %>"><%= calendar_mine?(occupant) ? "Ty" : occupant.user.name %></span>
+    <% end %>
+  <% end %>
+<% end %>
