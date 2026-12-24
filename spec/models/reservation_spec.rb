@@ -1,0 +1,165 @@
+# == Schema Information
+#
+# Table name: reservations
+#
+#  id                           :bigint           not null, primary key
+#  check_in                     :date             not null
+#  check_out                    :date             not null
+#  price_per_person_night_cents :integer          not null
+#  status                       :integer          default("confirmed"), not null
+#  total_cents                  :integer          not null
+#  created_at                   :datetime         not null
+#  updated_at                   :datetime         not null
+#  cabin_id                     :bigint           not null
+#  user_id                      :bigint           not null
+#
+# Indexes
+#
+#  index_reservations_on_cabin_id  (cabin_id)
+#  index_reservations_on_user_id   (user_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (cabin_id => cabins.id)
+#  fk_rails_...  (user_id => users.id)
+#
+require "rails_helper"
+
+RSpec.describe Reservation, type: :model do
+  subject { build(:reservation) }
+
+  it "has a valid factory" do
+    expect(subject).to be_valid
+  end
+
+  describe "associations" do
+    it { should belong_to(:user) }
+    it { should belong_to(:cabin) }
+  end
+
+  describe "status" do
+    it { should define_enum_for(:status).with_values(confirmed: 0, cancelled: 1, no_show: 2) }
+
+    it "is confirmed by default" do
+      expect(Reservation.new).to be_confirmed
+    end
+  end
+
+  describe "validations" do
+    it { should validate_presence_of(:check_in) }
+    it { should validate_presence_of(:check_out) }
+
+    it "rejects zero nights" do
+      subject.check_out = subject.check_in
+
+      expect(subject).not_to be_valid
+      expect(subject.errors[:check_out]).to be_present
+    end
+
+    it "rejects check-out before check-in" do
+      subject.check_out = subject.check_in - 1
+
+      expect(subject).not_to be_valid
+      expect(subject.errors[:check_out]).to be_present
+    end
+
+    it "accepts check-in today" do
+      subject.check_in = Date.current
+      subject.check_out = Date.current + 1
+
+      expect(subject).to be_valid
+    end
+
+    it "rejects check-in in the past" do
+      subject.check_in = Date.yesterday
+      subject.check_out = Date.current + 1
+
+      expect(subject).not_to be_valid
+      expect(subject.errors[:check_in]).to be_present
+    end
+
+    it "uses the Bratislava date for today" do
+      # 23:30 UTC on Jan 1 is already Jan 2 in Bratislava
+      travel_to Time.utc(2027, 1, 1, 23, 30) do
+        subject.check_in = Date.new(2027, 1, 1)
+        subject.check_out = Date.new(2027, 1, 3)
+
+        expect(subject).not_to be_valid
+      end
+    end
+
+    it "allows updating a stay that has already started" do
+      reservation = create(:reservation, check_in: Date.current, check_out: Date.current + 3)
+
+      travel_to 2.days.from_now do
+        expect(reservation.update(status: :no_show)).to be(true)
+      end
+    end
+  end
+
+  describe "#nights" do
+    it "counts nights in the half-open range" do
+      subject.check_in = Date.new(2027, 7, 1)
+      subject.check_out = Date.new(2027, 7, 4)
+
+      expect(subject.nights).to eq(3)
+    end
+
+    it "is zero without dates" do
+      expect(Reservation.new.nights).to eq(0)
+    end
+  end
+
+  describe "#persons" do
+    it "is only the reserving member for now" do
+      expect(subject.persons).to eq(1)
+    end
+  end
+
+  describe "price" do
+    let(:cabin) { create(:cabin, price_per_person_night_cents: 250) }
+
+    it "snapshots the cabin price per person and night" do
+      reservation = create(:reservation, cabin: cabin)
+
+      expect(reservation.price_per_person_night_cents).to eq(250)
+    end
+
+    it "computes the total as price x persons x nights" do
+      reservation = create(:reservation, cabin: cabin, check_in: Date.current + 1, check_out: Date.current + 4)
+
+      expect(reservation.total_cents).to eq(750)
+    end
+
+    it "keeps the price when the cabin price changes later" do
+      reservation = create(:reservation, cabin: cabin)
+      cabin.update!(price_per_person_night_cents: 400)
+
+      expect(reservation.reload.price_per_person_night_cents).to eq(250)
+      expect(reservation.total_cents).to eq(500)
+    end
+
+    it "ignores a price sent from outside" do
+      reservation = create(:reservation, cabin: cabin, price_per_person_night_cents: 1, total_cents: 1)
+
+      expect(reservation.total_cents).to eq(500)
+    end
+  end
+
+  describe "database" do
+    it { should have_db_column(:check_in).of_type(:date).with_options(null: false) }
+    it { should have_db_column(:check_out).of_type(:date).with_options(null: false) }
+    it { should have_db_column(:status).of_type(:integer).with_options(null: false, default: "confirmed") }
+    it { should have_db_column(:price_per_person_night_cents).of_type(:integer).with_options(null: false) }
+    it { should have_db_column(:total_cents).of_type(:integer).with_options(null: false) }
+    it { should have_db_index(:user_id) }
+    it { should have_db_index(:cabin_id) }
+
+    it "enforces at least one night with a check constraint" do
+      reservation = create(:reservation)
+
+      expect { reservation.update_column(:check_out, reservation.check_in) }
+        .to raise_error(ActiveRecord::StatementInvalid, /check_out_after_check_in/)
+    end
+  end
+end
