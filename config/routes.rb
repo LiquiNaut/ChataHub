@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  devise_for :users, controllers: {
+  devise_for :users, failure_app: "AuthFailureApp", controllers: {
     sessions: "users/sessions", passwords: "users/passwords", invitations: "users/invitations"
   }
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
@@ -21,6 +21,8 @@ Rails.application.routes.draw do
   resources :reservations, only: %i[index new create] do
     patch :cancel, on: :member
   end
+
+  resource :profile, only: :show
 
   root "home#show"
 end

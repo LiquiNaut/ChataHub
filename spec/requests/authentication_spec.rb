@@ -8,6 +8,7 @@ RSpec.describe "Authentication", type: :request do
       get root_path
 
       expect(response).to redirect_to(new_user_session_path)
+      expect(flash[:alert]).to be_nil
     end
 
     it "can open the login page" do

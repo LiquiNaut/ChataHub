@@ -2,5 +2,5 @@
 <% if reservation.confirmed? %>
   <%= t("reservations.nights", count: reservation.nights) %> · <%= t("reservations.persons", count: reservation.persons) %> · <%= format_money(reservation.total_cents) %>
 <% else %>
-  <%= t("reservations.nights", count: reservation.nights) %> · neplatí sa
+  <%= t("reservations.nights", count: reservation.nights) %> · bez poplatku
 <% end %>

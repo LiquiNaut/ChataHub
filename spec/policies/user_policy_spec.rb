@@ -8,6 +8,14 @@ RSpec.describe UserPolicy do
   let(:admin) { build_stubbed(:user, :admin) }
   let(:other) { build_stubbed(:user) }
 
+  permissions :show? do
+    it "lets a user see only their own profile" do
+      me = build_stubbed(:user)
+      expect(subject).to permit(me, me)
+      expect(subject).not_to permit(me, admin)
+    end
+  end
+
   permissions :update_role? do
     it "lets an admin change someone else's role" do
       expect(subject).to permit(admin, other)

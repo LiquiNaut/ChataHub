@@ -1,0 +1,7 @@
+<%# locals: (message:, role:, tone:, timeout:) %>
+<div role="<%= role %>" data-controller="flash" data-flash-timeout-value="<%= timeout %>"
+     class="<%= class_names("flex items-center justify-between gap-3 rounded-xl py-1 pl-4 pr-1 text-sm font-medium transition-opacity duration-200", tone) %>">
+  <p class="py-2"><%= message %></p>
+  <button type="button" data-action="flash#dismiss" aria-label="Zavrieť"
+          class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-lg hover:bg-black/10">×</button>
+</div>

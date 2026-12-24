@@ -24,8 +24,16 @@ RSpec.describe "Reservations", type: :request do
       travel_to(Date.new(2027, 4, 1)) { get reservations_path }
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("3. – 5. 5. 2027", "5,00 €")
+      expect(response.body).to include("3. – 5. 5. 2027", "5,00 €", "Potvrdená", "Zrušiť rezerváciu?")
       expect(response.body).not_to include("7. – 9. 6. 2027")
+    end
+
+    it "labels cancelled stays as free of charge" do
+      create(:reservation, user: user, cabin: cabin, status: :cancelled)
+
+      get reservations_path
+
+      expect(response.body).to include("Zrušená", "bez poplatku")
     end
 
     it "shows an empty state" do

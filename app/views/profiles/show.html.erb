@@ -1,0 +1,26 @@
+<% content_for :title, "Profil · ChataHub" %>
+
+<%= render layout: "shared/page", locals: { active: :profile } do %>
+  <h1 class="text-3xl font-bold">Profil</h1>
+
+  <%= render layout: "shared/card", locals: { class: "flex flex-col gap-4" } do %>
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex flex-col gap-0.5">
+        <span class="text-xl font-bold"><%= current_user.name %></span>
+        <span class="text-base text-muted"><%= current_user.email %></span>
+        <% if current_user.phone.present? %>
+          <span class="text-base text-muted"><%= current_user.phone %></span>
+        <% end %>
+      </div>
+      <%= ui_badge t("roles.#{current_user.role}") %>
+    </div>
+  <% end %>
+
+  <%= render layout: "shared/card", locals: { class: "flex flex-col gap-3" } do %>
+    <h2 class="text-lg font-bold">Vzhľad</h2>
+    <%= render "shared/theme_switcher" %>
+  <% end %>
+
+  <%= button_to "Odhlásiť sa", destroy_user_session_path, method: :delete,
+        class: ui_button_classes(:secondary, block: true), form_class: "md:max-w-xs" %>
+<% end %>
