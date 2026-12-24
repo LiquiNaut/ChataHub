@@ -6,17 +6,20 @@ module CalendarHelper
   def calendar_day_classes(day)
     occupant = day.reservation || day.departure
     tone = occupant && calendar_mine?(occupant) ? "mine" : "occupied"
+    # Past days stay neutral
+    active = !day.past?
 
     class_names(
       "flex h-12 min-w-0 flex-col items-center justify-center rounded-xl text-[15px] font-semibold md:h-20 md:items-start md:justify-between md:px-2.5 md:py-2",
       "aria-pressed:border-transparent aria-pressed:bg-none aria-pressed:bg-accent aria-pressed:font-bold aria-pressed:text-on-accent",
-      "data-end:border-2 data-end:border-accent data-end:font-bold disabled:cursor-default disabled:opacity-50",
-      "bg-mine text-mine-ink": day.reservation && tone == "mine",
-      "bg-occupied text-occupied-ink": day.reservation && tone == "occupied",
-      "border border-line bg-surface": day.free?,
-      "bg-linear-135 to-50% to-transparent": day.free? && day.departure,
-      "from-50% from-mine": day.free? && day.departure && tone == "mine",
-      "from-50% from-occupied": day.free? && day.departure && tone == "occupied",
+      "data-end:border-2 data-end:border-accent data-end:font-bold disabled:cursor-default",
+      "text-muted": day.past?,
+      "bg-mine text-mine-ink": active && day.reservation && tone == "mine",
+      "bg-occupied text-occupied-ink": active && day.reservation && tone == "occupied",
+      "border border-line bg-surface": active && day.free?,
+      "bg-linear-135 to-50% to-transparent": active && day.free? && day.departure,
+      "from-50% from-mine": active && day.free? && day.departure && tone == "mine",
+      "from-50% from-occupied": active && day.free? && day.departure && tone == "occupied",
       "underline decoration-2 underline-offset-4": day.today?
     )
   end

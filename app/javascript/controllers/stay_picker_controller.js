@@ -22,6 +22,17 @@ export default class extends Controller {
     this.render()
   }
 
+  // Clicks outside days, nav and card
+  clickOutside(event) {
+    if (!this.checkIn || event.target.closest("[data-date], [data-stay-picker-keep]")) return
+    this.clear()
+  }
+
+  clear() {
+    this.checkIn = this.checkOut = null
+    this.render()
+  }
+
   render() {
     this.element.querySelectorAll("[data-date]").forEach((cell) => {
       const date = cell.dataset.date

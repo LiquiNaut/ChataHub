@@ -3,6 +3,7 @@
 <%= render layout: "shared/page", locals: { active: :calendar } do %>
   <%= tag.div class: "flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6",
         data: { controller: "stay-picker",
+                action: "click@window->stay-picker#clickOutside keydown.esc@window->stay-picker#clear",
                 stay_picker_taken_value: @calendar.taken_nights.map(&:iso8601).to_json,
                 stay_picker_price_value: current_cabin.price_per_person_night_cents,
                 stay_picker_url_value: new_reservation_path } do %>

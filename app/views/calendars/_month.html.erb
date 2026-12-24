@@ -1,12 +1,12 @@
 <%# locals: (calendar:) %>
 <section aria-labelledby="calendar-month" class="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-4 md:p-6">
   <div class="flex items-center justify-between gap-3">
-    <%= link_to calendar_path(month: calendar.previous.strftime("%Y-%m")), data: { turbo_action: "advance" },
+    <%= link_to calendar_path(month: calendar.previous.strftime("%Y-%m")), data: { turbo_action: "advance", stay_picker_keep: true },
           "aria-label": "Predchádzajúci mesiac", class: "inline-flex size-11 items-center justify-center rounded-xl border border-line hover:bg-subtle" do %>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
     <% end %>
     <h2 id="calendar-month" class="text-lg font-bold md:text-2xl"><%= l(calendar.month, format: "%B %Y") %></h2>
-    <%= link_to calendar_path(month: calendar.next.strftime("%Y-%m")), data: { turbo_action: "advance" },
+    <%= link_to calendar_path(month: calendar.next.strftime("%Y-%m")), data: { turbo_action: "advance", stay_picker_keep: true },
           "aria-label": "Nasledujúci mesiac", class: "inline-flex size-11 items-center justify-center rounded-xl border border-line hover:bg-subtle" do %>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
     <% end %>
