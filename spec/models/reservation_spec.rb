@@ -243,6 +243,65 @@ RSpec.describe Reservation, type: :model do
     end
   end
 
+  describe "cancelling" do
+    let!(:reservation) { create(:reservation, check_in: Date.current + 2, check_out: Date.current + 4) }
+
+    it "is possible before check-in" do
+      expect(reservation).to be_cancellable
+    end
+
+    it "is possible on the check-in day" do
+      travel_to(Date.current + 2) { expect(reservation).to be_cancellable }
+    end
+
+    it "is not possible after the check-in day" do
+      travel_to(Date.current + 3) { expect(reservation).not_to be_cancellable }
+    end
+
+    it "is not possible for a no-show" do
+      reservation.update!(status: :no_show)
+
+      expect(reservation).not_to be_cancellable
+    end
+
+    it "cancels the reservation" do
+      reservation.cancel!
+
+      expect(reservation.reload).to be_cancelled
+    end
+
+    it "is idempotent" do
+      reservation.cancel!
+
+      expect { reservation.cancel! }.not_to raise_error
+      expect(reservation.reload).to be_cancelled
+    end
+  end
+
+  describe "#due_on" do
+    it "is 7 days after check-out" do
+      reservation = build(:reservation, check_in: Date.new(2027, 7, 1), check_out: Date.new(2027, 7, 4))
+
+      expect(reservation.due_on).to eq(Date.new(2027, 7, 11))
+    end
+  end
+
+  describe "upcoming and past" do
+    let!(:ongoing) { create(:reservation, check_in: Date.current, check_out: Date.current + 2) }
+    let!(:later) { create(:reservation, check_in: Date.current + 10, check_out: Date.current + 12) }
+    let!(:sooner) { create(:reservation, check_in: Date.current + 5, check_out: Date.current + 7) }
+    let!(:finished) { travel_to(Date.current - 30) { create(:reservation, check_in: Date.current, check_out: Date.current + 2) } }
+    let!(:older) { travel_to(Date.current - 60) { create(:reservation, check_in: Date.current, check_out: Date.current + 2) } }
+
+    it "lists stays that have not ended, soonest first" do
+      expect(Reservation.upcoming).to eq([ ongoing, sooner, later ])
+    end
+
+    it "lists ended stays, latest first" do
+      expect(Reservation.past).to eq([ finished, older ])
+    end
+  end
+
   describe "database" do
     it { should have_db_column(:check_in).of_type(:date).with_options(null: false) }
     it { should have_db_column(:check_out).of_type(:date).with_options(null: false) }

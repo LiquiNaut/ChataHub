@@ -1,0 +1,6 @@
+sk:
+  date:
+    formats:
+      stay: "%-d. %-m. %Y"
+      stay_day_month: "%-d. %-m."
+      stay_day: "%-d."

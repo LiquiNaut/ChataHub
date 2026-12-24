@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  devise_for :users, controllers: {
+  devise_for :users, failure_app: "AuthFailureApp", controllers: {
     sessions: "users/sessions", passwords: "users/passwords", invitations: "users/invitations"
   }
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
@@ -17,6 +17,12 @@ Rails.application.routes.draw do
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+
+  resources :reservations, only: %i[index new create] do
+    patch :cancel, on: :member
+  end
+
+  resource :profile, only: :show
 
   root "home#show"
 end

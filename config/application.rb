@@ -35,6 +35,8 @@ module ChataHub
     #
     config.time_zone = "Bratislava"
     config.i18n.default_locale = :sk
+    # Per-domain files in config/locales/sk/
+    config.i18n.load_path += Dir[Rails.root.join("config/locales/**/*.yml")]
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.

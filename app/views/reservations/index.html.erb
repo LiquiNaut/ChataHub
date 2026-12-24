@@ -1,0 +1,46 @@
+<% content_for :title, "Moje rezervácie · ChataHub" %>
+
+<%= render layout: "shared/page", locals: { active: :reservations } do %>
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-2xl font-bold md:text-[28px]">Moje rezervácie</h1>
+    <%= link_to "Nová rezervácia", new_reservation_path, class: ui_button_classes(:primary) %>
+  </div>
+
+  <% if @upcoming.empty? && @past.empty? %>
+    <%= render layout: "shared/card", locals: { class: "flex flex-col gap-2" } do %>
+      <p class="font-semibold">Zatiaľ nemáš žiadnu rezerváciu.</p>
+      <p class="text-sm text-muted">Vyber si termín a chata je tvoja – kto skôr príde, ten skôr melie.</p>
+    <% end %>
+  <% else %>
+    <div class="flex flex-col gap-3.5 md:hidden">
+      <% { "Nadchádzajúce" => @upcoming, "Minulé" => @past }.each do |heading, reservations| %>
+        <% next if reservations.empty? %>
+        <h2 class="mt-1 text-xs font-semibold uppercase tracking-wider text-muted"><%= heading %></h2>
+        <% reservations.each do |reservation| %>
+          <%= render "reservations/card", reservation:, can_cancel: policy(reservation).cancel? && !reservation.cancelled? %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="hidden overflow-x-auto rounded-[20px] border border-line bg-surface md:block">
+      <table class="w-full border-collapse text-[15px]">
+        <thead>
+          <tr class="text-left text-[13px] text-muted">
+            <th scope="col" class="border-b border-line px-5 py-3.5 font-semibold">Termín</th>
+            <th scope="col" class="border-b border-line px-3 py-3.5 font-semibold">Noci · osoby · suma</th>
+            <th scope="col" class="border-b border-line px-3 py-3.5 font-semibold">Stav</th>
+            <th scope="col" class="border-b border-line px-3 py-3.5 font-semibold">Splatnosť</th>
+            <th scope="col" class="border-b border-line px-5 py-3.5 text-right font-semibold">Akcie</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% (@upcoming + @past).each do |reservation| %>
+            <%= render "reservations/row", reservation:, can_cancel: policy(reservation).cancel? && !reservation.cancelled? %>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+
+  <p class="text-[13px] leading-5 text-muted">Platba je splatná do 7 dní po odchode. Zrušená rezervácia a „neprišiel som“ sa neplatia, zaplatené peniaze sa nevracajú.</p>
+<% end %>

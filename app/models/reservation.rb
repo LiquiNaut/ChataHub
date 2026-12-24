@@ -32,6 +32,10 @@ class Reservation < ApplicationRecord
 
   # Half-open [check_in, check_out)
   scope :overlapping, ->(from, to) { where(check_in: ...to).where("check_out > ?", from) }
+  scope :upcoming, -> { where(check_out: Date.current..).order(:check_in) }
+  scope :past, -> { where(check_out: ...Date.current).order(check_in: :desc) }
+
+  PAYMENT_DUE_DAYS = 7
 
   validates :check_in, :check_out, presence: true
   validate :check_out_after_check_in
@@ -50,6 +54,19 @@ class Reservation < ApplicationRecord
   # Companions come in #91
   def persons
     1
+  end
+
+  def due_on
+    check_out + PAYMENT_DUE_DAYS
+  end
+
+  # Until the check-in day, inclusive
+  def cancellable?
+    confirmed? && Date.current <= check_in
+  end
+
+  def cancel!
+    cancelled! unless cancelled?
   end
 
   # DB constraint catches concurrent bookings

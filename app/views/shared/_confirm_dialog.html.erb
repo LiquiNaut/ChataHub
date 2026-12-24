@@ -1,0 +1,13 @@
+<dialog id="confirm-dialog" aria-labelledby="confirm-dialog-title" closedby="any"
+        class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-surface p-6 text-ink backdrop:bg-black/60">
+  <form method="dialog" class="flex flex-col gap-5">
+    <div class="flex flex-col gap-2">
+      <h2 id="confirm-dialog-title" class="text-xl font-bold" data-confirm-title>Naozaj?</h2>
+      <p class="text-base text-muted" data-confirm-message></p>
+    </div>
+    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <button value="cancel" autofocus class="<%= ui_button_classes(:secondary) %>">Späť</button>
+      <button value="accept" class="<%= ui_button_classes(:danger) %>" data-confirm-accept>Potvrdiť</button>
+    </div>
+  </form>
+</dialog>

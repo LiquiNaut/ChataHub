@@ -1,10 +1,10 @@
 <% if notice || alert %>
   <div class="mx-auto flex max-w-[1120px] flex-col gap-2 px-4 pt-4 md:px-6">
     <% if notice %>
-      <p role="status" class="rounded-xl bg-mine px-4 py-3 text-sm font-medium text-mine-ink"><%= notice %></p>
+      <%= render "shared/flash_message", message: notice, role: "status", tone: "bg-mine text-mine-ink", timeout: 5000 %>
     <% end %>
     <% if alert %>
-      <p role="alert" class="rounded-xl bg-danger px-4 py-3 text-sm font-medium text-danger-ink"><%= alert %></p>
+      <%= render "shared/flash_message", message: alert, role: "alert", tone: "bg-danger text-danger-ink", timeout: 0 %>
     <% end %>
   </div>
 <% end %>

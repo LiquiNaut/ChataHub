@@ -20,6 +20,27 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-24 — Zrušenie do dňa príchodu, viac chát cez prepínač, rezervácie zatiaľ bez service objektu
+**Typ:** Rozhodnuté · **PR:** #135 (issue #77)
+
+**Kontext:** Pri vytváraní a rušení rezervácií (#77) bolo treba určiť lehotu na zrušenie, ako aplikácia
+nájde chatu a či pridať `Reservations::CreateService`.
+
+**Rozhodnutie:**
+- Zrušiť sa dá **do dňa príchodu vrátane**; owner/admin môže zrušiť cudziu rezerváciu v rovnakej lehote.
+  Potom ostáva iba „neprišiel som“ (#78). Minulé pobyty sa nemenia.
+- Chatu poskytuje `current_cabin` v `ApplicationController` (zatiaľ `Cabin.first!`), chata je v seeds.
+  Ak raz pribudne ďalšia chata, zmení sa iba tento helper a do navigácie príde **prepínač chát (session)**
+  – nie dropdown pri prihlásení (prihlásenie hovorí, kto si; chata je kontext po prihlásení).
+- **Bez `Reservations::CreateService`:** cenu aj obsadený termín rieši model, service by bol iba obal
+  nad `save`. Pridáme ho v M4, keď pribudne blokovanie nezaplatených rezervácií a platba.
+
+**Dôvod:** Zrušenie v deň príchodu ešte uvoľní termín pre iných. Jeden helper na chatu je najlacnejšia
+príprava na viac chát. Service objekt bez logiky je zbytočná vrstva (YAGNI).
+
+**Kedy prehodnotiť:** keď pribudne druhá chata; keď v M4 pribudne logika pri vytváraní rezervácie
+(vtedy service – pozor, `save` vo vonkajšej transakcii potrebuje `transaction(requires_new: true)`).
+
 ## 2026-12-24 — Upgrade Ruby 4.0.9 → 4.0.10 (Ruby2Shell)
 **Typ:** Rozhodnuté · **PR:** #131 (issue #130)
 
