@@ -35,6 +35,23 @@ bumpy gemov stále riešime až pred deployom (#109).
 
 **Kedy prehodnotiť:** —
 
+## 2026-12-24 — Rezervácia si ukladá cenu za osobu a noc, kontrola termínu aj v DB
+**Typ:** Rozhodnuté · **PR:** # (issue #75)
+
+**Kontext:** Cena je 2,50 € za osobu a noc, no stĺpec `Cabin#price_per_night_cents` názvom
+naznačoval cenu za celú noc. Počet osôb pribudne až v #91.
+
+**Rozhodnutie:** Stĺpec premenovaný na `price_per_person_night_cents`. `Reservation` si pri vytvorení
+uloží kópiu tejto ceny a `total_cents = cena × osoby × noci` počíta server (osoby sú zatiaľ 1).
+`check_out > check_in` stráži aj PostgreSQL check constraint. Používateľa ani chatu s rezerváciami
+nejde zmazať (`restrict_with_error`).
+
+**Dôvod:** Zmena ceny chaty nesmie zmeniť už vytvorené rezervácie ani platby. Premenovanie pred
+prvými reálnymi dátami je lacné a #91 už len doplní počet osôb bez ďalšej migrácie ceny. Check
+constraint chráni dáta aj pri zápise mimo modelu.
+
+**Kedy prehodnotiť:** ak by cena závisela od sezóny alebo by deti mali zníženú cenu.
+
 ## 2026-10-31 — `rate_limit` z Rails 8 namiesto Rack::Attack a Devise `lockable`
 **Typ:** Rozhodnuté · **PR:** #118
 

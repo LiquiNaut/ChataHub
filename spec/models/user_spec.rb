@@ -39,6 +39,10 @@ RSpec.describe User, type: :model do
     expect(subject).to be_valid
   end
 
+  describe "associations" do
+    it { should have_many(:reservations).dependent(:restrict_with_error) }
+  end
+
   describe "validations" do
     it { should validate_presence_of(:name) }
     it { should validate_presence_of(:email) }

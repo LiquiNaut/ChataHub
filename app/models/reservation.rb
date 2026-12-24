@@ -1,0 +1,75 @@
+# == Schema Information
+#
+# Table name: reservations
+#
+#  id                           :bigint           not null, primary key
+#  check_in                     :date             not null
+#  check_out                    :date             not null
+#  price_per_person_night_cents :integer          not null
+#  status                       :integer          default("confirmed"), not null
+#  total_cents                  :integer          not null
+#  created_at                   :datetime         not null
+#  updated_at                   :datetime         not null
+#  cabin_id                     :bigint           not null
+#  user_id                      :bigint           not null
+#
+# Indexes
+#
+#  index_reservations_on_cabin_id  (cabin_id)
+#  index_reservations_on_user_id   (user_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (cabin_id => cabins.id)
+#  fk_rails_...  (user_id => users.id)
+#
+class Reservation < ApplicationRecord
+  belongs_to :user
+  belongs_to :cabin
+
+  enum :status, { confirmed: 0, cancelled: 1, no_show: 2 }, default: :confirmed, validate: true
+
+  validates :check_in, :check_out, presence: true
+  validate :check_out_after_check_in
+  validate :check_in_not_in_past, on: :create
+
+  before_validation :snapshot_price, on: :create
+  before_validation :compute_total
+
+  def nights
+    return 0 unless check_in && check_out
+
+    (check_out - check_in).to_i
+  end
+
+  # Companions come in #91
+  def persons
+    1
+  end
+
+  private
+
+  def snapshot_price
+    self.price_per_person_night_cents = cabin&.price_per_person_night_cents
+  end
+
+  def compute_total
+    return unless price_per_person_night_cents
+
+    self.total_cents = price_per_person_night_cents * persons * nights
+  end
+
+  def check_out_after_check_in
+    return unless check_in && check_out
+    return if check_out > check_in
+
+    errors.add(:check_out, :after_check_in)
+  end
+
+  def check_in_not_in_past
+    return unless check_in
+    return if check_in >= Date.current
+
+    errors.add(:check_in, :in_past)
+  end
+end

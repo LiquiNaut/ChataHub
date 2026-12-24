@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_31_191250) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -20,7 +20,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_191250) do
     t.string "location", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "price_per_night_cents", null: false
+    t.integer "price_per_person_night_cents", null: false
   end
 
   create_table "friendly_id_slugs", force: :cascade do |t|
@@ -32,6 +32,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_191250) do
     t.index ["slug", "sluggable_type", "scope"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type_and_scope", unique: true
     t.index ["slug", "sluggable_type"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type"
     t.index ["sluggable_type", "sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_type_and_sluggable_id"
+  end
+
+  create_table "reservations", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "cabin_id", null: false
+    t.date "check_in", null: false
+    t.date "check_out", null: false
+    t.integer "status", default: 0, null: false
+    t.integer "price_per_person_night_cents", null: false
+    t.integer "total_cents", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cabin_id"], name: "index_reservations_on_cabin_id"
+    t.index ["user_id"], name: "index_reservations_on_user_id"
+    t.check_constraint "check_out > check_in", name: "check_out_after_check_in"
   end
 
   create_table "users", force: :cascade do |t|
@@ -59,4 +74,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_191250) do
     t.index ["invited_by_type", "invited_by_id"], name: "index_users_on_invited_by"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
+
+  add_foreign_key "reservations", "cabins"
+  add_foreign_key "reservations", "users"
 end

@@ -2,6 +2,7 @@ sk:
   activerecord:
     models:
       user: "Používateľ"
+      reservation: "Rezervácia"
     attributes:
       user:
         email: "E-mail"
@@ -10,6 +11,18 @@ sk:
         password: "Heslo"
         password_confirmation: "Potvrdenie hesla"
         reset_password_token: "Odkaz na zmenu hesla"
+      reservation:
+        check_in: "Príchod"
+        check_out: "Odchod"
+        status: "Stav"
+    errors:
+      models:
+        reservation:
+          attributes:
+            check_in:
+              in_past: "nemôže byť v minulosti"
+            check_out:
+              after_check_in: "musí byť aspoň deň po príchode"
   roles:
     member: "Člen"
     owner: "Majiteľ"
