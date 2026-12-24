@@ -19,7 +19,10 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   resources :reservations, only: %i[index new create] do
-    patch :cancel, on: :member
+    member do
+      patch :cancel
+      patch :no_show
+    end
   end
 
   resource :profile, only: :show

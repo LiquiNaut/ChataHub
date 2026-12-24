@@ -12,6 +12,11 @@ class ReservationPolicy < ApplicationPolicy
     (mine? || user.owner? || user.admin?) && (record.cancelled? || record.cancellable?)
   end
 
+  # Only the booker, repeat is a no-op
+  def no_show?
+    mine? && (record.no_show? || record.no_show_markable?)
+  end
+
   class Scope < ApplicationPolicy::Scope
     def resolve
       scope.where(user: user)

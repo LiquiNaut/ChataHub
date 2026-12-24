@@ -29,6 +29,13 @@ class ReservationsController < ApplicationController
     redirect_to reservations_path, notice: "Rezervácia je zrušená."
   end
 
+  def no_show
+    @reservation = Reservation.find(params[:id])
+    authorize @reservation
+    @reservation.mark_no_show!
+    redirect_to reservations_path, notice: "Rezervácia je označená ako „neprišiel som“ – bez poplatku."
+  end
+
   private
 
   def reservation_params
