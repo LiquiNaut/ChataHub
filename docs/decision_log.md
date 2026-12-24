@@ -21,7 +21,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 ---
 
 ## 2026-12-24 — Zrušenie do dňa príchodu, viac chát cez prepínač, rezervácie zatiaľ bez service objektu
-**Typ:** Rozhodnuté · **PR:** # (issue #77)
+**Typ:** Rozhodnuté · **PR:** #135 (issue #77)
 
 **Kontext:** Pri vytváraní a rušení rezervácií (#77) bolo treba určiť lehotu na zrušenie, ako aplikácia
 nájde chatu a či pridať `Reservations::CreateService`.
