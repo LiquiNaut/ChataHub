@@ -263,9 +263,9 @@ PhotoProcessingJob
 ### **Docker Setup**
 ```dockerfile
 # Multi-stage build
-FROM ruby:4.0.9-alpine AS builder
+FROM ruby:4.0.10-alpine AS builder
 # optimized layers
-FROM ruby:4.0.9-alpine AS runner
+FROM ruby:4.0.10-alpine AS runner
 ```
 
 ### **Kamal Configuration**

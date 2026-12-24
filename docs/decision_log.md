@@ -20,6 +20,21 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-24 — Upgrade Ruby 4.0.9 → 4.0.10 (Ruby2Shell)
+**Typ:** Rozhodnuté · **PR:** #131 (issue #130)
+
+**Kontext:** Brakeman 8.1.1 (bump kvôli `--ensure-latest`) hlási kritickú zraniteľnosť
+CVE-2026-132825 „Ruby2Shell“ v Ruby 4.0.0–4.0.9: pretečenie haldy pri zmene veľkosti písmen
+v reťazci → vzdialené spustenie kódu. Opravené v Ruby 4.0.10 (18. 11. 2026). CI `scan_ruby` padal.
+
+**Rozhodnutie:** Prechod na Ruby 4.0.10 (`.ruby-version`, Dockerfile). Hlásenie sme neignorovali
+v `config/brakeman.ignore`.
+
+**Dôvod:** Patch verzia bez zmien API, oprava kritickej chyby a odblokovanie CI. Ostatné bezpečnostné
+bumpy gemov stále riešime až pred deployom (#109).
+
+**Kedy prehodnotiť:** —
+
 ## 2026-10-31 — `rate_limit` z Rails 8 namiesto Rack::Attack a Devise `lockable`
 **Typ:** Rozhodnuté · **PR:** #118
 
