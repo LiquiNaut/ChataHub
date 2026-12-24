@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Picks check-in, then check-out
 export default class extends Controller {
-  static targets = ["range", "price", "continue", "waiting"]
+  static targets = ["range", "details", "continue", "waiting"]
   static values = { taken: Array, price: Number, url: String }
 
   connect() {
@@ -36,17 +36,17 @@ export default class extends Controller {
     const nights = this.checkOut ? daysBetween(this.checkIn, this.checkOut) : 0
 
     if (nights) {
-      this.rangeTarget.textContent = `${formatRange(this.checkIn, this.checkOut)} · ${nightsWord(nights)}`
-      this.priceTarget.textContent = `od ${formatMoney(nights * this.priceValue)}`
+      this.rangeTarget.textContent = formatRange(this.checkIn, this.checkOut)
+      this.detailsTarget.textContent = `${nightsWord(nights)} · od ${formatMoney(nights * this.priceValue)}`
       const url = new URL(this.urlValue, window.location.origin)
       url.searchParams.set("check_in", this.checkIn)
       url.searchParams.set("check_out", this.checkOut)
       this.continueTarget.href = url.pathname + url.search
     } else {
       this.rangeTarget.textContent = this.checkIn ? `Od ${formatDate(this.checkIn)}` : "Vyber termín"
-      this.priceTarget.textContent = ""
       this.waitingTarget.textContent = this.checkIn ? "Ťukni na deň odchodu" : "Ťukni na deň príchodu"
     }
+    this.detailsTarget.hidden = !nights
     this.continueTarget.hidden = !nights
     this.waitingTarget.hidden = !!nights
   }
@@ -71,14 +71,17 @@ function daysBetween(from, to) {
   return Math.round((toDate(to) - toDate(from)) / 86400000)
 }
 
-function formatDate(iso, withYear = true) {
+function formatDate(iso) {
   const [year, month, day] = iso.split("-").map(Number)
-  return withYear ? `${day}. ${month}. ${year}` : `${day}. ${month}.`
+  return `${day}. ${month}. ${year}`
 }
 
+// Same as FormatHelper#format_stay
 function formatRange(from, to) {
-  const sameYear = from.slice(0, 4) === to.slice(0, 4)
-  return `${formatDate(from, !sameYear)} – ${formatDate(to)}`
+  const [fromYear, fromMonth, fromDay] = from.split("-").map(Number)
+  let start = `${fromDay}. ${fromMonth}. ${fromYear}`
+  if (fromYear === Number(to.slice(0, 4))) start = from.slice(5, 7) === to.slice(5, 7) ? `${fromDay}.` : `${fromDay}. ${fromMonth}.`
+  return `${start} – ${formatDate(to)}`
 }
 
 function nightsWord(count) {
@@ -88,5 +91,5 @@ function nightsWord(count) {
 }
 
 function formatMoney(cents) {
-  return `${(cents / 100).toFixed(2).replace(".", ",")} €`
+  return `${(cents / 100).toFixed(2).replace(".", ",")}\u00a0€`
 }

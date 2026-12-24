@@ -1,11 +1,9 @@
 <aside aria-label="Vybraný termín"
        class="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-10 flex flex-col gap-3 rounded-[18px] border border-line bg-surface p-4 shadow-lg md:static md:shadow-none lg:top-6 lg:w-[340px] lg:p-6">
-  <div class="flex items-baseline justify-between gap-3">
-    <div class="flex flex-col gap-0.5">
-      <span class="text-xs font-semibold text-muted">Vybraný termín</span>
-      <span class="text-[17px] font-bold" data-stay-picker-target="range" aria-live="polite">Vyber termín</span>
-    </div>
-    <span class="text-[13px] font-semibold text-muted" data-stay-picker-target="price"></span>
+  <div class="flex flex-col gap-0.5" aria-live="polite">
+    <span class="text-xs font-semibold text-muted">Vybraný termín</span>
+    <span class="whitespace-nowrap text-[17px] font-bold" data-stay-picker-target="range">Vyber termín</span>
+    <span hidden class="text-sm text-muted" data-stay-picker-target="details"></span>
   </div>
   <a href="<%= new_reservation_path %>" hidden data-stay-picker-target="continue" class="<%= ui_button_classes(:primary, block: true) %>">Pokračovať</a>
   <button type="button" disabled data-stay-picker-target="waiting" class="<%= ui_button_classes(:primary, block: true) %>">Ťukni na deň príchodu</button>
