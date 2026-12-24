@@ -21,7 +21,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 ---
 
 ## 2026-12-25 — Kalendár ako domovská stránka, bez system testov zatiaľ
-**Typ:** Rozhodnuté · **PR:** # (issue #79)
+**Typ:** Rozhodnuté · **PR:** #138 (issue #79)
 
 **Kontext:** Kalendár obsadenosti (#79) – kde bude, ako počíta stavy dní, ako JS vie o obsadenosti
 v iných mesiacoch a ako ho testovať.
