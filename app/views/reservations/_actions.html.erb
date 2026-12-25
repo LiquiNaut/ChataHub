@@ -8,7 +8,7 @@
 <% elsif !reservation.cancelled? && policy(reservation).cancel? %>
   <%= button_to "Zrušiť", cancel_reservation_path(reservation), method: :patch,
         class: ui_button_classes(:danger_outline, block:),
-        form: { data: { turbo_frame: "_top", turbo_confirm: "Termín #{stay} sa uvoľní pre ostatných.",
+        form: { data: { turbo_frame: "_top", turbo_confirm: "Termín #{stay} sa uvoľní pre ostatných.#{" Zaplatené peniaze sa nevracajú." if reservation.money_sent?}",
                         confirm_title: "Zrušiť rezerváciu?", confirm_accept: "Zrušiť rezerváciu" } } %>
 <% elsif !reservation.no_show? && policy(reservation).no_show? %>
   <%= button_to "Neprišiel som", no_show_reservation_path(reservation), method: :patch,

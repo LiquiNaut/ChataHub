@@ -80,7 +80,8 @@ RSpec.describe Payments::CheckoutService do
     stub_find("cs_test_1", "complete")
 
     expect(checkout).to be_nil
-    expect(payment).to be_pending
+    expect(payment).to be_verifying
+    expect(ConfirmPaymentJob).to have_been_enqueued.with("cs_test_1")
   end
 
   it "reports an outage and lets the next try start fresh" do

@@ -81,9 +81,10 @@ class Reservation < ApplicationRecord
     check_out + PAYMENT_DUE_DAYS
   end
 
-  # :paid, :overdue, :unpaid, nil when nothing is owed
+  # :paid, :verifying, :overdue, :unpaid, nil when nothing is owed
   def payment_state
     return :paid if paid?
+    return :verifying if payments.any?(&:verifying?)
     return unless owed?
 
     Date.current > due_on ? :overdue : :unpaid
@@ -95,6 +96,10 @@ class Reservation < ApplicationRecord
 
   def paid?
     payments.any?(&:paid?)
+  end
+
+  def money_sent?
+    payment_state.in?(%i[paid verifying])
   end
 
   # Stay until check-in day, block until it ends

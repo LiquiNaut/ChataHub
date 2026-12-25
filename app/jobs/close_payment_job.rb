@@ -11,6 +11,8 @@ class ClosePaymentJob < ApplicationJob
 
     session = strategy.find_session(payment.provider_payment_id)
     session = strategy.expire_session(session.id) if session.status == "open"
+    return ConfirmPaymentJob.perform_later(session.id) if session.status == "complete"
+
     payment.failed! if session.status == "expired"
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -46,8 +46,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_230000) do
     t.datetime "updated_at", null: false
     t.index ["provider", "provider_payment_id"], name: "index_payments_on_provider_and_provider_payment_id", unique: true
     t.index ["reservation_id"], name: "index_payments_on_reservation_id"
+    t.index ["reservation_id"], name: "index_payments_one_open_per_reservation", unique: true, where: "(status = ANY (ARRAY[0, 3]))"
     t.index ["reservation_id"], name: "index_payments_one_paid_per_reservation", unique: true, where: "(status = 1)"
-    t.index ["reservation_id"], name: "index_payments_one_pending_per_reservation", unique: true, where: "(status = 0)"
     t.check_constraint "(status = 1) = (paid_at IS NOT NULL)", name: "paid_at_matches_status"
     t.check_constraint "amount_cents > 0", name: "amount_cents_positive"
   end

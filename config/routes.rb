@@ -23,6 +23,10 @@ Rails.application.routes.draw do
     resource :payment, only: %i[new create show]
   end
 
+  namespace :webhooks do
+    post :stripe, to: "stripe#create"
+  end
+
   resources :errors, only: %i[index show] do
     patch :resolve, on: :member
   end

@@ -1,15 +1,19 @@
 <% content_for :title, "Platba · ChataHub" %>
 
 <%= render layout: "shared/page", locals: { active: :reservations } do %>
-  <h1 class="text-2xl font-bold md:text-[28px]"><%= @reservation.paid? ? "Zaplatené" : "Platbu overujeme" %></h1>
-  <%= render layout: "shared/card", locals: { class: "flex max-w-xl flex-col gap-4" } do %>
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <span class="text-[17px] font-bold"><%= format_stay(@reservation.check_in, @reservation.check_out) %></span>
-      <span class="font-bold"><%= format_money(@reservation.total_cents) %></span>
-    </div>
-    <p class="text-sm text-muted">
-      <%= @reservation.paid? ? "Ďakujeme, pobyt je zaplatený." : "Čakáme na potvrdenie od platobnej brány. Neplať znova, stav uvidíš v Mojich rezerváciách." %>
-    </p>
-    <%= link_to "Moje rezervácie", reservations_path, class: ui_button_classes(:primary, block: true) %>
+  <%= turbo_frame_tag "payment", class: "flex flex-col gap-6", data: { controller: "poll" }, aria: { live: "polite" } do %>
+    <h1 class="text-2xl font-bold md:text-[28px]"><%= @reservation.paid? ? "Zaplatené" : "Platbu overujeme" %></h1>
+    <%= render layout: "shared/card", locals: { class: "flex max-w-xl flex-col gap-4" } do %>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[17px] font-bold"><%= format_stay(@reservation.check_in, @reservation.check_out) %></span>
+        <span class="font-bold"><%= format_money(@reservation.total_cents) %></span>
+      </div>
+      <% if @reservation.paid? %>
+        <p class="text-sm text-muted">Ďakujeme, pobyt je zaplatený. Potvrdenie sme ti poslali e-mailom.</p>
+      <% else %>
+        <p class="text-sm text-muted" data-poll-target="waiting">Čakáme na potvrdenie od platobnej brány, zvyčajne to trvá pár sekúnd. Neplať znova.</p>
+      <% end %>
+      <%= link_to "Moje rezervácie", reservations_path, class: ui_button_classes(:primary, block: true), data: { turbo_frame: "_top" } %>
+    <% end %>
   <% end %>
 <% end %>

@@ -16,8 +16,10 @@ module Payments
         session = session_for(payment, success_url:, cancel_url:)
       end
 
+      return payment.verify! && nil if session.status == "complete"
+
       ensure_still_payable(payment)
-      session.url if session.status == "open"
+      session.url
     end
 
     private

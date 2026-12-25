@@ -73,13 +73,31 @@ RSpec.describe "Payments", type: :request do
   end
 
   describe "return page" do
-    it "does not claim it is paid before Stripe confirms" do
-      create(:payment, reservation: reservation)
+    let(:payment) { create(:payment, reservation: reservation) }
 
-      get reservation_payment_path(reservation)
+    before { enable_stripe }
+
+    it "is verifying once Stripe says the page was completed" do
+      stub_session(payment, paid_session(payment))
+
+      expect { get reservation_payment_path(reservation) }.to have_enqueued_job(ConfirmPaymentJob).with(payment.provider_payment_id)
 
       expect(response.body).to include("Platbu overujeme")
       expect(response.body).not_to include("Ďakujeme")
+      expect(payment.reload).to be_verifying
+
+      get reservations_path
+      expect(response.body).to include("Overujeme platbu", "Zaplatené peniaze sa nevracajú.")
+      expect(response.body).not_to include("Nezaplatená", ">Zaplatiť<", "Splatné do")
+    end
+
+    it "changes nothing when opened by hand without paying" do
+      stub_session(payment, stripe_session(id: payment.provider_payment_id))
+
+      get reservation_payment_path(reservation)
+
+      expect(response).to redirect_to(reservations_path)
+      expect(payment.reload).to be_pending
     end
 
     it "thanks once paid" do
@@ -88,6 +106,15 @@ RSpec.describe "Payments", type: :request do
       get reservation_payment_path(reservation)
 
       expect(response.body).to include("Ďakujeme")
+    end
+
+    it "does not worry the booker when Stripe is down" do
+      stub_request(:get, /#{payment.provider_payment_id}/).to_timeout
+
+      get reservation_payment_path(reservation)
+
+      expect(response).to redirect_to(reservations_path)
+      expect(flash[:notice]).to include("Stav platby")
     end
 
     it "is hidden from others and empty without a payment" do

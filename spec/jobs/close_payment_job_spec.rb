@@ -26,12 +26,10 @@ RSpec.describe ClosePaymentJob, type: :job do
     expect(payment.reload).to be_failed
   end
 
-  it "leaves a finished payment to the webhook" do
+  it "has a finished payment confirmed" do
     stub_request(:get, session_url).to_return(stripe_session(status: "complete"))
 
-    described_class.perform_now(payment)
-
-    expect(payment.reload).to be_pending
+    expect { described_class.perform_now(payment) }.to have_enqueued_job(ConfirmPaymentJob).with("cs_test_1")
   end
 
   it "closes a payment that never got a page" do
