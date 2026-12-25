@@ -1,5 +1,6 @@
 <%# locals: (calendar:) %>
-<section aria-labelledby="calendar-month" class="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-4 md:p-6">
+<section aria-labelledby="calendar-month" data-stay-picker-target="month" data-taken="<%= calendar.taken_nights.map(&:iso8601).join(" ") %>"
+         class="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-4 md:p-6">
   <div class="flex items-center justify-between gap-3">
     <%= link_to calendar_path(month: calendar.previous.strftime("%Y-%m")), data: { turbo_action: "advance", stay_picker_keep: true },
           "aria-label": "Predchádzajúci mesiac", class: "inline-flex size-11 items-center justify-center rounded-xl border border-line hover:bg-subtle" do %>

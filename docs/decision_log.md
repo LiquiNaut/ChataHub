@@ -20,6 +20,25 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Živý kalendár posiela signál, nie HTML, cez Redis
+**Typ:** Pridané · **PR:** #185 (issue #180)
+
+**Kontext:** Plán počítal s tým, že server pošle všetkým hotový kalendár (`broadcast_replace_to`) cez
+Solid Cable. Každý používateľ však vidí vlastné pobyty inou farbou.
+
+**Rozhodnutie:**
+- Po vytvorení, zrušení a „neprišiel som“ odíde iba signál. Prehliadač si načíta svoj kalendár, výber
+  dátumov a formulár ostanú.
+- Prehliadač, ktorý zmenu spôsobil, signál ignoruje (`X-Turbo-Request-Id`), inak by mohol prísť o hlášku.
+- Po výpadku spojenia alebo návrate cez „Späť“ sa kalendár načíta znova.
+- Action Cable v produkcii používa Redis, ktorý už beží kvôli Sidekiqu.
+
+**Dôvod:** Signál nenesie žiadne údaje a farby počíta stále jeden kód na serveri. Pri ~20 ľuďoch je
+jedna požiadavka navyše zanedbateľná.
+**Kedy prehodnotiť:** ak by sme sa zbavovali Redisu → Solid Cable.
+
+---
+
 ## 2026-12-25 — Bez SMS, notifikácie iba e-mailom, odstránený `twilio-ruby`
 **Typ:** Odstránené · **PR:** #183 (issue #178)
 

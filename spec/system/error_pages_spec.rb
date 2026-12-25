@@ -12,6 +12,7 @@ RSpec.describe "Error pages in a panel", :error_pages do
   after { Capybara.raise_server_errors = true }
 
   it "shows the whole page for a stay that is gone and leads back" do
+    allow(CalendarSignal).to receive(:broadcast)
     stay
     visit_calendar stay.check_in
     stay.destroy!

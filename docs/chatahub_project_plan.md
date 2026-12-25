@@ -169,8 +169,8 @@ Jeden postup pre všetky integrácie. Do CLAUDE.md sa presunie pri prvej integr�
 ### ⚡ Živý kalendár obsadenosti
 - Kalendár mesiaca sa vykresľuje **na serveri** (partial); Stimulus iba na výber rozsahu dátumov –
   žiadna JS knižnica na kalendár.
-- Po vytvorení/zrušení rezervácie `broadcast_replace_to "calendar"` cez **Solid Cable** (Turbo
-  Streams) → ostatným sa kalendár prekreslí bez reloadu.
+- Po vytvorení/zrušení rezervácie `CalendarSignal` pošle cez Action Cable (Redis) iba signál, každý
+  prehliadač si načíta svoju verziu → ostatným sa kalendár prekreslí bez reloadu.
 
 ### 👥 Používatelia, pozvánky, roly
 - **`devise_invitable`** – pozvánka e-mailom (token, expirácia, prijatie); verejná registrácia vypnutá,
