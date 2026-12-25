@@ -1,0 +1,23 @@
+<%# Pointless inside the installed app %>
+<%= render layout: "shared/card", locals: { class: "flex flex-col gap-4 [@media(display-mode:standalone)]:hidden" } do %>
+  <div class="flex items-center gap-4">
+    <%= tag.img src: "/icon.svg", alt: "", width: 48, height: 48, class: "size-12 shrink-0" %>
+    <div class="flex flex-col gap-1">
+      <h2 class="text-lg font-bold">ChataHub na ploche telefónu</h2>
+      <p class="text-sm text-muted">Otvorí sa jedným ťuknutím, ako bežná aplikácia.</p>
+    </div>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <% { "iPhone a iPad" => [ "Otvor ChataHub v Safari.", "Ťukni na Zdieľať a potom na „Pridať na plochu“.", "Nechaj zapnuté „Otvoriť ako webovú apku“ a potvrď." ],
+         "Android" => [ "Otvor ChataHub v prehliadači Chrome.", "Vpravo hore ťukni na tri bodky a potom na „Inštalovať a vytvoriť odkaz“.", "Vyber „Inštalovať“ a potvrď." ] }.each do |phone, steps| %>
+      <div class="flex flex-col gap-2">
+        <h3 class="text-base font-bold"><%= phone %></h3>
+        <ol class="flex list-decimal flex-col gap-1 pl-5 text-sm text-muted">
+          <% steps.each do |step| %>
+            <li><%= step %></li>
+          <% end %>
+        </ol>
+      </div>
+    <% end %>
+  </div>
+<% end %>

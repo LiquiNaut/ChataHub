@@ -247,5 +247,5 @@ after all features. Payments stay in test mode: before real money, the tax quest
 
 ## Mobile Strategy
 
-Hotwire web app + PWA (manifest already in `app/views/pwa/`). Hotwire Native for iOS/Android
+Hotwire web app, installable as a PWA (`app/views/pwa/manifest.json.erb`, icons in `public/`, no service worker or offline mode). Hotwire Native for iOS/Android
 app-store presence planned as a later milestone — no React, no separate SPA frontend.

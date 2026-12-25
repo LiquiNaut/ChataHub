@@ -21,6 +21,7 @@
   <% end %>
 
   <%= render "calendar_feed" %>
+  <%= render "install" %>
 
   <% if policy(:invitation).create? %>
     <%= render layout: "shared/card", locals: { class: "flex flex-col gap-3" } do %>
