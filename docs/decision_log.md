@@ -20,6 +20,20 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Písmo v jednom súbore kvôli medzerám pri „ľ“ a „ď“
+**Typ:** Rozhodnuté · **PR:** #167 (issue #166)
+
+**Kontext:** Plus Jakarta Sans bolo v dvoch súboroch (`latin` a `latin-ext`). „ľ“ a „a“ boli každé v inom,
+prehliadač preto nepoužil kerning a „Prehľad“ vyzeral roztrhnutý.
+
+**Rozhodnutie:** Jeden súbor `plus-jakarta-sans-wght-normal.woff2` s latinkou aj rozšírenou latinkou,
+vyrobený cez `pyftsubset` z pôvodného písma v repozitári `google/fonts` (verzia 2.071, funkcie
+`kern,mark,mkmk,ccmp,locl`).
+**Dôvod:** Slovenský text aj tak vždy potreboval oba súbory. Jeden má 34 kB, dva mali spolu 49 kB.
+**Kedy prehodnotiť:** pri zmene písma. Súbor nikdy nedeliť medzi slovenské znaky a základnú latinku.
+
+---
+
 ## 2026-12-25 — Pripomienky platby raz denne cez `sidekiq-cron`
 **Typ:** Pridané · **PR:** #164 (issue #157)
 
