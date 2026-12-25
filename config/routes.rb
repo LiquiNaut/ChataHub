@@ -29,6 +29,7 @@ Rails.application.routes.draw do
 
   resources :errors, only: %i[index show] do
     patch :resolve, on: :member
+    patch :resolve_selected, on: :collection
   end
 
   resource :profile, only: :show

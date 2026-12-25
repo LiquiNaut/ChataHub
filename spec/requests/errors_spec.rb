@@ -33,12 +33,16 @@ RSpec.describe "Error tracking", type: :request do
       expect(response.body).to include("Pokazený kotol", "StandardError", "Kde", "spec/requests/errors_spec.rb")
     end
 
-    it "keeps the message out of the heading" do
+    it "names the error and says what to do" do
+      report(Payments::Unavailable.new("Timed out"))
       sign_in admin
 
-      get error_path(recorded)
+      get errors_path
+      expect(response.body).to include("Stripe neodpovedá", "Timed out", "Neočakávaná chyba")
 
-      expect(response.parsed_body.at_css("h1").text).to eq("StandardError")
+      get error_path(SolidErrors::Error.find_by!(exception_class: "Payments::Unavailable"))
+      expect(response.parsed_body.at_css("h1").text).to eq("Stripe neodpovedá")
+      expect(response.body).to include("Výpadok býva krátky", "Timed out", "Payments::Unavailable")
     end
 
     it "moves a resolved error to the other tab" do
@@ -55,12 +59,37 @@ RSpec.describe "Error tracking", type: :request do
       expect(response.body).not_to include("Označiť ako vyriešenú")
     end
 
+    it "resolves only the selected errors" do
+      report(StandardError.new("Prasknutá rúra"))
+      report(StandardError.new("Nechaj ma"))
+      picked = SolidErrors::Error.where(message: [ "Pokazený kotol", "Prasknutá rúra" ])
+      sign_in admin
+
+      patch resolve_selected_errors_path, params: { ids: picked.ids }
+
+      follow_redirect!
+      expect(response.body).to include("Označené ako vyriešené: 2.", "Nechaj ma")
+      expect(SolidErrors::Error.unresolved.pluck(:message)).to eq([ "Nechaj ma" ])
+    end
+
+    it "changes nothing without a valid selection" do
+      sign_in admin
+
+      [ {}, { ids: [ "abc" ] }, { ids: { a: 1 } } ].each do |params|
+        patch resolve_selected_errors_path, params: params
+        expect(flash[:alert]).to eq("Nie je vybraná žiadna chyba.")
+      end
+      expect(recorded).not_to be_resolved
+    end
+
     it "is forbidden for members and owners" do
       [ create(:user), create(:user, :owner) ].each do |user|
         sign_in user
         get "/errors"
         expect(response).to redirect_to(root_path)
         patch resolve_error_path(recorded)
+        expect(response).to redirect_to(root_path)
+        patch resolve_selected_errors_path, params: { ids: [ recorded.id ] }
         expect(response).to redirect_to(root_path)
         expect(recorded).not_to be_resolved
       end
@@ -140,8 +169,8 @@ RSpec.describe "Error tracking", type: :request do
         .to change { ActionMailer::Base.deliveries.size }.by(1)
       mail = ActionMailer::Base.deliveries.last
       expect(mail.to).to eq([ "spravca@example.com" ])
-      expect(mail.subject).to eq("ChataHub – chyba: StandardError")
-      expect(mail.html_part.body.to_s).to include("Pokazený kotol", error_path(recorded))
+      expect(mail.subject).to eq("ChataHub – chyba: Neočakávaná chyba")
+      expect(mail.html_part.body.to_s).to include("Pokazený kotol", "Tento typ ešte nemá vlastný popis", error_path(recorded))
       expect(SolidErrors::Error.sole.occurrences.count).to eq(3)
 
       SolidErrors::Error.sole.update!(resolved_at: Time.current)

@@ -98,7 +98,7 @@ RSpec.describe Payments::CheckoutService do
     expect { checkout }.to raise_error(Payments::Rejected)
 
     stub_request(:post, StripeHelpers::SESSIONS_URL).to_return(stripe_error(401))
-    expect { described_class.new(reservation).call(success_url: "a", cancel_url: "b") }.to raise_error(Payments::Rejected)
+    expect { described_class.new(reservation).call(success_url: "a", cancel_url: "b") }.to raise_error(Payments::InvalidKey)
   end
 
   it "closes the page when the stay was cancelled meanwhile" do
@@ -107,7 +107,7 @@ RSpec.describe Payments::CheckoutService do
       stripe_session
     end
 
-    expect { checkout }.to raise_error(Payments::Rejected)
+    expect { checkout }.to raise_error(Payments::NotPayable)
     expect(ClosePaymentJob).to have_been_enqueued.with(payment).at_least(:once)
   end
 end

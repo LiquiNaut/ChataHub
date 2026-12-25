@@ -10,7 +10,7 @@ module Payments
 
     def self.secret_key
       key = Rails.configuration.x.stripe_secret_key.presence
-      raise Rejected, "Stripe live key outside production" if key&.match?(LIVE_KEY) && !Rails.env.production?
+      raise InvalidKey, "Stripe live key outside production" if key&.match?(LIVE_KEY) && !Rails.env.production?
 
       key
     end
@@ -60,6 +60,8 @@ module Payments
       yield
     rescue *TRANSIENT_ERRORS => e
       raise Unavailable, e.message
+    rescue Stripe::AuthenticationError, Stripe::PermissionError => e
+      raise InvalidKey, e.message
     rescue Stripe::StripeError => e
       raise Rejected, e.message
     end
