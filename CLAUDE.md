@@ -52,7 +52,8 @@ Invariants every feature must respect (details and open questions in the project
 - **Payment providers** sit behind a strategy interface (`Payments::*Strategy`): **Stripe in test
   mode** now; later a **bank transfer to a Fio banka account**, auto-matched by variable symbol
   (= reservation ID) from the free Fio API in a Sidekiq job. Never use Stripe live keys in dev/test.
-- Calendar sync is a per-user secret **iCal (.ics) feed** (`icalendar` gem), not a calendar API.
+- Calendar sync is a per-user secret **iCal (.ics) feed** (`CalendarFeed`, `icalendar` gem), not a calendar API.
+  Its token stays in the query string (paths are logged unfiltered); notes are left out of the feed.
 
 See the "Technické rozhodnutia" section of `docs/chatahub_project_plan.md` for the how.
 

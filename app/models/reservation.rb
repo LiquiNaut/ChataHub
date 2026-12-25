@@ -95,6 +95,13 @@ class Reservation < ApplicationRecord
     1 + companions.length + extra_guests_count.to_i
   end
 
+  # Names, then "2 hostia"
+  def people
+    names = [ user, *companions ].map(&:name)
+    names << I18n.t("reservations.guests", count: extra_guests_count).delete_prefix("+ ") if extra_guests_count.positive?
+    names
+  end
+
   def companion_ids=(ids)
     super(ids.compact_blank.map(&:to_i).uniq)
   end

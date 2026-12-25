@@ -16,6 +16,8 @@
     </div>
   <% end %>
 
+  <%= render "calendar_feed" %>
+
   <% if policy(:invitation).create? %>
     <%= render layout: "shared/card", locals: { class: "flex flex-col gap-3" } do %>
       <h2 class="text-lg font-bold">Rodina</h2>

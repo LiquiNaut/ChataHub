@@ -3,6 +3,7 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
+#  calendar_token         :string
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
 #  invitation_accepted_at :datetime
@@ -24,6 +25,7 @@
 #
 # Indexes
 #
+#  index_users_on_calendar_token        (calendar_token) UNIQUE
 #  index_users_on_email                 (email) UNIQUE
 #  index_users_on_invitation_token      (invitation_token) UNIQUE
 #  index_users_on_invited_by            (invited_by_type,invited_by_id)
@@ -46,6 +48,15 @@ class User < ApplicationRecord
   validates :name, presence: true
   validates :phone, format: { with: PHONE_FORMAT }, allow_nil: true
   validate :keeps_an_admin, if: -> { role_changed? && role_was == "admin" }
+
+  # Malformed tokens never reach the database
+  def self.find_by_calendar_feed_token(token)
+    find_by(calendar_token: token) if token.is_a?(String) && token.match?(/\A[[:alnum:]]{36}\z/)
+  end
+
+  def reset_calendar_token!
+    update_attribute(:calendar_token, SecureRandom.base58(36))
+  end
 
   # Devise emails go through Sidekiq
   def send_devise_notification(notification, *args)
