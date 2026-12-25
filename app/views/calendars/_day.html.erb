@@ -1,9 +1,15 @@
 <%# locals: (day:, calendar:) %>
 <% occupant = day.reservation %>
+<% weather = calendar.weather[day.date] %>
 <%= tag.button type: "button", disabled: day.past? && day.free?, class: calendar_day_classes(day),
-      aria: { label: calendar_day_label(day), pressed: false },
+      aria: { label: calendar_day_label(day, weather), pressed: false },
       data: { date: day.date.iso8601, action: "stay-picker#pick", stay_url: (reservation_path(occupant) if occupant) } do %>
   <span><%= day.date.day %></span>
+  <% if weather %>
+    <span aria-hidden="true" class="absolute right-0.5 top-0.5 flex items-center gap-1 text-[10px] font-semibold leading-none md:right-2 md:top-2 md:text-[13px]">
+      <%= weather_icon(weather) %><span class="hidden md:inline"><%= degrees(weather.temperature_max) %></span>
+    </span>
+  <% end %>
   <% if occupant %>
     <% label_tone = CalendarHelper::CALENDAR_TONES.fetch(calendar_tone(occupant))[:ink] if day.past? %>
     <span aria-hidden="true" class="<%= class_names("text-[9px] font-bold leading-none md:hidden", label_tone) %>"><%= calendar_initials(occupant) %></span>

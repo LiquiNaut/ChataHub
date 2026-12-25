@@ -33,6 +33,9 @@
     <span class="flex items-center gap-1.5"><span class="size-3 rounded bg-hatched"></span>Nedostupné</span>
     <span class="flex items-center gap-1.5"><span class="size-3 rounded bg-accent"></span>Vybrané</span>
     <span class="flex items-center gap-1.5"><span class="size-3 rounded border border-line bg-surface bg-linear-135 from-occupied from-50% to-transparent to-50%"></span>Deň odchodu – voľné na príchod</span>
+    <% if calendar.weather.any? %>
+      <span data-stay-picker-keep>Počasie: <%= open_meteo_link %></span>
+    <% end %>
   </div>
 </section>
 

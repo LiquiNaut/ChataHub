@@ -37,6 +37,11 @@ class CalendarMonth
     nearby.select { |r| r.check_out > month }
   end
 
+  # Forecast by date, past days not
+  def weather
+    @weather ||= WeatherDay.where(date: [ month, @today ].max..month.end_of_month).index_by(&:date)
+  end
+
   # Selection spans months, needs all
   def taken_nights
     booked.where("check_out > ?", @today).order(:check_in).flat_map do |reservation|

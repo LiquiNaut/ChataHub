@@ -8,8 +8,9 @@ module CalendarHelper
                half: "bg-linear-135 from-disabled from-50% to-transparent to-50%" }
   }.freeze
 
-  def calendar_day_label(day)
-    "#{l(day.date, format: :stay)}, #{calendar_day_state(day)}#{", zobraziť detail" if day.reservation}"
+  def calendar_day_label(day, weather = nil)
+    [ l(day.date, format: :stay), calendar_day_state(day), (weather_label(weather) if weather),
+      ("zobraziť detail" if day.reservation) ].compact.join(", ")
   end
 
   def calendar_day_classes(day)
@@ -18,7 +19,7 @@ module CalendarHelper
     fill, half = CALENDAR_TONES.fetch(calendar_tone(day.reservation || day.departure)).values_at(:fill, :half) if day.reservation || day.departure
 
     class_names(
-      "flex h-12 min-w-0 flex-col items-center justify-center rounded-xl text-[15px] font-semibold md:h-16 md:items-start md:justify-between md:px-2.5 md:py-1.5",
+      "relative flex h-12 min-w-0 flex-col items-center justify-center rounded-xl text-[15px] font-semibold md:h-16 md:items-start md:justify-between md:px-2.5 md:py-1.5",
       "aria-pressed:border-transparent aria-pressed:bg-none aria-pressed:bg-accent aria-pressed:font-bold aria-pressed:text-on-accent",
       "data-end:border-2 data-end:border-accent data-end:font-bold disabled:cursor-default",
       fill => active && day.reservation,

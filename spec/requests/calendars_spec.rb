@@ -109,5 +109,22 @@ RSpec.describe "Calendar", type: :request do
       expect(response.body).to match(/disabled="disabled"[^>]*data-date="2027-01-09"/)
       expect(response.body).not_to match(/disabled="disabled"[^>]*data-date="2027-01-10"/)
     end
+
+    it "shows the forecast in the coming days with its source" do
+      travel_to(Date.new(2027, 1, 10)) do
+        create(:weather_day, date: Date.new(2027, 1, 9), code: 95)
+        create(:weather_day, date: Date.new(2027, 1, 12), code: 73)
+        get root_path
+      end
+
+      expect(response.body).to include("12. 1. 2027, voľné, počasie sneženie 6°", "https://open-meteo.com/")
+      expect(response.body).not_to include("počasie búrka")
+    end
+
+    it "has no source without a forecast" do
+      get root_path
+
+      expect(response.body).not_to include("open-meteo.com")
+    end
   end
 end
