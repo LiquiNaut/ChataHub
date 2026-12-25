@@ -45,6 +45,12 @@ class Reservation < ApplicationRecord
   PAYMENT_DUE_DAYS = 7
   MAX_EXTRA_GUESTS = 20
 
+  # Same rule as payment_state
+  scope :overdue, -> {
+    stay.confirmed.where(total_cents: 1.., check_out: ...(Date.current - PAYMENT_DUE_DAYS))
+        .where.not(id: Payment.where(status: %i[paid verifying]).select(:reservation_id))
+  }
+
   normalizes :note, with: ->(note) { note.strip.presence }
 
   validates :check_in, :check_out, presence: true
@@ -54,6 +60,7 @@ class Reservation < ApplicationRecord
   validate :check_out_after_check_in
   validate :check_in_not_in_past, on: :create
   validate :dates_available, unless: :cancelled?
+  validate :booker_has_no_debt, on: :create, if: :stay?
 
   before_validation :snapshot_price, on: :create
   before_validation :drop_people, if: :block?
@@ -163,6 +170,10 @@ class Reservation < ApplicationRecord
 
   def booker_not_companion
     errors.add(:companions, :includes_booker) if companions.include?(user)
+  end
+
+  def booker_has_no_debt
+    errors.add(:base, :overdue_payment) if user&.reservations&.overdue&.exists?
   end
 
   def check_out_after_check_in

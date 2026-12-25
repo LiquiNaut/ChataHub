@@ -492,6 +492,66 @@ RSpec.describe Reservation, type: :model do
     end
   end
 
+  describe "overdue payment" do
+    let(:booker) { create(:user, :owner) }
+    let!(:debt) { create(:reservation, user: booker, check_in: Date.current, check_out: Date.current + 2) }
+
+    def after_due_date(days = 1, &)
+      travel_to(debt.due_on + days, &)
+    end
+
+    it "blocks a new stay the day after the due date" do
+      after_due_date(0) { expect(build(:reservation, user: booker)).to be_valid }
+
+      after_due_date do
+        stay = build(:reservation, user: booker)
+        expect(stay).not_to be_valid
+        expect(stay.errors.details[:base]).to include(error: :overdue_payment)
+      end
+    end
+
+    it "does not block companions, others or blocking dates" do
+      debt.update!(companions: [ companion = create(:user) ])
+
+      after_due_date do
+        expect(build(:reservation, user: companion)).to be_valid
+        expect(build(:reservation, companions: [ booker ])).to be_valid
+        expect(build(:reservation, :block, user: booker)).to be_valid
+      end
+    end
+
+    it "ends with paying, already while verifying" do
+      payment = create(:payment, reservation: debt)
+      after_due_date { expect(build(:reservation, user: booker)).not_to be_valid }
+
+      payment.update!(status: :verifying)
+      after_due_date { expect(build(:reservation, user: booker)).to be_valid }
+    end
+
+    it "keeps existing stays valid and cancellable" do
+      upcoming = create(:reservation, user: booker, check_in: Date.current + 30)
+
+      after_due_date do
+        expect(upcoming.reload).to be_valid
+        upcoming.cancel!
+        expect(upcoming).to be_cancelled
+      end
+    end
+
+    it "agrees with the payment state" do
+      create(:payment, :paid, reservation: create(:reservation, check_in: Date.current + 2))
+      create(:reservation, status: :cancelled, check_in: Date.current)
+      create(:reservation, status: :no_show, check_in: Date.current + 4)
+      create(:reservation, :block, check_in: Date.current + 6)
+
+      [ 0, 1, 40 ].each do |days|
+        after_due_date(days) do
+          expect(described_class.overdue).to match_array(described_class.all.select { |stay| stay.payment_state == :overdue })
+        end
+      end
+    end
+  end
+
   describe "upcoming and past" do
     let!(:ongoing) { create(:reservation, check_in: Date.current, check_out: Date.current + 2) }
     let!(:later) { create(:reservation, check_in: Date.current + 10, check_out: Date.current + 12) }

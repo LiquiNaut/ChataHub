@@ -387,6 +387,61 @@ RSpec.describe "Reservations", type: :request do
     end
   end
 
+  describe "with an overdue payment" do
+    let(:owner) { create(:user, :owner) }
+
+    before do
+      enable_stripe
+      [ user, owner ].each_with_index do |booker, i|
+        create(:reservation, user: booker, cabin: cabin, check_in: Date.current + i, check_out: Date.current + i + 1)
+      end
+      travel_to(Date.current + 20)
+    end
+
+    it "explains what to pay instead of the form" do
+      sign_in user
+
+      [ calendar_path, new_reservation_path ].each do |path|
+        get path
+        expect(response.body).to include("Najprv zaplať pobyt po splatnosti", "2,50 €", "Zaplatiť")
+      end
+      expect(response.body).not_to include("reservation[check_in]")
+
+      get new_reservation_path, headers: { "Turbo-Frame" => "booking" }
+      expect(response.body).to include("Rezervovať môžeš po zaplatení")
+      expect(response.body).not_to include("reservation[check_in]")
+    end
+
+    it "refuses a forged request" do
+      sign_in user
+
+      expect { post reservations_path, params: stay_params(3, 5) }.not_to change(Reservation, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Najprv zaplať pobyt po splatnosti")
+    end
+
+    it "lets an owner block dates, not book" do
+      sign_in owner
+      get new_reservation_path
+      page = Capybara.string(response.body)
+      expect(page).to have_css("input[name='reservation[kind]'][value=stay][disabled]", visible: :all)
+      expect(page).to have_css("input[name='reservation[kind]'][value=block][checked]", visible: :all)
+
+      expect { post reservations_path, params: stay_params(3, 5) }.not_to change(Reservation, :count)
+      expect { post reservations_path, params: stay_params(3, 5).deep_merge(reservation: { kind: "block" }) }
+        .to change(Reservation.block, :count).by(1)
+    end
+
+    it "books again right after paying" do
+      create(:payment, :paid, reservation: user.reservations.first)
+      sign_in user
+
+      get calendar_path
+      expect(response.body).not_to include("po splatnosti")
+      expect { post reservations_path, params: stay_params(3, 5) }.to change(user.reservations, :count).by(1)
+    end
+  end
+
   describe "cancelling" do
     let!(:reservation) { create(:reservation, user: user, cabin: cabin, check_in: Date.current + 3, check_out: Date.current + 5) }
 
