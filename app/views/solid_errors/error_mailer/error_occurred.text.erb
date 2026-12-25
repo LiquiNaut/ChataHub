@@ -1,4 +1,8 @@
+<% label = ErrorLabel.new(@error.exception_class) %>
 V ChataHube nastala chyba:
+
+<%= label.title %>
+<%= label.advice %>
 
 <%= @error.message %>
 <%= @error.exception_class %>

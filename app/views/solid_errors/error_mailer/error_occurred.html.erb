@@ -1,5 +1,8 @@
+<% label = ErrorLabel.new(@error.exception_class) %>
 <p>V ChataHube nastala chyba:</p>
 
-<p><strong><%= @error.message %></strong><br><%= @error.exception_class %></p>
+<p><strong><%= label.title %></strong><br><%= label.advice %></p>
+
+<p><%= @error.message %><br><%= @error.exception_class %></p>
 
 <p><%= link_to "Zobraziť chybu", main_app.error_url(@error) %></p>

@@ -1,4 +1,8 @@
 module ErrorsHelper
+  def error_label(error)
+    ErrorLabel.new(error.exception_class)
+  end
+
   def error_severity_badge(error)
     ui_badge t("errors.severities.#{error.severity}"), tone: { "error" => :danger, "warning" => :unpaid }.fetch(error.severity, :neutral)
   end

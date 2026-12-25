@@ -14,7 +14,7 @@ RSpec.describe Payments::StripeStrategy do
   it "refuses a live key outside production" do
     %w[sk_live_x rk_live_x].each do |key|
       enable_stripe(key)
-      expect { described_class.enabled? }.to raise_error(Payments::Rejected, /live key/)
+      expect { described_class.enabled? }.to raise_error(Payments::InvalidKey, /live key/)
     end
 
     allow(Rails.env).to receive(:production?).and_return(true)

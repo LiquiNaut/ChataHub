@@ -33,12 +33,16 @@ RSpec.describe "Error tracking", type: :request do
       expect(response.body).to include("Pokazený kotol", "StandardError", "Kde", "spec/requests/errors_spec.rb")
     end
 
-    it "keeps the message out of the heading" do
+    it "names the error and says what to do" do
+      report(Payments::Unavailable.new("Timed out"))
       sign_in admin
 
-      get error_path(recorded)
+      get errors_path
+      expect(response.body).to include("Stripe neodpovedá", "Timed out", "Payments::Unavailable", "Neočakávaná chyba")
 
-      expect(response.parsed_body.at_css("h1").text).to eq("StandardError")
+      get error_path(SolidErrors::Error.find_by!(exception_class: "Payments::Unavailable"))
+      expect(response.parsed_body.at_css("h1").text).to eq("Stripe neodpovedá")
+      expect(response.body).to include("Výpadok býva krátky", "Timed out", "Payments::Unavailable")
     end
 
     it "moves a resolved error to the other tab" do
@@ -140,8 +144,8 @@ RSpec.describe "Error tracking", type: :request do
         .to change { ActionMailer::Base.deliveries.size }.by(1)
       mail = ActionMailer::Base.deliveries.last
       expect(mail.to).to eq([ "spravca@example.com" ])
-      expect(mail.subject).to eq("ChataHub – chyba: StandardError")
-      expect(mail.html_part.body.to_s).to include("Pokazený kotol", error_path(recorded))
+      expect(mail.subject).to eq("ChataHub – chyba: Neočakávaná chyba")
+      expect(mail.html_part.body.to_s).to include("Pokazený kotol", "Tento typ ešte nemá vlastný popis", error_path(recorded))
       expect(SolidErrors::Error.sole.occurrences.count).to eq(3)
 
       SolidErrors::Error.sole.update!(resolved_at: Time.current)

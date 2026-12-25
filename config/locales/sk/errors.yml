@@ -4,6 +4,46 @@ sk:
       error: "Chyba"
       warning: "Upozornenie"
       info: "Informácia"
+    labels:
+      stripe_unavailable:
+        title: "Stripe neodpovedá"
+        advice: "Výpadok býva krátky, zaplatiť sa dá neskôr. Overenie už odoslanej platby systém zopakuje sám. Ak sa chyba opakuje, pozri status.stripe.com."
+      stripe_rejected:
+        title: "Stripe odmietol požiadavku"
+        advice: "Dôvod je v správe nižšie. Zvyčajne treba opraviť nastavenie platby v kóde."
+      stripe_key:
+        title: "Neplatný kľúč Stripe"
+        advice: "Skontroluj STRIPE_SECRET_KEY v nastaveniach servera a appku reštartuj. Dovtedy sa nedá platiť."
+      not_payable:
+        title: "Pobyt sa už nedá zaplatiť"
+        advice: "Pobyt sa počas platenia zmenil, napríklad ho niekto zrušil. Nič netreba robiť, platba sa nespustila."
+      payment_attention:
+        title: "Platba potrebuje kontrolu"
+        advice: "Peniaze mohli prísť inak, než mali. Porovnaj platbu v Stripe s rezerváciou a ozvi sa tomu, kto platil."
+      mail:
+        title: "E-mail sa nepodarilo odoslať"
+        advice: "Skontroluj prihlasovacie údaje k poštovému serveru a adresu príjemcu. Systém to skúsi znova sám."
+      network:
+        title: "Spojenie s inou službou zlyhalo"
+        advice: "Ktorej služby sa to týka, napovie „Kde“. Pri MailDeliveryJob je to poštový server. Úlohy na pozadí sa skúsia znova samy."
+      redis:
+        title: "Úlohy na pozadí nefungujú"
+        advice: "Nedá sa pripojiť na Redis, preto neodchádzajú e-maily a neoverujú sa platby. Skontroluj, či Redis beží."
+      database_down:
+        title: "Databáza neodpovedá"
+        advice: "Skontroluj, či beží PostgreSQL a či je na serveri voľné miesto. Bez databázy appka nefunguje."
+      database_refused:
+        title: "Databáza odmietla požiadavku"
+        advice: "Prišla hodnota, s ktorou kód nepočítal, alebo chýba migrácia. Treba opraviť kód."
+      not_saved:
+        title: "Údaje sa nepodarilo uložiť"
+        advice: "Záznam neprešiel kontrolou, dôvod je v správe nižšie. Zmena sa neuložila."
+      code:
+        title: "Chyba v kóde"
+        advice: "Treba ju opraviť v appke. Začni miestom v kóde nižšie."
+      unknown:
+        title: "Neočakávaná chyba"
+        advice: "Tento typ ešte nemá vlastný popis. Pomôže správa a miesto v kóde nižšie."
   time:
     formats:
       moment: "%-d. %-m. %Y %-H:%M"

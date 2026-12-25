@@ -55,7 +55,7 @@ module Payments
       return if @reservation.reload.payable?
 
       ClosePaymentJob.perform_later(payment)
-      raise Rejected, "Reservation #{@reservation.id} is not payable"
+      raise NotPayable, "Reservation #{@reservation.id} is not payable"
     end
 
     def description

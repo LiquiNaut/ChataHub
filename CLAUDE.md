@@ -98,7 +98,7 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
   Emails always go out with `deliver_later` (`MailDeliveryJob`); their arguments hold tokens, never log them
 - Recurring jobs live in `config/schedule.yml` (sidekiq-cron), always with the `Europe/Bratislava` zone
 - `solid_errors` stores exceptions in the primary DB; admins see them at `/errors` (our own UI, the engine is not mounted) and get an email for
-  each new one. Report handled errors with `Rails.error.report`; never turn on `record_params` /
+  each new one. `ErrorLabel` gives them a Slovak title and advice: add new error classes there. Report handled errors with `Rails.error.report`; never turn on `record_params` /
   `record_arguments` (tokens, personal data)
 - Solid Cache + Solid Cable included as Rails 8 defaults (but jobs go through Sidekiq, not Solid Queue)
 - Stripe (payments), Twilio (SMS)
