@@ -7,7 +7,8 @@ export default class extends Controller {
   static targets = ["range", "details", "continue", "hint", "bar", "booking", "checkIn", "checkOut", "stay", "month"]
   static values = { price: Number, url: String }
 
-  connect() {
+  // First load and every reload, before paint
+  monthTargetConnected() {
     this.render()
   }
 
@@ -65,7 +66,6 @@ export default class extends Controller {
     this.stayTarget.close()
   }
 
-  // Also after the calendar reloads
   render() {
     this.taken = new Set(this.monthTarget.dataset.taken.split(" "))
     this.dropTakenDates()
