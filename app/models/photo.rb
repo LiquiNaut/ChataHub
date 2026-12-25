@@ -34,6 +34,7 @@ class Photo < ApplicationRecord
   validate :image_acceptable
 
   scope :newest, -> { order(taken_on: :desc, id: :desc) }
+  scope :last_added, -> { order(created_at: :desc, id: :desc) }
 
   private
 

@@ -93,6 +93,18 @@ RSpec.describe "Photos", type: :request do
       expect(response.body).to eq(file_fixture("photo.jpg").binread)
     end
 
+    it "puts the three last added photos beside the calendar" do
+      get root_path
+      expect(response.body).not_to include("Fotky z chaty")
+
+      photos = [ 4, 3, 2, 1 ].map { |days| create(:photo, created_at: days.days.ago) }
+      get root_path
+
+      # The last one lies on top
+      stack = response.parsed_body.at_css("aside a[href='#{photos_path}']")
+      expect(stack.css("img").pluck(:src)).to eq(photos.last(3).map { |photo| image_photo_path(photo, size: "thumb") })
+    end
+
     it "deletes only own photos" do
       mine = create(:photo, user:)
       other = create(:photo)

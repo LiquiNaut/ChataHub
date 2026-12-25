@@ -28,4 +28,22 @@ RSpec.describe "Photo gallery" do
     within("#confirm-dialog") { click_button "Vymazať" }
     expect(page).to have_text("Zatiaľ tu nie sú žiadne fotky.")
   end
+
+  it "opens from the stack beside the calendar, which makes room for a booking" do
+    create(:cabin)
+    create(:photo)
+    sign_in create(:user)
+    month = Date.current.beginning_of_month >> 2
+    visit_calendar month
+    expect(page).to have_link("Fotky z chaty")
+
+    pick month + 9
+    pick month + 12
+    expect(page).to have_button("Rezervovať")
+    expect(page).to have_no_link("Fotky z chaty")
+
+    find("body").send_keys(:escape)
+    click_link "Fotky z chaty"
+    expect(page).to have_css("h1", text: "Fotky")
+  end
 end
