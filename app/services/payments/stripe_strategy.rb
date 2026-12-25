@@ -1,6 +1,11 @@
 module Payments
   class StripeStrategy
     TRANSIENT_ERRORS = [ Stripe::APIConnectionError, Stripe::APIError, Stripe::RateLimitError ].freeze
+    # Same colours as our light theme
+    BRANDING = {
+      display_name: "ChataHub", font_family: "nunito", border_style: "rounded",
+      background_color: "#D7EEE1", button_color: "#2F6B4F"
+    }.freeze
     LIVE_KEY = /\A(sk|rk)_live_/
 
     def self.secret_key
@@ -15,7 +20,7 @@ module Payments
     end
 
     # Same payment gives the same session
-    def create_session(payment, description:, success_url:, cancel_url:)
+    def create_session(payment, name:, description:, success_url:, cancel_url:)
       request do
         sessions.create(
           {
@@ -24,8 +29,10 @@ module Payments
             locale: "sk",
             line_items: [ {
               quantity: 1,
-              price_data: { currency: "eur", unit_amount: payment.amount_cents, product_data: { name: description } }
+              price_data: { currency: "eur", unit_amount: payment.amount_cents, product_data: { name:, description: } }
             } ],
+            branding_settings: BRANDING,
+            custom_text: { submit: { message: "Zaplatené peniaze sa nevracajú." } },
             client_reference_id: payment.id.to_s,
             metadata: { payment_id: payment.id },
             success_url:, cancel_url:

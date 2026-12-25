@@ -35,7 +35,7 @@ module Payments
     def session_for(payment, **urls)
       return @strategy.find_session(payment.provider_payment_id) if payment.provider_payment_id
 
-      @strategy.create_session(payment, description:, **urls).tap do |session|
+      @strategy.create_session(payment, name: "Pobyt na chate", description:, **urls).tap do |session|
         payment.update!(provider_payment_id: session.id)
       end
     rescue Unavailable, Rejected
@@ -57,8 +57,13 @@ module Payments
     end
 
     def description
-      from, to = [ @reservation.check_in, @reservation.check_out ].map { |date| I18n.l(date, format: :stay) }
-      "Pobyt na chate #{from} – #{to}"
+      helpers = ApplicationController.helpers
+      [
+        helpers.format_stay(@reservation.check_in, @reservation.check_out),
+        I18n.t("reservations.nights", count: @reservation.nights),
+        I18n.t("reservations.persons", count: @reservation.persons),
+        "#{helpers.format_money(@reservation.price_per_person_night_cents)} za osobu a noc"
+      ].join(" · ")
     end
   end
 end

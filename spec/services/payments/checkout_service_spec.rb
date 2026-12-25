@@ -27,6 +27,17 @@ RSpec.describe Payments::CheckoutService do
     expect(payment).to have_attributes(status: "pending", provider_payment_id: "cs_test_1", amount_cents: reservation.total_cents)
   end
 
+  it "describes the stay on the payment page" do
+    stub_request(:post, StripeHelpers::SESSIONS_URL).to_return(stripe_session)
+    reservation.update!(extra_guests_count: 2)
+    checkout
+
+    expect(a_request(:post, StripeHelpers::SESSIONS_URL).with { |request|
+      product = Rack::Utils.parse_nested_query(request.body)["line_items"].values.first.dig("price_data", "product_data")
+      product["name"] == "Pobyt na chate" && product["description"].include?("2 noci · 3 osoby · ")
+    }).to have_been_made
+  end
+
   it "sends no personal data" do
     stub_request(:post, StripeHelpers::SESSIONS_URL).to_return(stripe_session)
     checkout
