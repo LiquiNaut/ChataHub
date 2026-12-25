@@ -441,6 +441,48 @@ RSpec.describe Reservation, type: :model do
     end
   end
 
+  describe "#payment_state" do
+    let(:reservation) { create(:reservation, check_in: Date.current + 1, check_out: Date.current + 3) }
+
+    it "is unpaid until the due date, that day included" do
+      expect(reservation.payment_state).to eq(:unpaid)
+      travel_to(reservation.due_on) { expect(reservation.payment_state).to eq(:unpaid) }
+    end
+
+    it "is overdue the day after the due date" do
+      travel_to(reservation.due_on + 1) { expect(reservation.payment_state).to eq(:overdue) }
+    end
+
+    it "is paid only by a paid payment" do
+      create(:payment, reservation: reservation)
+      create(:payment, reservation: reservation, status: :failed)
+      expect(reservation.reload.payment_state).to eq(:unpaid)
+
+      create(:payment, :paid, reservation: reservation)
+      travel_to(reservation.due_on + 1) { expect(reservation.reload.payment_state).to eq(:paid) }
+    end
+
+    it "is empty when nothing is owed" do
+      expect(create(:reservation, status: :cancelled).payment_state).to be_nil
+      expect(create(:reservation, status: :no_show).payment_state).to be_nil
+      expect(create(:reservation, :block).payment_state).to be_nil
+      expect(build(:reservation, cabin: build(:cabin, price_per_person_night_cents: 0)).tap(&:validate).payment_state).to be_nil
+    end
+
+    it "stays paid after cancelling" do
+      create(:payment, :paid, reservation: reservation)
+      reservation.cancel!
+
+      expect(reservation.reload.payment_state).to eq(:paid)
+    end
+
+    it "keeps a reservation with payments from being deleted" do
+      create(:payment, reservation: reservation)
+
+      expect(reservation.reload.destroy).to be(false)
+    end
+  end
+
   describe "upcoming and past" do
     let!(:ongoing) { create(:reservation, check_in: Date.current, check_out: Date.current + 2) }
     let!(:later) { create(:reservation, check_in: Date.current + 10, check_out: Date.current + 12) }

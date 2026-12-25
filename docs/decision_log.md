@@ -20,6 +20,26 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Platba je samostatný záznam, stav pobytu sa počíta
+**Typ:** Rozhodnuté · **PR:** #159 (issue #153)
+
+**Kontext:** Pri rezervácii treba vidieť, či je zaplatená, nezaplatená alebo po splatnosti.
+
+**Rozhodnutie:**
+- `Payment` je jeden pokus o platbu (`pending` / `paid` / `failed`). Rezervácia ich môže mať viac,
+  zaplatenú najviac jednu.
+- Stav platby sa do rezervácie neukladá, počíta ho `Reservation#payment_state`.
+- Jedinečnosť zaplatenej platby a ID u poskytovateľa stráži databáza, nie iba validácia.
+- Rezervácia, ktorá má platbu, sa nedá vymazať.
+- Stav platby vidí iba rezervujúci, owner a admin.
+
+**Dôvod:** „Po splatnosti“ závisí od dnešného dátumu. Uložený stav by musel každý deň prepisovať job
+a mohol by sa rozísť so skutočnosťou. Indexy ochránia pred dvojitou platbou aj vtedy, keď Stripe
+pošle to isté oznámenie dvakrát naraz.
+**Kedy prehodnotiť:** ak by sa pobyt dal platiť na viac častí.
+
+---
+
 ## 2026-12-25 — Testy v prehliadači: Selenium v samostatnom kontajneri
 **Typ:** Pridané / Odstránené · **PR:** #148 (issue #137)
 

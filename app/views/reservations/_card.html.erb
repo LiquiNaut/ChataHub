@@ -5,9 +5,9 @@
       <span class="<%= class_names("text-[17px] font-bold", "text-muted": reservation.cancelled?) %>"><%= format_stay(reservation.check_in, reservation.check_out) %></span>
       <span class="text-sm font-medium text-muted"><%= render "reservations/summary", reservation: %></span>
     </div>
-    <span class="shrink-0"><%= render "reservations/status_badge", reservation: %></span>
+    <span class="flex shrink-0 flex-col items-end gap-1.5"><%= render "reservations/status_badge", reservation: %><%= render "reservations/payment_badge", reservation: %></span>
   </div>
-  <% if reservation.confirmed? %>
+  <% if payment_due?(reservation) %>
     <span class="text-[13px] text-muted">Splatné do <%= l(reservation.due_on, format: :stay) %></span>
   <% end %>
   <%= render "reservations/actions", reservation:, block: true %>

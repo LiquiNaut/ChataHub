@@ -17,6 +17,11 @@ class ReservationPolicy < ApplicationPolicy
     !record.cancelled? || mine? || block?
   end
 
+  # Hidden from companions and other members
+  def payment_state?
+    record.stay? && (mine? || block?)
+  end
+
   # Cancelled again is a no-op
   def cancel?
     ((mine? && record.stay?) || block?) && (record.cancelled? || record.cancellable?)

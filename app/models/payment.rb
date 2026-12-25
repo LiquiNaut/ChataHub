@@ -1,0 +1,34 @@
+# == Schema Information
+#
+# Table name: payments
+#
+#  id                  :bigint           not null, primary key
+#  amount_cents        :integer          not null
+#  paid_at             :datetime
+#  provider            :string           not null
+#  status              :integer          default("pending"), not null
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  provider_payment_id :string
+#  reservation_id      :bigint           not null
+#
+# Indexes
+#
+#  index_payments_on_provider_and_provider_payment_id  (provider,provider_payment_id) UNIQUE
+#  index_payments_on_reservation_id                    (reservation_id)
+#  index_payments_one_paid_per_reservation             (reservation_id) UNIQUE WHERE (status = 1)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (reservation_id => reservations.id)
+#
+class Payment < ApplicationRecord
+  belongs_to :reservation
+
+  enum :status, { pending: 0, paid: 1, failed: 2 }, default: :pending, validate: true
+  enum :provider, { stripe: "stripe" }, validate: true
+
+  validates :amount_cents, numericality: { only_integer: true, greater_than: 0 }
+  validates :paid_at, presence: true, if: :paid?
+  validates :paid_at, absence: true, unless: :paid?
+end

@@ -72,6 +72,8 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
 | `check_in` / `check_out` | príchod / odchod | Dates of the half-open range `[check_in, check_out)`. |
 | nights | noci | `check_out - check_in`. |
 | `confirmed` / `cancelled` / `no_show` | potvrdená / zrušená / neprišiel | `Reservation#status`. |
+| `Payment` | platba | One payment attempt: `pending` / `paid` / `failed`. |
+| `payment_state` | stav platby | `unpaid` / `paid` / `overdue`, `nil` when nothing is owed. Computed, never stored. |
 | `*_cents` | — | Money in integer cents (`price_per_person_night_cents`, `total_cents`). |
 | due date | splatnosť | `check_out` + 7 days. |
 | `Cabin`, `current_cabin` | chata | The cabin; code reaches it via `current_cabin` (#77). |
@@ -204,7 +206,7 @@ side panel for booking and stay detail (Turbo Frames + `stay_picker` Stimulus co
 dev), error tracking with `solid_errors` (`/errors`), system specs in Chromium, app version from the
 `VERSION` file (set it in the release PR).
 
-No Payment model or `app/services/` yet; prices are shown but nothing is charged.
+`Payment` exists (#153), but no `app/services/` yet; nothing is charged.
 **Next: M4 – Platby** (Stripe in test mode), then M5, M6. **The deploy is the last milestone (M7)**,
 after all features.
 

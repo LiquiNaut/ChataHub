@@ -3,7 +3,7 @@ class ReservationsController < ApplicationController
 
   def index
     authorize Reservation
-    reservations = policy_scope(Reservation).stay.includes(:companions)
+    reservations = policy_scope(Reservation).stay.includes(:companions, :payments)
     @sections = {
       "Nadchádzajúce" => reservations.not_cancelled.upcoming,
       "Minulé" => reservations.not_cancelled.past,

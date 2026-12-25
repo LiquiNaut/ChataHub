@@ -34,5 +34,16 @@
     <p class="text-sm text-muted">Kto zablokoval: <span class="font-semibold text-ink"><%= person_name(booker) %></span></p>
   <% end %>
 
+  <% if reservation.payment_state && policy(reservation).payment_state? %>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <h3 class="text-[13px] font-semibold text-muted">Platba</h3>
+      <span class="font-bold"><%= format_money(reservation.total_cents) %></span>
+      <%= render "reservations/payment_badge", reservation: %>
+      <% if payment_due?(reservation) %>
+        <span class="text-[13px] text-muted">Splatné do <%= l(reservation.due_on, format: :stay) %></span>
+      <% end %>
+    </div>
+  <% end %>
+
   <%= render "reservations/actions", reservation:, block: true %>
 </div>

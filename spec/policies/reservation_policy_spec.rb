@@ -54,6 +54,25 @@ RSpec.describe ReservationPolicy do
     end
   end
 
+  permissions :payment_state? do
+    it "is visible to the booker, owners and admins" do
+      [ booker, owner, admin ].each { |user| expect(subject).to permit(user, reservation) }
+    end
+
+    it "is hidden from companions and other members" do
+      reservation.update!(companions: [ other_member ])
+
+      expect(subject).not_to permit(other_member, reservation)
+      expect(subject).not_to permit(create(:user), reservation)
+    end
+
+    it "does not apply to blocks" do
+      block = create(:reservation, :block, user: owner, check_in: Date.current + 6, check_out: Date.current + 8)
+
+      expect(subject).not_to permit(owner, block)
+    end
+  end
+
   permissions :cancel? do
     it "lets the booker cancel" do
       expect(subject).to permit(booker, reservation)
