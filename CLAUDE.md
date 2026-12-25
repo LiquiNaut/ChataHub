@@ -30,6 +30,7 @@ Invariants every feature must respect (details and open questions in the project
   2 years ahead (blocks have no night limit).
 - **Cancelling** is allowed until the **check-in day inclusive** — by the booker, or by an owner/admin for
   anyone's reservation (same window). Cancelling frees the dates; cancelling twice is a no-op.
+  Go through `Reservations::CancelService`, it emails the others.
 - **Blocks** (`kind: block`): only owners/admins create and cancel them (any of them, until the block
   ends). Free, no people, never a no-show; the note is the reason, visible to all.
 - Stay dates are a **half-open range `[check_in, check_out)`** — check-out day may be the next stay's

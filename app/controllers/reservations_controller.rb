@@ -27,6 +27,7 @@ class ReservationsController < ApplicationController
     authorize @reservation
 
     if @reservation.save
+      Reservations::Notifier.new(@reservation).added
       redirect_to_created
     else
       render :new, status: :unprocessable_content
@@ -36,7 +37,7 @@ class ReservationsController < ApplicationController
   def cancel
     @reservation = Reservation.find(params[:id])
     authorize @reservation
-    @reservation.cancel!
+    Reservations::CancelService.new(@reservation, by: current_user).call
     redirect_back_or_to reservations_path, notice: @reservation.block? ? "Blokovanie je zrušené." : "Rezervácia je zrušená."
   end
 

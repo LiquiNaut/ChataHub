@@ -3,6 +3,7 @@
 # Table name: reservations
 #
 #  id                           :bigint           not null, primary key
+#  arrival_reminded_at          :datetime
 #  check_in                     :date             not null
 #  check_out                    :date             not null
 #  extra_guests_count           :integer          default(0), not null
@@ -45,9 +46,13 @@ class Reservation < ApplicationRecord
   scope :past, -> { where(check_out: ...Date.current).order(check_in: :desc) }
 
   PAYMENT_DUE_DAYS = 7
+  ARRIVAL_REMINDER_DAYS = 3
   MAX_EXTRA_GUESTS = 20
   MAX_NIGHTS = 30
   MAX_AHEAD = 2.years
+
+  # Later bookings catch up until the day before
+  scope :arriving_soon, -> { stay.confirmed.where(check_in: (Date.current + 1)..(Date.current + ARRIVAL_REMINDER_DAYS)) }
 
   # Same rule as payment_state
   scope :unpaid, -> {
