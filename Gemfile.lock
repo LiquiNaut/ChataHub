@@ -169,12 +169,6 @@ GEM
       railties (>= 6.1.0)
     faker (3.8.0)
       i18n (>= 1.8.11, < 2)
-    faraday (2.14.3)
-      faraday-net_http (>= 2.0, < 3.5)
-      json
-      logger
-    faraday-net_http (3.4.4)
-      net-http (~> 0.5)
     ffi (1.17.4-aarch64-linux-gnu)
     ffi (1.17.4-aarch64-linux-musl)
     ffi (1.17.4-arm-linux-gnu)
@@ -216,8 +210,6 @@ GEM
       activesupport (>= 7.0.0)
     jmespath (1.6.2)
     json (3.1.0)
-    jwt (3.2.0)
-      base64
     kamal (2.11.0)
       activesupport (>= 7.0)
       base64 (~> 0.2)
@@ -271,8 +263,6 @@ GEM
     msgpack (1.8.3)
     multi_xml (0.9.1)
       bigdecimal (>= 3.1, < 5)
-    net-http (0.9.1)
-      uri (>= 0.11.1)
     net-imap (0.6.4.1)
       date
       net-protocol
@@ -527,10 +517,6 @@ GEM
     turbo-rails (2.0.23)
       actionpack (>= 7.1.0)
       railties (>= 7.1.0)
-    twilio-ruby (7.10.7)
-      faraday (>= 2.0, < 3.0)
-      jwt (>= 1.5, < 4.0)
-      nokogiri (>= 1.6, < 2.0)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
     unicode (0.4.4.5)
@@ -623,7 +609,6 @@ DEPENDENCIES
   tailwindcss-rails
   thruster
   turbo-rails
-  twilio-ruby
   tzinfo-data
   vcr
   web-console

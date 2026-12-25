@@ -11,7 +11,7 @@ This project solves a real-world problem: the chaos of managing family cabin boo
 - **Backend:** Ruby 4.0, Rails 8.1 (Service Objects, Concerns)
 - **Frontend:** Hotwire (Turbo & Stimulus) via importmap, TailwindCSS 4, Propshaft asset pipeline
 - **Database:** PostgreSQL, Redis (Caching/Jobs)
-- **Integrations:** Stripe (Payments), Twilio (SMS), OpenWeatherMap, ActiveStorage (S3)
+- **Integrations:** Stripe (Payments), OpenWeatherMap, ActiveStorage (S3)
 - **DevOps:** Docker, Kamal, GitHub Actions
 
 ---
@@ -34,7 +34,7 @@ tracked in the [decision log](docs/decision_log.md).
 
 1.  **Reservations:** Real-time calendar availability, date blocking, and overlap prevention.
 2.  **Payments:** Stripe integration (Apple/Google Pay) implementing a "no-refund" policy.
-3.  **Notifications:** Automated SMS and emails via background jobs (Sidekiq).
+3.  **Notifications:** Automated emails via background jobs (Sidekiq).
 4.  **Food Board:** Inventory tracking for cabin supplies.
 
 ---
@@ -73,7 +73,7 @@ Emails sent in development: `http://localhost:8025` (Mailpit).
 > containers before booting (Compose healthchecks), so the first `up` won't crash on a
 > not-yet-ready database. Postgres is exposed on host port **5433** to avoid clashing
 > with a local install. The `.env` file is optional for a basic boot — add it once you
-> need Stripe/Twilio/weather keys (`cp .env.example .env`).
+> need Stripe/weather keys (`cp .env.example .env`).
 
 ---
 

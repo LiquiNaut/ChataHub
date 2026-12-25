@@ -37,7 +37,6 @@ chatahub/
 │   │   │   ├── process_service.rb
 │   │   │   └── stripe_service.rb
 │   │   ├── notifications/
-│   │   │   ├── sms_service.rb
 │   │   │   └── email_service.rb
 │   │   ├── photos/
 │   │   │   ├── upload_service.rb
@@ -49,7 +48,6 @@ chatahub/
 │   │
 │   ├── 📁 jobs/
 │   │   ├── application_job.rb
-│   │   ├── send_sms_notification_job.rb
 │   │   ├── sync_calendar_job.rb
 │   │   ├── fetch_weather_job.rb
 │   │   └── photo_processing_job.rb
@@ -84,7 +82,6 @@ chatahub/
 │   └── 📁 lib/
 │       ├── notification_handlers/
 │       │   ├── base_handler.rb
-│       │   ├── sms_handler.rb
 │       │   └── email_handler.rb
 │       └── metaprogramming/
 │           └── dynamic_validators.rb
@@ -94,8 +91,7 @@ chatahub/
 │   ├── application.rb
 │   ├── database.yml
 │   └── initializers/
-│       ├── stripe.rb
-│       └── twilio.rb
+│       └── stripe.rb
 │
 ├── 📁 db/
 │   ├── migrate/
@@ -172,7 +168,7 @@ class Reservations::CreateService < ApplicationService
   end
 
   def send_notifications(reservation)
-    Notifications::SmsService.call(reservation, :created)
+    Notifications::EmailService.call(reservation, :created)
   end
 end
 ```
@@ -183,8 +179,6 @@ end
 class NotificationHandlers::BaseHandler
   def self.for(type)
     case type
-    when :sms
-      SmsHandler.new
     when :email
       EmailHandler.new
     else

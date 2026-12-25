@@ -63,9 +63,11 @@ Ukázať schopnosť navrhnúť, implementovať a nasadiť produkčne pripravenú
 - **Unpaid reservations** po termíne splatnosti blokujú nové rezervácie
 
 ### 🔔 **Notifikácie**
-- **SMS cez Twilio** po vytvorení/zrušení rezervácie
-- **Prednastavené čísla**: otec, jeho sestra, brat, rodičia
-- **Email** upomienky 3 dni pred začiatkom
+- **Iba e-maily**, bez SMS (dôvod v decision logu)
+- **Zrušený pobyt** → rezervujúcemu a spolucestujúcim, okrem toho, kto ho zrušil
+- **Pridanie na pobyt** → spolucestujúcim
+- **Pripomienka 3 dni pred príchodom** → všetkým, čo idú; pripomienky platby → rezervujúcemu
+- O každej novej rezervácii sa celej rodine nepíše, na to je kalendár
 
 ### 🌤️ **Weather Integration**
 - **Weather API** - predpoveď počasia pre vybratý dátum
@@ -143,11 +145,11 @@ Ako presne dosiahneme kľúčové funkcie. Prečo sme sa rozhodli tak, ako sme s
      pravidelne sťahuje pohyby z (bezplatného) Fio API a páruje ich podľa **variabilného symbolu**
      (= ID rezervácie). 0 € poplatky, žiadne ručné označovanie.
 
-### 🔌 Volanie externých služieb (Stripe, Twilio, Fio, počasie)
+### 🔌 Volanie externých služieb (Stripe, Fio, počasie)
 Jeden postup pre všetky integrácie. Do CLAUDE.md sa presunie pri prvej integrácii (M4).
 
 - **Konfigurácia** z `Rails.application.credentials`. Nič nenastavené → služba je zámerne vypnutá
-  (napr. SMS sa nepošle, v logu raz informácia). Nastavená iba časť → chyba už pri štarte aplikácie.
+  (napr. platba sa neponúkne, v logu raz informácia). Nastavená iba časť → chyba už pri štarte aplikácie.
 - **Timeout pri každom volaní.** Stripe gem má predvolene open 30 s / read 80 s a **0 opakovaní** →
   nastaviť kratšie timeouty a `Stripe.max_network_retries = 2` (s idempotency key). Pri `httparty`
   vždy `timeout:`.
@@ -156,11 +158,11 @@ Jeden postup pre všetky integrácie. Do CLAUDE.md sa presunie pri prvej integr�
   - `*::Rejected` – ostatné 4xx → **neopakuje sa** (`discard_on` + `Rails.error.report`).
   - Výnimka: **Fio** vracia `409` pri dotaze častejšie ako raz za 30 s → `Unavailable`.
 - **Kontrola odpovede:** pri ručných HTTP volaniach (Fio, počasie) sa skontroluje, že JSON má
-  očakávané kľúče a typy. Aj odpoveď 2xx, ktorá nesedí, je chyba. Stripe a Twilio SDK vracajú
+  očakávané kľúče a typy. Aj odpoveď 2xx, ktorá nesedí, je chyba. Stripe SDK vracia
   hotové objekty, tam to netreba.
 - **Tajomstvá nie v URL.** Výnimka: Fio API má token v URL (tak je navrhnuté) → URL sa nesmie
   dostať do logov ani do error trackera (`filter_parameters`, vlastná chybová hláška bez URL).
-- **Čo používateľ nepotrebuje hneď, beží v Sidekiq jobe** (SMS, sťahovanie pohybov z Fio, počasie).
+- **Čo používateľ nepotrebuje hneď, beží v Sidekiq jobe** (e-maily, sťahovanie pohybov z Fio, počasie).
   Job neopakuje chybu, ktorú opakovanie neopraví.
 - **Testy:** WebMock/VCR, žiadne skutočné volania v testoch; spec pre timeout, 5xx, 4xx aj zlú odpoveď.
 
@@ -183,7 +185,7 @@ Jeden postup pre všetky integrácie. Do CLAUDE.md sa presunie pri prvej integr�
 | meniť roly, technická správa                      |   ❌   |  ❌   |  ✅   |
 | označiť platbu ako zaplatenú                      |   ❌   |  ❌   |  ❌ (iba systém) |
 
-- **Telefón** v E.164 formáte (pre SMS).
+- **Telefón** v E.164 formáte (na dohodu v rodine).
 - **TDD poradie:** model specs → policy specs → request specs.
 
 ### 📆 Calendar sync
@@ -224,7 +226,6 @@ CalendarSync
 Reservations::CreateService
 Reservations::CancelService
 Payments::ProcessService
-Notifications::SendSmsService
 Weather::FetchService
 Calendar::SyncService
 Photos::ProcessService
@@ -233,7 +234,6 @@ Photos::ProcessService
 ### **Jobs**
 ```ruby
 # Background processing
-SendSmsNotificationJob
 SyncCalendarJob
 FetchWeatherJob
 SendEmailReminderJob
@@ -280,7 +280,6 @@ PhotoProcessingJob
 
 ### **Integrácie**
 - **Stripe** pre platby
-- **Twilio** pre SMS
 - **OpenWeatherMap** pre počasie
 - **iCal feed** (`icalendar` gem) pre kalendáre
 - **ActiveStorage** + cloud storage
@@ -326,7 +325,7 @@ registry:
 - **Weather integration** pre planning
 - **Nástenka** – poznámky a zásoby
 - **Simple analytics** dashboard
-- **SMS notifications** cez Twilio
+- **E-mailové notifikácie**
 
 ---
 
@@ -339,7 +338,7 @@ registry:
 | **Technical Judgment**   | Decision log (`docs/decision_log.md`)     |
 | **Metaprogramovanie**    | Dynamic handlers, flexible architecture  |
 | **File Management**      | ActiveStorage + cloud integration        |
-| **API Integration**      | Stripe, Twilio, Weather, Calendar sync   |
+| **API Integration**      | Stripe, Weather, Calendar sync           |
 | **Frontend Skills**      | Stimulus, Turbo, responsive design       |
 
 ---

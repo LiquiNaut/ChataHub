@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project
 
 ChataHub is a Rails 8 family cabin reservation system ("first come, first served" booking with Stripe
-payments, Twilio SMS notifications, weather and calendar integration, and photo management). Users
+payments, email notifications, weather and calendar integration, and photo management). Users
 (M1), reservations (M2) and payments (M4) are done; the deploy comes last (M7).
 
 See `docs/chatahub_project_plan.md` (feature/roadmap) and `docs/project_structure_patterns.md` (intended
@@ -101,7 +101,7 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
   each new one. `ErrorLabel` gives them a Slovak title and advice: add new error classes there. Report handled errors with `Rails.error.report`; never turn on `record_params` /
   `record_arguments` (tokens, personal data)
 - Solid Cache + Solid Cable included as Rails 8 defaults (but jobs go through Sidekiq, not Solid Queue)
-- Stripe (payments), Twilio (SMS)
+- Stripe (payments). **No SMS**: notifications are emails (see decision log)
 - RSpec + FactoryBot + Shoulda Matchers, Bullet (N+1 detection, enabled in dev **and** test)
 
 ## Commands
@@ -171,7 +171,7 @@ and record it in the decision log. As features are built out, follow these conve
 - **Service Objects** in `app/services/` for business logic (e.g. `Reservations::CreateService`,
   `Payments::ProcessService`) — keep controllers and models thin.
 - **Strategy pattern** for payment processing variants (`Payments::StrategyService`).
-- Background work (SMS, email, weather fetch, calendar sync) goes through Sidekiq jobs in `app/jobs/`.
+- Background work (email, weather fetch, calendar sync) goes through Sidekiq jobs in `app/jobs/`.
 - Models carry `# == Schema Information` annotation comments (kept in sync via `annot8`, which
   re-annotates after every `db:migrate`) — never hand-edit them; `just annotate` refreshes them.
 
