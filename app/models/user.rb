@@ -39,6 +39,7 @@ class User < ApplicationRecord
   enum :role, { member: 0, owner: 1, admin: 2 }, default: :member, validate: true
 
   has_many :reservations, dependent: :restrict_with_error
+  has_many :reservation_companions, dependent: :restrict_with_error
 
   normalizes :phone, with: ->(phone) { phone.gsub(/[\s\-()]/, "").sub(/\A00/, "+").presence }
 

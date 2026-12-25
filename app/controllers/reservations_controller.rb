@@ -1,7 +1,9 @@
 class ReservationsController < ApplicationController
+  helper_method :companion_options
+
   def index
     authorize Reservation
-    reservations = policy_scope(Reservation)
+    reservations = policy_scope(Reservation).includes(:companions)
     @sections = {
       "Nadchádzajúce" => reservations.not_cancelled.upcoming,
       "Minulé" => reservations.not_cancelled.past,
@@ -47,6 +49,10 @@ class ReservationsController < ApplicationController
   end
 
   def reservation_params
-    params.expect(reservation: %i[check_in check_out])
+    params.expect(reservation: [ :check_in, :check_out, :extra_guests_count, :note, { companion_ids: [] } ])
+  end
+
+  def companion_options
+    @companion_options ||= User.where.not(id: current_user).order(:name)
   end
 end

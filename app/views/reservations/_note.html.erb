@@ -1,0 +1,12 @@
+<%# locals: (form:) %>
+<% error = form.object.errors.full_messages_for(:note).first %>
+<div class="flex flex-col gap-1.5">
+  <%= form.label :note, class: "text-sm font-semibold" do %>
+    Poznámka <span class="font-medium text-muted">(voliteľné)</span>
+  <% end %>
+  <%= form.text_area :note, rows: 2, maxlength: 500, placeholder: "Napr. ideme aj s deťmi…",
+        "aria-invalid": error.present?, "aria-describedby": "note_message",
+        class: class_names("rounded-xl bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted focus:outline-2 focus:outline-offset-0 focus:outline-accent",
+                           error ? "border-2 border-danger-ink" : "border border-field") %>
+  <p id="note_message" class="<%= class_names("text-xs", error ? "font-medium text-danger-ink" : "text-muted") %>"><%= error || "Uvidia ju všetci používatelia." %></p>
+</div>

@@ -55,3 +55,14 @@
     @apply min-h-dvh bg-canvas font-sans text-ink antialiased;
   }
 }
+
+/* Number fields with own buttons */
+@utility no-spinner {
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}

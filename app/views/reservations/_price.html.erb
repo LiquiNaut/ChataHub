@@ -1,0 +1,13 @@
+<%# locals: (form:) %>
+<% price = current_cabin.price_per_person_night_cents %>
+<% nights = [ form.object.nights, 0 ].max %>
+<% persons = form.object.persons %>
+<%= render layout: "shared/card", locals: { class: "flex flex-col gap-3" } do %>
+  <p class="text-sm text-muted" data-stay-price-target="line"><%= t("reservations.nights", count: nights) %> × <%= t("reservations.persons", count: persons) %> × <%= format_money(price) %></p>
+  <p class="flex justify-between gap-4 text-lg font-bold" aria-live="polite">
+    <span>Spolu</span>
+    <span data-stay-price-target="total"><%= format_money(price * persons * nights) %></span>
+  </p>
+  <%= form.submit "Rezervovať", class: ui_button_classes(:primary, block: true) %>
+  <p class="text-center text-xs text-muted">Zaplatiť treba najneskôr do 7 dní po pobyte.</p>
+<% end %>

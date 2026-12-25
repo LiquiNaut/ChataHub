@@ -5,6 +5,8 @@
 #  id                           :bigint           not null, primary key
 #  check_in                     :date             not null
 #  check_out                    :date             not null
+#  extra_guests_count           :integer          default(0), not null
+#  note                         :text
 #  price_per_person_night_cents :integer          not null
 #  status                       :integer          default("confirmed"), not null
 #  total_cents                  :integer          not null

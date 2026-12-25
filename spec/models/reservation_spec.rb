@@ -5,6 +5,8 @@
 #  id                           :bigint           not null, primary key
 #  check_in                     :date             not null
 #  check_out                    :date             not null
+#  extra_guests_count           :integer          default(0), not null
+#  note                         :text
 #  price_per_person_night_cents :integer          not null
 #  status                       :integer          default("confirmed"), not null
 #  total_cents                  :integer          not null
@@ -111,9 +113,84 @@ RSpec.describe Reservation, type: :model do
     end
   end
 
-  describe "#persons" do
-    it "is only the reserving member for now" do
-      expect(subject.persons).to eq(1)
+  describe "who is going" do
+    let(:booker) { create(:user) }
+    let(:companions) { create_list(:user, 2) }
+
+    def stay(**attrs)
+      build(:reservation, user: booker, check_in: Date.current + 1, check_out: Date.current + 4, **attrs)
+    end
+
+    it "counts only the booker by default" do
+      expect(stay.persons).to eq(1)
+    end
+
+    it "counts the booker, companions and guests" do
+      expect(stay(companions: companions, extra_guests_count: 3).persons).to eq(6)
+    end
+
+    it "charges for every person" do
+      reservation = stay(companions: companions, extra_guests_count: 1)
+      reservation.save!
+
+      # 2.50 x 4 persons x 3 nights
+      expect(reservation.reload.total_cents).to eq(3000)
+      expect(reservation.companions).to match_array(companions)
+    end
+
+    it "keeps the total when the status changes" do
+      reservation = stay(companions: companions)
+      reservation.save!
+
+      Reservation.find(reservation.id).cancel!
+
+      expect(reservation.reload.total_cents).to eq(2250)
+    end
+
+    it "rejects the booker as a companion" do
+      reservation = stay(companions: [ booker ])
+
+      expect(reservation).not_to be_valid
+      expect(reservation.errors[:companions]).to be_present
+    end
+
+    it "counts the same companion once" do
+      reservation = stay(companion_ids: [ companions.first.id, companions.first.id.to_s ])
+      reservation.save!
+
+      expect(reservation.reload.persons).to eq(2)
+      expect(reservation.total_cents).to eq(1500)
+    end
+
+    it "allows 0 to 20 guests" do
+      expect(stay(extra_guests_count: 0)).to be_valid
+      expect(stay(extra_guests_count: 20)).to be_valid
+      [ -1, 21, nil, 1.5 ].each { |count| expect(stay(extra_guests_count: count)).not_to be_valid }
+    end
+
+    it "guards the guest count in the database" do
+      reservation = stay
+      reservation.save!
+
+      expect { reservation.update_columns(extra_guests_count: -1) }.to raise_error(ActiveRecord::CheckViolation)
+    end
+
+    it "keeps a companion's account from being deleted" do
+      stay(companions: companions).save!
+
+      expect(companions.first.destroy).to be(false)
+      expect(companions.first.errors).to be_present
+    end
+  end
+
+  describe "note" do
+    it "is optional, blank becomes nil" do
+      expect(build(:reservation, note: "  ").note).to be_nil
+    end
+
+    it "is at most 500 characters" do
+      expect(build(:reservation, note: "a" * 500)).to be_valid
+      expect(build(:reservation, note: "a" * 501)).not_to be_valid
     end
   end
 

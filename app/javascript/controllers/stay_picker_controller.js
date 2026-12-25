@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { daysBetween, formatMoney, nightsWord, toDate } from "stay_format"
 
 // Picks check-in, then check-out
 export default class extends Controller {
@@ -70,16 +71,10 @@ export default class extends Controller {
   }
 }
 
-const toDate = (iso) => new Date(`${iso}T00:00:00Z`)
-
 function nextDay(iso) {
   const date = toDate(iso)
   date.setUTCDate(date.getUTCDate() + 1)
   return date.toISOString().slice(0, 10)
-}
-
-function daysBetween(from, to) {
-  return Math.round((toDate(to) - toDate(from)) / 86400000)
 }
 
 function formatDate(iso) {
@@ -93,14 +88,4 @@ function formatRange(from, to) {
   let start = `${fromDay}. ${fromMonth}. ${fromYear}`
   if (fromYear === Number(to.slice(0, 4))) start = from.slice(5, 7) === to.slice(5, 7) ? `${fromDay}.` : `${fromDay}. ${fromMonth}.`
   return `${start} – ${formatDate(to)}`
-}
-
-function nightsWord(count) {
-  if (count === 1) return "1 noc"
-  if (count <= 4) return `${count} noci`
-  return `${count} nocí`
-}
-
-function formatMoney(cents) {
-  return `${(cents / 100).toFixed(2).replace(".", ",")}\u00a0€`
 }
