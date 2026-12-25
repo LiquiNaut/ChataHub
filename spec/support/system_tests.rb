@@ -1,4 +1,5 @@
 require "socket"
+require "capybara/selenium/driver"
 
 # Docker uses the selenium service, CI its own Chrome
 module SystemTests
@@ -18,6 +19,18 @@ module SystemTests
     Capybara.server_host = "0.0.0.0"
     Capybara.app_host = "http://#{IPSocket.getaddress(Socket.gethostname)}"
     Capybara.always_include_port = true
+  end
+
+  def self.origin
+    "#{Capybara.app_host || "http://127.0.0.1"}:#{Capybara.current_session.server.port}"
+  end
+
+  # Chrome 159 rejects the "*" origin from Capybara 3.40
+  module ResetOneOrigin
+    def execute_cdp(command, params = {})
+      params = params.merge(origin: SystemTests.origin) if params[:origin] == "*"
+      super
+    end
   end
 
   def visit_calendar(month)
@@ -43,6 +56,8 @@ module SystemTests
 end
 
 SystemTests.serve_to_other_containers
+Capybara::Selenium::Driver::ChromeDriver.prepend SystemTests::ResetOneOrigin
+Capybara.enable_aria_label = true
 
 RSpec.configure do |config|
   config.include SystemTests, type: :system

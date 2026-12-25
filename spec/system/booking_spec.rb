@@ -50,7 +50,7 @@ RSpec.describe "Booking from the calendar" do
     pick check_out
     expect(page).to have_css("[aria-pressed=true]", count: 3)
 
-    find("body").click(x: 5, y: 5)
+    page.driver.browser.action.move_to_location(5, 5).click.perform
 
     expect(page).to have_no_css("[aria-pressed=true]")
   end
