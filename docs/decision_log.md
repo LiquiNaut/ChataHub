@@ -20,6 +20,19 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Ako admin sa nedá pozvať nikto
+**Typ:** Rozhodnuté · **PR:** #146
+
+**Kontext:** Admin mohol v pozvánke vybrať akúkoľvek rolu, aj admina.
+
+**Rozhodnutie:** Pozvať sa dá iba člen alebo majiteľ (zaškrtávacie políčko, vidí ho iba admin). Rolu
+`admin` odmietne aj server (`InvitationPolicy#assignable_roles`). Owner naďalej pozýva iba členov.
+
+**Dôvod:** Aplikáciu spravuje jeden admin; omylom poslaná pozvánka by dala plné práva.
+**Kedy prehodnotiť:** ak pribudne druhý správca.
+
+---
+
 ## 2026-12-25 — E-maily cez Sidekiq a SMTP, lokálne Mailpit namiesto `letter_opener_web`
 **Typ:** Pridané / Odstránené · **PR:** #146 (issue #145)
 

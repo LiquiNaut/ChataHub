@@ -19,8 +19,8 @@ RSpec.describe InvitationPolicy do
   end
 
   describe "#assignable_roles" do
-    it "lets an admin pick any role" do
-      expect(described_class.new(admin, :invitation).assignable_roles).to eq(%w[member owner admin])
+    it "lets an admin invite members and owners" do
+      expect(described_class.new(admin, :invitation).assignable_roles).to eq(%w[member owner])
     end
 
     it "limits an owner to members" do

@@ -7,13 +7,14 @@
           hint: "Pozvaný si ho môže upraviť.",
           error: resource.errors.full_messages_for(:name).first %>
 
-    <% roles = policy(:invitation).assignable_roles %>
-    <% if roles.many? %>
-      <div class="flex flex-col gap-1.5">
-        <%= form.label :role, "Rola", class: "text-sm font-semibold" %>
-        <%= form.select :role, roles.map { |role| [ t("roles.#{role}"), role ] }, {},
-              class: "h-12 rounded-xl border border-field bg-surface px-3.5 text-base text-ink focus:outline-2 focus:outline-accent" %>
-      </div>
+    <% if policy(:invitation).assignable_roles.include?("owner") %>
+      <label class="flex min-h-11 items-center gap-3 text-[15px]">
+        <%= form.check_box :role, { class: "size-5 shrink-0 accent-accent", "aria-describedby": "user_role_hint" }, "owner", "member" %>
+        <span>
+          Majiteľ chaty
+          <span id="user_role_hint" class="block text-xs text-muted">Môže pozývať ľudí, rušiť cudzie rezervácie a blokovať termíny.</span>
+        </span>
+      </label>
     <% end %>
 
     <%= form.submit "Poslať pozvánku", class: ui_button_classes(:primary, block: true) %>
