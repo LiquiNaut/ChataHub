@@ -27,7 +27,8 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 **Rozhodnutie:**
 - Tabuľky sú v **hlavnej databáze**, cez bežnú migráciu; gem odporúča samostatnú.
-- Prehľad na `/errors` vidí **iba admin**, ostatným vráti 404. Zostáva po anglicky.
+- Prehľad na `/errors` vidí **iba admin** (Pundit). Je to vlastná stránka v našom dizajne; engine gemu
+  nie je pripojený, lebo jeho UI je anglické, vyzerá inak a prepísané šablóny by záviseli od jeho vnútra.
 - E-mail príde iba pri **novej alebo znova vzniknutej** chybe, vyriešené sa mažú po 30 dňoch.
 - Parametre requestov a argumenty jobov sa neukladajú. Z databázových chýb sa ukladá iba prvý riadok.
 - Zlyhané Sidekiq joby hlási middleware v `lib/job_errors.rb`: Sidekiq sám nahlási iba svoj obal

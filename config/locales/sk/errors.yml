@@ -1,0 +1,9 @@
+sk:
+  errors:
+    severities:
+      error: "Chyba"
+      warning: "Upozornenie"
+      info: "Informácia"
+  time:
+    formats:
+      moment: "%-d. %-m. %Y %-H:%M"

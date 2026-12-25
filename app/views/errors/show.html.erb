@@ -1,0 +1,55 @@
+<% content_for :title, "Chyba · ChataHub" %>
+<% occurrence = @occurrences.last %>
+<% backtrace = occurrence&.parsed_backtrace %>
+
+<%= render layout: "shared/page", locals: { active: :profile } do %>
+  <%= link_to "‹ Chyby", errors_path(scope: ("resolved" if @error.resolved?)), class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
+
+  <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+    <div class="flex min-w-0 flex-col gap-2">
+      <h1 class="text-xl font-bold wrap-anywhere md:text-2xl"><%= @error.message %></h1>
+      <p class="text-sm text-muted wrap-anywhere"><%= @error.exception_class %></p>
+      <div class="flex flex-wrap gap-2">
+        <%= error_severity_badge @error %>
+        <%= ui_badge "Vyriešená", tone: :paid if @error.resolved? %>
+      </div>
+    </div>
+    <% unless @error.resolved? %>
+      <%= button_to "Označiť ako vyriešenú", resolve_error_path(@error), method: :patch,
+            class: ui_button_classes(:primary, block: true), form_class: "shrink-0" %>
+    <% end %>
+  </div>
+
+  <%= render layout: "shared/card" do %>
+    <dl class="grid gap-4 text-[15px] sm:grid-cols-2 lg:grid-cols-4">
+      <% { "Kde" => error_origin(@error, occurrence),
+           "Počet" => "#{@occurrences.length}×",
+           "Prvýkrát" => (l(@occurrences.first.created_at, format: :moment) if occurrence),
+           "Naposledy" => (l(occurrence.created_at, format: :moment) if occurrence) }.each do |label, value| %>
+        <div class="flex min-w-0 flex-col gap-0.5">
+          <dt class="text-xs font-semibold text-muted"><%= label %></dt>
+          <dd class="font-semibold wrap-anywhere"><%= value || "–" %></dd>
+        </div>
+      <% end %>
+    </dl>
+  <% end %>
+
+  <% if backtrace&.lines.present? %>
+    <%= render layout: "shared/card", locals: { class: "flex flex-col gap-3" } do %>
+      <h2 class="text-lg font-bold">Miesto v kóde</h2>
+      <% if backtrace.application_lines.any? %>
+        <ul class="flex flex-col gap-1.5 font-mono text-[13px] leading-5">
+          <% backtrace.application_lines.each do |line| %>
+            <li class="wrap-anywhere"><%= line.to_s.delete_prefix("[PROJECT_ROOT]/") %></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-sm text-muted">Chyba nevznikla v našom kóde.</p>
+      <% end %>
+      <details>
+        <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-accent">Celý výpis</summary>
+        <pre class="max-h-96 overflow-auto rounded-xl bg-subtle p-4 font-mono text-xs leading-5"><%= backtrace.to_s %></pre>
+      </details>
+    <% end %>
+  <% end %>
+<% end %>

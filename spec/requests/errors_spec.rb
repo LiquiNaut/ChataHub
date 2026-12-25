@@ -7,6 +7,8 @@ RSpec.describe "Error tracking", type: :request do
     Rails.error.report(error, handled: false, **)
   end
 
+  let(:recorded) { SolidErrors::Error.sole }
+
   it "has an up-to-date schema" do
     expect(SolidErrors).to be_migrated
   end
@@ -20,14 +22,39 @@ RSpec.describe "Error tracking", type: :request do
       get "/errors"
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Pokazený kotol")
+      expect(response.body).to include("Pokazený kotol", "Nevyriešené")
     end
 
-    it "does not exist for members and owners" do
+    it "shows where an error happened" do
+      sign_in admin
+
+      get error_path(recorded)
+
+      expect(response.body).to include("Pokazený kotol", "StandardError", "Kde", "spec/requests/errors_spec.rb")
+    end
+
+    it "moves a resolved error to the other tab" do
+      sign_in admin
+
+      patch resolve_error_path(recorded)
+
+      expect(response).to redirect_to(errors_path)
+      follow_redirect!
+      expect(response.body).to include("Chyba je označená ako vyriešená.", "Všetko funguje")
+      get errors_path(scope: "resolved")
+      expect(response.body).to include("Pokazený kotol")
+      get error_path(recorded)
+      expect(response.body).not_to include("Označiť ako vyriešenú")
+    end
+
+    it "is forbidden for members and owners" do
       [ create(:user), create(:user, :owner) ].each do |user|
         sign_in user
         get "/errors"
-        expect(response).to have_http_status(:not_found)
+        expect(response).to redirect_to(root_path)
+        patch resolve_error_path(recorded)
+        expect(response).to redirect_to(root_path)
+        expect(recorded).not_to be_resolved
       end
     end
 
@@ -49,8 +76,6 @@ RSpec.describe "Error tracking", type: :request do
   end
 
   describe "recording" do
-    let(:recorded) { SolidErrors::Error.sole }
-
     it "records a crashed request without its params" do
       sign_in admin
       create(:cabin)
@@ -105,7 +130,10 @@ RSpec.describe "Error tracking", type: :request do
     it "arrives once for a repeated error and again when it comes back" do
       expect { perform_enqueued_jobs { 3.times { report_boiler } } }
         .to change { ActionMailer::Base.deliveries.size }.by(1)
-      expect(ActionMailer::Base.deliveries.last.to).to eq([ "spravca@example.com" ])
+      mail = ActionMailer::Base.deliveries.last
+      expect(mail.to).to eq([ "spravca@example.com" ])
+      expect(mail.subject).to eq("ChataHub – chyba: StandardError")
+      expect(mail.html_part.body.to_s).to include("Pokazený kotol", error_path(recorded))
       expect(SolidErrors::Error.sole.occurrences.count).to eq(3)
 
       SolidErrors::Error.sole.update!(resolved_at: Time.current)

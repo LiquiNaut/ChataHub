@@ -22,8 +22,8 @@ Rails.application.routes.draw do
     end
   end
 
-  authenticate :user, ->(user) { user.admin? } do
-    mount SolidErrors::Engine, at: "/errors"
+  resources :errors, only: %i[index show] do
+    patch :resolve, on: :member
   end
 
   resource :profile, only: :show

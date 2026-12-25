@@ -1,7 +1,7 @@
 SolidErrors.send_emails = true
 SolidErrors.email_every_occurrence = false
 SolidErrors.email_from = ENV.fetch("MAILER_SENDER", "ChataHub <noreply@chatahub.test>")
-SolidErrors.email_subject_prefix = "[ChataHub]"
+SolidErrors.email_subject = ->(error:, **) { "ChataHub – chyba: #{error.exception_class}" }
 # Production uses SOLIDERRORS_EMAIL_TO
 SolidErrors.email_to = "admin@chatahub.test" if Rails.env.development?
 SolidErrors.destroy_after = 30.days
