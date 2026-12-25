@@ -38,7 +38,7 @@ just test
 
 ## Kontrola
 
-- [ ] `just test` prechádza (nové správanie pokryté testami)
+- [ ] `just test` a `just test-system` prechádzajú (nové správanie pokryté testami)
 - [ ] `just lint` – žiadne nové nálezy RuboCop
 - [ ] `bundle exec brakeman` – žiadne nové varovania
 - [ ] Anotácie pregenerované, ak sa menili migrácie (`bin/rails annotate`)

@@ -92,3 +92,11 @@ jobs:
 
       - name: Run specs
         run: bundle exec rspec
+
+      - name: Keep screenshots of failed system specs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: tmp/capybara
+          if-no-files-found: ignore

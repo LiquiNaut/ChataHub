@@ -20,6 +20,27 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Testy v prehliadači: Selenium v samostatnom kontajneri
+**Typ:** Pridané / Odstránené · **PR:** #PRNUM (issue #137)
+
+**Kontext:** Request specy nespustia JavaScript. Chybu, keď sa po zablokovaní termínu neobnovil
+kalendár (#122), zachytil iba ručný skript v prehliadači.
+
+**Rozhodnutie:**
+- System specy (Capybara + Selenium) iba pre **kľúčové toky s JavaScriptom**: rezervácia z panela
+  aj na mobile, detail a zrušenie cez potvrdzovacie okno, blokovanie termínu.
+- Lokálne beží Chromium v službe `selenium` (profil `test`), spustí ju iba `just test-system`.
+  V CI sa použije Chrome z runnera.
+- `webdrivers` je odstránený: nie je udržiavaný a držal Selenium na 4.10. Ovládač si dnes nájde
+  Selenium sám.
+- Testy chodia na IP adresu kontajnera, nie na `http://app`: `.app` je doména s vynúteným HTTPS.
+
+**Dôvod:** V Alpine obraze aplikácie Chrome nie je a zväčšil by ho o stovky MB. System specy sú
+pomalé, preto `just test` ostáva bez nich; CI spúšťa všetko.
+**Kedy prehodnotiť:** ak by boli testy nestabilné alebo CI príliš pomalé.
+
+---
+
 ## 2026-12-25 — `solid_errors` v hlavnej databáze, odstránený `newrelic_rpm`
 **Typ:** Pridané / Odstránené · **PR:** #147 (issue #129)
 

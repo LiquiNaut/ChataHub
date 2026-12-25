@@ -52,9 +52,15 @@ annotate:
 
 # --- Tests & checks (mirrors CI) ---
 
-# Run the RSpec suite (pass a path to scope, e.g. `just test spec/models`)
+# Run the RSpec suite without the browser (pass a path to scope, e.g. `just test spec/models`)
 test *args:
-    docker compose exec app bundle exec rspec {{ args }}
+    docker compose exec app bundle exec rspec --tag ~type:system {{ args }}
+
+# Run the browser specs in headless Chromium
+test-system *args="spec/system":
+    #!/usr/bin/env sh
+    trap 'docker compose --profile test stop selenium' EXIT
+    docker compose --profile test up -d --wait selenium && docker compose exec app bundle exec rspec {{ args }}
 
 # RuboCop lint
 lint:

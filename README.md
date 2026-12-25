@@ -90,7 +90,7 @@ bundle exec brakeman                     # security scan
 ```
 
 Or via `just` (runs inside the container, so the DB connects): `just test`,
-`just test spec/models/cabin_spec.rb`, `just lint`, `just brakeman`, `just ci`.
+`just test spec/models/cabin_spec.rb`, `just test-system` (browser), `just lint`, `just brakeman`, `just ci`.
 
 ---
 
