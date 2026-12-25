@@ -1,0 +1,11 @@
+<p>Ahoj <%= @person.name %>,</p>
+
+<p>pobyt na chate <strong><%= format_stay(@reservation.check_in, @reservation.check_out) %></strong> je zrušený a termín je znova voľný.</p>
+
+<p>Kto ho zrušil: <%= @by.name %></p>
+
+<% if @person == @reservation.user %>
+  <p><%= @reservation.money_sent? ? "Zaplatené peniaze sa podľa pravidiel chaty nevracajú." : "Za zrušený pobyt sa nič neplatí." %></p>
+<% end %>
+
+<p><%= link_to "Otvoriť kalendár", calendar_url(month: @reservation.check_in.strftime("%Y-%m")) %></p>

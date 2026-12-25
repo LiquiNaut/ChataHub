@@ -9,3 +9,8 @@ payment_recheck:
   cron: "0 8 * * * Europe/Bratislava"
   class: "RecheckPaymentsJob"
   description: "Asks Stripe about payments without a final answer"
+
+arrival_reminders:
+  cron: "0 9 * * * Europe/Bratislava"
+  class: "ArrivalReminderJob"
+  description: "Reminds everyone going three days before check-in"

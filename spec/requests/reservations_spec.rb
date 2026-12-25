@@ -442,6 +442,25 @@ RSpec.describe "Reservations", type: :request do
     end
   end
 
+  describe "telling companions" do
+    before { sign_in user }
+
+    def book(**attributes)
+      post reservations_path, params: { reservation: { check_in: Date.current + 3, check_out: Date.current + 5, **attributes } }
+    end
+
+    it "writes to each of them after a booking" do
+      ids = create_list(:user, 2).map(&:id)
+
+      expect { book(companion_ids: ids) }.to have_enqueued_mail(StayMailer, :added).twice
+    end
+
+    it "writes to nobody when the booking fails or has no companions" do
+      expect { book }.not_to have_enqueued_mail
+      expect { book(companion_ids: [ create(:user).id ]) }.not_to have_enqueued_mail
+    end
+  end
+
   describe "cancelling" do
     let!(:reservation) { create(:reservation, user: user, cabin: cabin, check_in: Date.current + 3, check_out: Date.current + 5) }
 
@@ -478,7 +497,7 @@ RSpec.describe "Reservations", type: :request do
     it "lets an owner cancel someone else's reservation" do
       sign_in create(:user, :owner)
 
-      patch cancel_reservation_path(reservation)
+      expect { patch cancel_reservation_path(reservation) }.to have_enqueued_mail(StayMailer, :cancelled).once
 
       expect(reservation.reload).to be_cancelled
     end
