@@ -5,8 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project
 
 ChataHub is a Rails 8 family cabin reservation system ("first come, first served" booking with Stripe
-payments, Twilio SMS notifications, weather and calendar integration, and photo management). Users,
-roles and invitations are done (M1, `v0.1.0`); reservations come next.
+payments, Twilio SMS notifications, weather and calendar integration, and photo management). Users
+(M1) and reservations (M2, `v0.2.0`) are done; the first deploy comes next.
 
 See `docs/chatahub_project_plan.md` (feature/roadmap) and `docs/project_structure_patterns.md` (intended
 architecture/design patterns) for the full target design before adding new domains.
@@ -186,9 +186,15 @@ Keep this section short and update it at every milestone.
 
 **M1 – Používatelia (`v0.1.0`) is done:** `Cabin`, and `User` with Devise login, password reset,
 roles (`member`/`owner`/`admin`, Pundit deny-by-default + `verify_authorized`), invitations
-(`devise_invitable`) and `rate_limit` on login/reset. `/` is a placeholder home page.
-No Reservation or Payment models yet. **Next: M2 – Rezervácie** (#75 model → #76 overlap DB
-constraint → #77 create/cancel → #78 no-show, #79 calendar, #91 companions), TDD.
+(`devise_invitable`) and `rate_limit` on login/reset.
+
+**M2 – Rezervácie (`v0.2.0`) is done:** `Reservation` (stay or block) with the overlap DB constraint,
+create, cancel, no-show, companions, guests and note. `/` is the calendar (`CalendarMonth`) with a
+side panel for booking and stay detail (Turbo Frames + `stay_picker` Stimulus controller).
+
+No Payment model, `app/services/` or jobs yet; prices are shown but nothing is charged.
+**Next: M3 – Prvý deploy** (#126 Kamal, #127 SMTP, #128 backups, #129 Sentry, #123 deploy from tag,
+#109 Dependabot, #137 system tests).
 
 ## Development Environment
 
