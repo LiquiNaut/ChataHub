@@ -1,0 +1,2 @@
+<%# locals: (user:, size: "size-9 text-[13px]") %>
+<span aria-hidden="true" class="<%= class_names("flex shrink-0 items-center justify-center rounded-full font-bold", size, user == current_user ? "bg-mine text-mine-ink" : "bg-occupied text-occupied-ink") %>"><%= initials(user.name) %></span>

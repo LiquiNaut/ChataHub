@@ -1,0 +1,10 @@
+sk:
+  activerecord:
+    models:
+      note: "Poznámka"
+      supply_item: "Položka"
+    attributes:
+      note:
+        body: "Text poznámky"
+      supply_item:
+        name: "Názov položky"
