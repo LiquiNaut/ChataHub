@@ -15,6 +15,19 @@ RSpec.describe ReservationPolicy do
     end
   end
 
+  permissions :show? do
+    it "lets everyone see a stay" do
+      [ booker, other_member, owner, admin ].each { |user| expect(subject).to permit(user, reservation) }
+    end
+
+    it "shows a cancelled stay only to its booker" do
+      reservation.cancel!
+
+      expect(subject).to permit(booker, reservation)
+      expect(subject).not_to permit(other_member, reservation)
+    end
+  end
+
   permissions :cancel? do
     it "lets the booker cancel" do
       expect(subject).to permit(booker, reservation)

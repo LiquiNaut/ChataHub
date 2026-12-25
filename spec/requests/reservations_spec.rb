@@ -75,6 +75,50 @@ RSpec.describe "Reservations", type: :request do
     end
   end
 
+  describe "detail" do
+    let(:jana) { create(:user, name: "Jana Nováková") }
+    let(:companion) { create(:user, name: "Eva Kováčová") }
+    let!(:reservation) do
+      create(:reservation, user: jana, cabin: cabin, companions: [ companion ], extra_guests_count: 2, note: "Berieme psa",
+                           check_in: Date.current + 3, check_out: Date.current + 5)
+    end
+
+    it "shows who is going and the note to everyone" do
+      sign_in user
+
+      get reservation_path(reservation), headers: { "Turbo-Frame" => "stay" }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('id="stay"', "Jana Nováková", "Eva Kováčová", "+ 2 hostia", "Kto ide (4)", "Berieme psa")
+      expect(response.body).not_to include("Zrušiť rezerváciu?")
+    end
+
+    it "leaves out empty sections" do
+      alone = create(:reservation, user: jana, cabin: cabin, check_in: Date.current + 8, check_out: Date.current + 9)
+      sign_in user
+
+      get reservation_path(alone)
+
+      expect(response.body).not_to include("Kto ide (", "Poznámka")
+    end
+
+    it "offers cancelling to the booker and owners" do
+      [ jana, create(:user, :owner) ].each do |allowed|
+        sign_in allowed
+        get reservation_path(reservation)
+        expect(response.body).to include("Zrušiť rezerváciu?")
+      end
+    end
+
+    it "returns to the page the action came from" do
+      sign_in jana
+
+      patch cancel_reservation_path(reservation), headers: { "Referer" => calendar_url(month: "2027-01") }
+
+      expect(response).to redirect_to(calendar_url(month: "2027-01"))
+    end
+  end
+
   describe "booking" do
     before { sign_in user }
 
@@ -100,6 +144,22 @@ RSpec.describe "Reservations", type: :request do
       expect(reservation.total_cents).to eq(500)
       expect(response).to redirect_to(reservations_path)
       expect(flash[:notice]).to eq("Rezervácia je potvrdená.")
+    end
+
+    it "shows no zero price before the dates are picked" do
+      get new_reservation_path
+
+      expect(Capybara.string(response.body)).to have_css("[data-stay-price-target=sum][hidden]", visible: :all)
+      expect(response.body).to include("za osobu a noc")
+    end
+
+    it "takes the dates from the calendar in the panel" do
+      get new_reservation_path, headers: { "Turbo-Frame" => "booking" }
+      expect(response.body).to include("reservation[check_in]")
+      expect(response.body).not_to include('type="date"')
+
+      post reservations_path, params: stay_params(-2, 1), headers: { "Turbo-Frame" => "booking" }
+      expect(response.body).to include("Príchod nemôže byť v minulosti")
     end
 
     it "offers other users as companions, except admins" do
@@ -139,6 +199,32 @@ RSpec.describe "Reservations", type: :request do
       expect(page).to have_field("reservation[extra_guests_count]", with: "2")
       expect(page).to have_field("reservation[note]", with: "Ideme aj s deťmi")
       expect(page).to have_css("[data-stay-price-target=total]", text: "30,00 €")
+    end
+
+    it "keeps the notice when booked from the panel beside the calendar" do
+      frame = { "Turbo-Frame" => "booking" }
+      post reservations_path, params: stay_params(3, 5), headers: frame
+      get reservations_path, headers: frame
+      get reservations_path
+
+      expect(response.body).to include("Rezervácia je potvrdená.")
+      get reservations_path
+      expect(response.body).not_to include("Rezervácia je potvrdená.")
+    end
+
+    it "warns over the cabin capacity but still books" do
+      cabin.update!(capacity: 2)
+      warning = "[data-stay-price-target=warning]"
+
+      get new_reservation_path
+      expect(Capybara.string(response.body)).to have_css("#{warning}[hidden]", visible: :all)
+
+      params = stay_params(3, 5)
+      params[:reservation][:extra_guests_count] = 2
+      expect { post reservations_path, params: params }.to change(Reservation, :count).by(1)
+
+      post reservations_path, params: params
+      expect(Capybara.string(response.body)).to have_css(warning, text: "kapacitu 2")
     end
 
     it "explains a guest count out of range" do

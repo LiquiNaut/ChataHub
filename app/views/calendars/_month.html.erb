@@ -12,6 +12,8 @@
     <% end %>
   </div>
 
+  <p class="text-center text-sm text-muted lg:hidden" data-stay-picker-target="hint" aria-live="polite">Vyber v kalendári deň príchodu.</p>
+
   <div class="grid grid-cols-7 gap-1.5 md:gap-2">
     <% %w[Po Ut St Št Pi So Ne].each do |weekday| %>
       <span aria-hidden="true" class="text-center text-xs font-semibold text-muted md:text-left md:text-[13px]"><%= weekday %></span>
@@ -25,7 +27,7 @@
   </div>
 
   <div class="flex flex-wrap gap-x-4 gap-y-2 text-[13px] font-medium text-muted">
-    <span class="flex items-center gap-1.5"><span class="size-3 rounded bg-occupied"></span>Obsadené</span>
+    <span class="flex items-center gap-1.5"><span class="size-3 rounded bg-occupied"></span>Obsadené – klikni pre detail</span>
     <span class="flex items-center gap-1.5"><span class="size-3 rounded bg-mine"></span>Moja rezervácia</span>
     <span class="flex items-center gap-1.5"><span class="size-3 rounded bg-accent"></span>Vybrané</span>
     <span class="flex items-center gap-1.5"><span class="size-3 rounded border border-line bg-surface bg-linear-135 from-occupied from-50% to-transparent to-50%"></span>Deň odchodu – voľné na príchod</span>
@@ -39,7 +41,8 @@
   <% end %>
   <% calendar.stays.each do |stay| %>
     <% mine = calendar_mine?(stay) %>
-    <div class="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5">
+    <%= link_to reservation_path(stay), data: { turbo_frame: "stay", stay_picker_keep: true },
+          class: "flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 hover:bg-subtle" do %>
       <span class="<%= class_names("flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold", mine ? "bg-mine text-mine-ink" : "bg-occupied text-occupied-ink") %>"><%= initials(stay.user.name) %></span>
       <span class="flex min-w-0 flex-1 flex-col">
         <span class="truncate text-[15px] font-semibold"><%= mine ? "Ty" : stay.user.name %></span>
@@ -49,6 +52,6 @@
         <% end %>
       </span>
       <span class="text-[13px] font-medium text-muted"><%= format_stay(stay.check_in, stay.check_out) %></span>
-    </div>
+    <% end %>
   <% end %>
 </section>

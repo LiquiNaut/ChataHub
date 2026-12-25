@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
+import { Turbo } from "@hotwired/turbo-rails"
 import { daysBetween, formatMoney, nightsWord, toDate } from "stay_format"
 
 // Picks check-in, then check-out
 export default class extends Controller {
-  static targets = ["range", "details", "continue", "waiting"]
+  static targets = ["range", "details", "continue", "hint", "bar", "booking", "checkIn", "checkOut", "stay"]
   static values = { taken: Array, price: Number, url: String }
 
   connect() {
@@ -12,26 +13,62 @@ export default class extends Controller {
   }
 
   pick({ currentTarget }) {
-    const date = currentTarget.dataset.date
+    const { date, stayUrl } = currentTarget.dataset
 
     if (this.checkIn && !this.checkOut && date > this.checkIn && this.nightsFree(this.checkIn, date)) {
       this.checkOut = date
-    } else if (!this.taken.has(date)) {
+    } else if (stayUrl) {
+      Turbo.visit(stayUrl, { frame: "stay" })
+      return
+    } else {
       this.checkIn = date
       this.checkOut = null
     }
+    this.closeStay()
     this.render()
+    this.fillForm()
   }
 
-  // Clicks outside days, nav and card
+  // Clicks outside days, nav and panel
   clickOutside(event) {
-    if (!this.checkIn || event.target.closest("[data-date], [data-stay-picker-keep]")) return
-    this.clear()
+    if (event.target.closest("[data-date]")) return
+    this.clear(event)
   }
 
-  clear() {
+  clear({ target }) {
+    if (!this.checkIn || target.closest?.("[data-stay-picker-keep], dialog")) return
     this.checkIn = this.checkOut = null
     this.render()
+    this.fillForm()
+  }
+
+  // Panel form follows the calendar
+  fillForm() {
+    if (!this.hasCheckInTarget || !this.hasCheckOutTarget) return
+    this.checkInTarget.value = this.checkIn || ""
+    this.checkOutTarget.value = this.checkOut || ""
+    this.checkInTarget.dispatchEvent(new Event("input", { bubbles: true }))
+  }
+
+  // Form loaded after a pick
+  checkOutTargetConnected(field) {
+    if (this.checkIn && !field.value) this.fillForm()
+  }
+
+  openStay() {
+    if (this.stayTarget.open) return
+    const beside = window.matchMedia("(min-width: 64rem)").matches
+    beside ? this.stayTarget.show() : this.stayTarget.showModal()
+  }
+
+  closeStay() {
+    this.stayTarget.close()
+  }
+
+  // Redirects from a panel leave it
+  leaveFrame(event) {
+    event.preventDefault()
+    Turbo.visit(event.detail.response.url)
   }
 
   render() {
@@ -48,19 +85,19 @@ export default class extends Controller {
     const nights = this.checkOut ? daysBetween(this.checkIn, this.checkOut) : 0
 
     if (nights) {
-      this.rangeTarget.textContent = formatRange(this.checkIn, this.checkOut)
+      this.rangeTargets.forEach((range) => range.textContent = formatRange(this.checkIn, this.checkOut))
       this.detailsTarget.textContent = `${nightsWord(nights)} · od ${formatMoney(nights * this.priceValue)}`
       const url = new URL(this.urlValue, window.location.origin)
       url.searchParams.set("check_in", this.checkIn)
       url.searchParams.set("check_out", this.checkOut)
       this.continueTarget.href = url.pathname + url.search
-    } else {
-      this.rangeTarget.textContent = this.checkIn ? `Od ${formatDate(this.checkIn)}` : "Vyber termín"
-      this.waitingTarget.textContent = this.checkIn ? "Ťukni na deň odchodu" : "Ťukni na deň príchodu"
     }
-    this.detailsTarget.hidden = !nights
-    this.continueTarget.hidden = !nights
-    this.waitingTarget.hidden = !!nights
+    const hint = this.checkIn ? `Príchod ${formatDate(this.checkIn)}. Teraz vyber deň odchodu.` : "Vyber v kalendári deň príchodu."
+    this.hintTargets.forEach((target) => {
+      target.textContent = hint
+      target.hidden = !!nights
+    })
+    ;[...this.rangeTargets, this.barTarget, this.bookingTarget].forEach((target) => target.hidden = !nights)
   }
 
   nightsFree(from, to) {

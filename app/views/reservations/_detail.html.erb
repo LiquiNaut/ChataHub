@@ -1,0 +1,34 @@
+<%# locals: (reservation:) %>
+<% booker = reservation.user %>
+<div class="flex flex-col gap-4">
+  <div class="flex items-center gap-3">
+    <span aria-hidden="true" class="<%= class_names("flex size-11 shrink-0 items-center justify-center rounded-full text-[15px] font-bold",
+                                                    calendar_mine?(reservation) ? "bg-mine text-mine-ink" : "bg-occupied text-occupied-ink") %>"><%= initials(booker.name) %></span>
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <span class="text-[17px] font-bold wrap-anywhere"><%= person_name(booker) %></span>
+      <span class="text-sm text-muted"><%= format_stay(reservation.check_in, reservation.check_out) %> · <%= t("reservations.nights", count: reservation.nights) %></span>
+    </div>
+  </div>
+
+  <% if reservation.persons > 1 %>
+    <div class="flex flex-col gap-2">
+      <h3 class="text-[13px] font-semibold text-muted">Kto ide (<%= reservation.persons %>)</h3>
+      <ul class="flex flex-wrap gap-2">
+        <% names = [ booker, *reservation.companions ].map { |person| person_name(person) } %>
+        <% names << t("reservations.guests", count: reservation.extra_guests_count) if reservation.extra_guests_count.positive? %>
+        <% names.each do |name| %>
+          <li class="flex min-h-8 items-center rounded-full bg-subtle px-3 text-sm font-semibold"><%= name %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% if reservation.note %>
+    <div class="flex flex-col gap-1 rounded-xl bg-canvas px-3.5 py-3">
+      <h3 class="text-xs font-semibold text-muted">Poznámka</h3>
+      <p class="whitespace-pre-line text-[15px] wrap-anywhere"><%= reservation.note %></p>
+    </div>
+  <% end %>
+
+  <%= render "reservations/actions", reservation:, block: true %>
+</div>

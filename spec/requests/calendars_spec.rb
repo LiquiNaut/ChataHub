@@ -20,6 +20,17 @@ RSpec.describe "Calendar", type: :request do
       expect(response.body).to include("Január 2027", 'data-date="2027-01-31"', 'id="calendar"')
     end
 
+    it "links taken days to the detail, past ones too" do
+      stay = create(:reservation, cabin: cabin, check_in: Date.new(2027, 1, 5), check_out: Date.new(2027, 1, 7))
+
+      travel_to(Date.new(2027, 1, 10)) { get root_path }
+
+      page = Capybara.string(response.body)
+      expect(page).to have_css("button[data-date='2027-01-05'][data-stay-url='#{reservation_path(stay)}']:not([disabled])")
+      expect(page).to have_css("a[href='#{reservation_path(stay)}'][data-turbo-frame=stay]")
+      expect(page).to have_css("turbo-frame#booking[loading=lazy]", visible: :all)
+    end
+
     it "shows another month" do
       get calendar_path(month: "2027-03")
 

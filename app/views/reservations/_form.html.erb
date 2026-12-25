@@ -1,0 +1,44 @@
+<%# locals: (reservation:, panel: false) %>
+<% card = "rounded-2xl border border-line bg-surface p-5 md:p-6" unless panel %>
+<%= form_with model: reservation, class: class_names("flex flex-col gap-4", "min-h-0": panel),
+      data: { controller: "stay-price", action: "input->stay-price#update",
+              stay_price_price_value: current_cabin.price_per_person_night_cents,
+              stay_price_capacity_value: current_cabin.capacity } do |form| %>
+  <% errors = reservation.errors %>
+  <% messages = errors[:base] + errors.full_messages_for(:companions) %>
+  <% messages += errors.full_messages_for(:check_in) + errors.full_messages_for(:check_out) if panel %>
+  <% messages.each do |message| %>
+    <p role="alert" class="rounded-xl bg-danger px-4 py-3 text-sm font-medium text-danger-ink"><%= message %></p>
+  <% end %>
+
+  <% if panel %>
+    <%# Dates come from the calendar %>
+    <%= form.hidden_field :check_in, data: { stay_price_target: "checkIn", stay_picker_target: "checkIn" } %>
+    <%= form.hidden_field :check_out, data: { stay_price_target: "checkOut", stay_picker_target: "checkOut" } %>
+  <% else %>
+    <div class="<%= class_names("flex flex-col gap-4", card) %>">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <%= render "shared/field", form:, attribute: :check_in, label: "Príchod", type: :date_field,
+              min: Date.current, required: true, data: { stay_price_target: "checkIn" },
+              error: errors.full_messages_for(:check_in).first %>
+        <%= render "shared/field", form:, attribute: :check_out, label: "Odchod", type: :date_field,
+              min: Date.current + 1, required: true, data: { stay_price_target: "checkOut" },
+              error: errors.full_messages_for(:check_out).first %>
+      </div>
+      <p class="text-xs text-muted">V deň odchodu môže začať ďalší pobyt. Minimálne 1 noc.</p>
+    </div>
+  <% end %>
+
+  <%# Only this part scrolls in the panel %>
+  <div class="<%= panel ? "-mx-5 flex min-h-0 flex-col gap-4 overflow-y-auto px-5 pb-1" : "contents" %>">
+    <div class="<%= class_names("flex flex-col gap-4", card) %>">
+      <%= render "reservations/people", form:, panel: %>
+      <%= render "reservations/guests", form: %>
+    </div>
+    <%= render "reservations/note", form: %>
+  </div>
+
+  <div class="<%= class_names("flex flex-col gap-3", card, "border-t border-line pt-4": panel) %>">
+    <%= render "reservations/price", form: %>
+  </div>
+<% end %>
