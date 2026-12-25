@@ -1,7 +1,11 @@
 module PaymentsHelper
   STATE_TONES = { paid: :paid, unpaid: :unpaid, overdue: :danger }.freeze
 
+  def online_payment?(reservation)
+    Payments::StripeStrategy.enabled? && policy(reservation).pay?
+  end
+
   def payment_due?(reservation)
-    reservation.payment_state.in?(%i[unpaid overdue])
+    reservation.payable?
   end
 end

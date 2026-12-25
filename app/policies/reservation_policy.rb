@@ -17,6 +17,15 @@ class ReservationPolicy < ApplicationPolicy
     !record.cancelled? || mine? || block?
   end
 
+  # Only the booker, never on behalf
+  def pay?
+    mine? && record.payable?
+  end
+
+  def show_payment?
+    mine? && record.stay?
+  end
+
   # Hidden from companions and other members
   def payment_state?
     record.stay? && (mine? || block?)

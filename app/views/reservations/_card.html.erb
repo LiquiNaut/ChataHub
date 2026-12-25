@@ -10,5 +10,6 @@
   <% if payment_due?(reservation) %>
     <span class="text-[13px] text-muted">Splatné do <%= l(reservation.due_on, format: :stay) %></span>
   <% end %>
+  <%= render "reservations/pay", reservation:, block: true %>
   <%= render "reservations/actions", reservation:, block: true %>
 </article>

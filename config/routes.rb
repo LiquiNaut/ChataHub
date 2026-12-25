@@ -20,6 +20,7 @@ Rails.application.routes.draw do
       patch :cancel
       patch :no_show
     end
+    resource :payment, only: %i[new create show]
   end
 
   resources :errors, only: %i[index show] do

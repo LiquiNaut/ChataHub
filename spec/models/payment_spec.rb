@@ -17,6 +17,7 @@
 #  index_payments_on_provider_and_provider_payment_id  (provider,provider_payment_id) UNIQUE
 #  index_payments_on_reservation_id                    (reservation_id)
 #  index_payments_one_paid_per_reservation             (reservation_id) UNIQUE WHERE (status = 1)
+#  index_payments_one_pending_per_reservation          (reservation_id) UNIQUE WHERE (status = 0)
 #
 # Foreign Keys
 #
@@ -64,8 +65,14 @@ RSpec.describe Payment, type: :model do
       expect { create(:payment, :paid, reservation: reservation) }.to change(described_class, :count).by(1)
     end
 
+    it "allows one pending payment per reservation" do
+      payment.save!
+
+      expect { create(:payment, reservation: reservation) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
     it "keeps the provider's payment ID unique" do
-      create(:payment, reservation: reservation, provider_payment_id: "cs_test_same")
+      create(:payment, reservation: reservation, provider_payment_id: "cs_test_same", status: :failed)
 
       expect { create(:payment, reservation: reservation, provider_payment_id: "cs_test_same") }
         .to raise_error(ActiveRecord::RecordNotUnique)

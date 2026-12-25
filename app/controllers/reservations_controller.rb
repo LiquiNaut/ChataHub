@@ -52,6 +52,8 @@ class ReservationsController < ApplicationController
   def redirect_to_created
     if @reservation.block?
       redirect_to calendar_path(month: @reservation.check_in.strftime("%Y-%m")), notice: "Termín je zablokovaný."
+    elsif helpers.online_payment?(@reservation)
+      redirect_to new_reservation_payment_path(@reservation)
     else
       redirect_to reservations_path, notice: "Rezervácia je potvrdená."
     end

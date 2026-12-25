@@ -1,0 +1,43 @@
+class PaymentsController < ApplicationController
+  before_action :set_reservation
+
+  rescue_from Payments::Unavailable, with: :payment_unavailable
+  rescue_from Payments::Rejected, with: :payment_rejected
+
+  # Offered right after booking
+  def new
+    authorize @reservation, :pay?
+  end
+
+  def create
+    authorize @reservation, :pay?
+    return payment_rejected unless Payments::StripeStrategy.enabled?
+
+    url = Payments::CheckoutService.new(@reservation).call(
+      success_url: reservation_payment_url(@reservation), cancel_url: reservations_url
+    )
+    redirect_to url || reservation_payment_path(@reservation), allow_other_host: true, status: :see_other
+  end
+
+  # Return page, the webhook confirms the payment
+  def show
+    authorize @reservation, :show_payment?
+    redirect_to reservations_path unless @reservation.paid? || @reservation.payments.any?(&:pending?)
+  end
+
+  private
+
+  def set_reservation
+    @reservation = Reservation.find(params[:reservation_id])
+  end
+
+  def payment_unavailable(error)
+    Rails.error.report(error, handled: true)
+    redirect_to reservations_path, alert: "Platobná brána neodpovedá. Skús to o chvíľu, rezervácia ostáva v poriadku."
+  end
+
+  def payment_rejected(error = nil)
+    Rails.error.report(error, handled: true) if error
+    redirect_to reservations_path, alert: "Platbu sa nepodarilo spustiť. Rezervácia ostáva v poriadku."
+  end
+end

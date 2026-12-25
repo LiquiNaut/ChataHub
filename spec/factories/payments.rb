@@ -17,6 +17,7 @@
 #  index_payments_on_provider_and_provider_payment_id  (provider,provider_payment_id) UNIQUE
 #  index_payments_on_reservation_id                    (reservation_id)
 #  index_payments_one_paid_per_reservation             (reservation_id) UNIQUE WHERE (status = 1)
+#  index_payments_one_pending_per_reservation          (reservation_id) UNIQUE WHERE (status = 0)
 #
 # Foreign Keys
 #
@@ -27,7 +28,7 @@ FactoryBot.define do
     reservation
     amount_cents { reservation.total_cents }
     provider { :stripe }
-    sequence(:provider_payment_id) { |n| "cs_test_#{n}" }
+    sequence(:provider_payment_id) { |n| "cs_test_factory_#{n}" }
 
     trait :paid do
       status { :paid }
