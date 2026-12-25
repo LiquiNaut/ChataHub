@@ -58,9 +58,6 @@ gem "solid_errors", "~> 0.12"
 # Payments
 gem "stripe"
 
-# Notifications
-gem "twilio-ruby"
-
 # Weather API
 gem "httparty"
 

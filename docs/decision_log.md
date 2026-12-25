@@ -20,6 +20,20 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Bez SMS, notifikácie iba e-mailom, odstránený `twilio-ruby`
+**Typ:** Odstránené · **PR:** #183 (issue #178)
+
+**Kontext:** Plán od začiatku počítal so SMS cez Twilio. Gem bol v `Gemfile`, ale nikde sa nepoužíval.
+
+**Rozhodnutie:** SMS nebudú. O zrušení, pridaní na pobyt a blížiacom sa príchode informujú e-maily.
+Telefón v profile ostáva, rodina ho používa na dohodu.
+**Dôvod:** Pri ~20 ľuďoch by SMS hovorila to isté čo e-mail, každá stojí peniaze a pribudol by účet,
+kľúče a ďalšie možné chyby.
+**Kedy prehodnotiť:** ak niekto z rodiny e-maily nečíta. Prvou voľbou sú vtedy upozornenia z PWA (M6),
+sú zadarmo.
+
+---
+
 ## 2026-12-25 — Nedokončené platby sa overujú každé ráno, pobyt má najviac 30 nocí
 **Typ:** Pridané · **PR:** #175 (issue #172)
 

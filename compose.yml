@@ -8,7 +8,7 @@ services:
       - .:/app
     ports:
       - "3000:3000"
-    # env_file načíta API kľúče (Stripe/Twilio/weather) z .env; required:false => beží aj bez neho
+    # env_file načíta API kľúče (Stripe/weather) z .env; required:false => beží aj bez neho
     env_file:
       - path: .env
         required: false
