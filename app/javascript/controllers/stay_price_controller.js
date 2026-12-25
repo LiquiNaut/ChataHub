@@ -3,7 +3,7 @@ import { daysBetween, formatMoney, nightsWord, personsWord } from "stay_format"
 
 // Live estimate, server sets the price
 export default class extends Controller {
-  static targets = ["checkIn", "checkOut", "companion", "guests", "line", "total", "warning"]
+  static targets = ["checkIn", "checkOut", "companion", "guests", "line", "sum", "total", "warning"]
   static values = { price: Number, capacity: Number }
 
   connect() {
@@ -22,7 +22,8 @@ export default class extends Controller {
 
   update() {
     const total = this.nights * this.persons * this.priceValue
-    this.lineTarget.textContent = `${nightsWord(this.nights)} × ${personsWord(this.persons)} × ${formatMoney(this.priceValue)}`
+    this.sumTarget.hidden = !this.nights
+    this.lineTarget.textContent = !this.nights ? `${formatMoney(this.priceValue)} za osobu a noc` : `${nightsWord(this.nights)} × ${personsWord(this.persons)} × ${formatMoney(this.priceValue)}`
     this.totalTarget.textContent = formatMoney(total)
     this.warningTarget.hidden = this.persons <= this.capacityValue
   }

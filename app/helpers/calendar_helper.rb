@@ -10,7 +10,7 @@ module CalendarHelper
     active = !day.past?
 
     class_names(
-      "flex h-12 min-w-0 flex-col items-center justify-center rounded-xl text-[15px] font-semibold md:h-20 md:items-start md:justify-between md:px-2.5 md:py-2",
+      "flex h-12 min-w-0 flex-col items-center justify-center rounded-xl text-[15px] font-semibold md:h-16 md:items-start md:justify-between md:px-2.5 md:py-1.5",
       "aria-pressed:border-transparent aria-pressed:bg-none aria-pressed:bg-accent aria-pressed:font-bold aria-pressed:text-on-accent",
       "data-end:border-2 data-end:border-accent data-end:font-bold disabled:cursor-default",
       "text-muted": day.past?,

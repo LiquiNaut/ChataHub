@@ -1,0 +1,9 @@
+<%# Phones and tablets, only with dates picked %>
+<section hidden aria-label="Vybraný termín" data-stay-picker-target="bar"
+         class="sticky bottom-[calc(68px+env(safe-area-inset-bottom))] z-10 -mx-4 -mb-8 mt-auto flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3 md:bottom-0 md:-mx-6 md:px-6 lg:hidden">
+  <div class="flex min-w-0 flex-col" aria-live="polite">
+    <span class="whitespace-nowrap text-[15px] font-bold" data-stay-picker-target="range"></span>
+    <span class="text-[13px] text-muted" data-stay-picker-target="details"></span>
+  </div>
+  <a href="<%= new_reservation_path %>" data-stay-picker-target="continue" class="<%= ui_button_classes(:primary) %>">Pokračovať</a>
+</section>

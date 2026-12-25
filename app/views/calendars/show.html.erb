@@ -1,13 +1,13 @@
 <% content_for :title, "Kalendár · ChataHub" %>
 
 <%= render layout: "shared/page", locals: { active: :calendar } do %>
-  <%= tag.div class: "flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6",
+  <%= tag.div class: "flex flex-1 flex-col gap-4 lg:flex-row lg:items-start lg:gap-6",
         data: { controller: "stay-picker",
                 action: "turbo:frame-missing->stay-picker#leaveFrame click@window->stay-picker#clickOutside keydown.esc@window->stay-picker#clear turbo:before-cache@window->stay-picker#closeStay",
                 stay_picker_taken_value: @calendar.taken_nights.map(&:iso8601).to_json,
                 stay_picker_price_value: current_cabin.price_per_person_night_cents,
                 stay_picker_url_value: new_reservation_path } do %>
-    <div class="flex min-w-0 flex-1 flex-col gap-4">
+    <div class="flex min-w-0 flex-col gap-4 lg:flex-1">
       <h1 class="text-2xl font-bold md:hidden">Kalendár</h1>
       <%= turbo_frame_tag "calendar", class: "flex flex-col gap-4",
             data: { action: "turbo:frame-render->stay-picker#render" } do %>
@@ -15,16 +15,11 @@
       <% end %>
     </div>
 
-    <%# Contents keeps the mobile card sticky %>
-    <aside data-stay-picker-keep data-action="input->stay-picker#readForm" class="contents lg:flex lg:w-[340px] lg:shrink-0 lg:flex-col lg:gap-4">
+    <%# Contents keeps the mobile bar sticky %>
+    <aside data-stay-picker-keep class="contents lg:sticky lg:top-6 lg:block lg:w-[340px] lg:shrink-0">
       <%= render "calendars/stay_dialog" %>
-      <%= render "calendars/selection" %>
-      <section aria-labelledby="booking-title" class="hidden flex-col gap-4 lg:flex">
-        <h2 id="booking-title" class="text-lg font-bold">Nová rezervácia</h2>
-        <%= turbo_frame_tag "booking", src: new_reservation_path, loading: :lazy do %>
-          <p class="text-sm text-muted">Načítavam…</p>
-        <% end %>
-      </section>
+      <%= render "calendars/booking_panel" %>
+      <%= render "calendars/selection_bar" %>
     </aside>
   <% end %>
 <% end %>

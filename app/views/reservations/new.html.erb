@@ -8,6 +8,6 @@
 
   <%# Beside the calendar this frame has no target %>
   <%= turbo_frame_tag "booking", target: "_top", class: "block max-w-xl" do %>
-    <%= render "reservations/form", reservation: @reservation %>
+    <%= render "reservations/form", reservation: @reservation, panel: turbo_frame_request? %>
   <% end %>
 <% end %>

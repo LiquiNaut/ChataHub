@@ -146,6 +146,22 @@ RSpec.describe "Reservations", type: :request do
       expect(flash[:notice]).to eq("Rezervácia je potvrdená.")
     end
 
+    it "shows no zero price before the dates are picked" do
+      get new_reservation_path
+
+      expect(Capybara.string(response.body)).to have_css("[data-stay-price-target=sum][hidden]", visible: :all)
+      expect(response.body).to include("za osobu a noc")
+    end
+
+    it "takes the dates from the calendar in the panel" do
+      get new_reservation_path, headers: { "Turbo-Frame" => "booking" }
+      expect(response.body).to include("reservation[check_in]")
+      expect(response.body).not_to include('type="date"')
+
+      post reservations_path, params: stay_params(-2, 1), headers: { "Turbo-Frame" => "booking" }
+      expect(response.body).to include("Príchod nemôže byť v minulosti")
+    end
+
     it "offers other users as companions, except admins" do
       create(:user, name: "Jana Nováková")
       create(:user, :owner, name: "Peter Novák")

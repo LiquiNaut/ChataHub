@@ -1,6 +1,6 @@
 <%# Bottom sheet, inline panel on desktop %>
-<dialog aria-labelledby="stay-title" closedby="any" data-stay-picker-target="stay"
-        class="mx-auto mt-auto w-full max-w-lg flex-col gap-4 rounded-t-3xl border border-line bg-surface p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-ink backdrop:bg-black/50 open:flex lg:static lg:m-0 lg:max-w-none lg:rounded-[20px] lg:pb-6">
+<dialog aria-labelledby="stay-title" closedby="any" autofocus data-stay-picker-target="stay"
+        class="peer mx-auto mt-auto w-full max-w-lg flex-col gap-4 rounded-t-3xl border border-line bg-surface p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-ink backdrop:bg-black/50 outline-none open:flex lg:static lg:m-0 lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto lg:max-w-none lg:rounded-[20px] lg:pb-6">
   <div class="flex items-center justify-between gap-3">
     <h2 id="stay-title" class="text-lg font-bold">Rezervácia</h2>
     <button type="button" data-action="stay-picker#closeStay" aria-label="Zavrieť detail"

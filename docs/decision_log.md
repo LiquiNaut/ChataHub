@@ -29,6 +29,10 @@ bolo treba rozhodnúť, či kapacita chaty obmedzuje počet osôb.
 **Rozhodnutie:**
 - Detail aj formulár sú bežné stránky (`reservations#show`, `#new`); kalendár z nich berie iba Turbo Frame.
 - Detail je jeden `<dialog>`: na mobile modálny spodný panel, na desktope súčasť bočného panela.
+- Panel ukazuje **vždy jednu vec**: výzvu na výber, detail, alebo formulár (až po výbere termínu).
+  Zmestí sa na obrazovku – cena a tlačidlo sú stále viditeľné, posúva sa iba stred.
+- V paneli sa termín mení iba v kalendári; dátumové polia sú len na samostatnej stránke.
+- Na mobile sa lišta s termínom ukáže až po výbere, aby neprekrývala obsah.
 - Formulár v paneli sa načíta až keď je viditeľný (`loading: lazy`), na mobile sa nenačíta vôbec.
 - Presmerovanie z rámca otvorí celú stránku; `flash.keep` pri požiadavkách z rámca zachová hlášku.
 - Prekročenie **kapacity chaty iba upozorní**, rezerváciu nezablokuje.

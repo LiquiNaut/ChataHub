@@ -4,7 +4,7 @@ import { daysBetween, formatMoney, nightsWord, toDate } from "stay_format"
 
 // Picks check-in, then check-out
 export default class extends Controller {
-  static targets = ["range", "details", "continue", "waiting", "checkIn", "checkOut", "stay"]
+  static targets = ["range", "details", "continue", "hint", "bar", "booking", "checkIn", "checkOut", "stay"]
   static values = { taken: Array, price: Number, url: String }
 
   connect() {
@@ -24,6 +24,7 @@ export default class extends Controller {
       this.checkIn = date
       this.checkOut = null
     }
+    this.closeStay()
     this.render()
     this.fillForm()
   }
@@ -46,18 +47,7 @@ export default class extends Controller {
     if (!this.hasCheckInTarget || !this.hasCheckOutTarget) return
     this.checkInTarget.value = this.checkIn || ""
     this.checkOutTarget.value = this.checkOut || ""
-    this.filling = true
     this.checkInTarget.dispatchEvent(new Event("input", { bubbles: true }))
-    this.filling = false
-  }
-
-  // Calendar follows typed dates
-  readForm({ target }) {
-    if (this.filling || ![this.checkInTarget, this.checkOutTarget].includes(target)) return
-    const [from, to] = [this.checkInTarget.value, this.checkOutTarget.value]
-    this.checkIn = from || null
-    this.checkOut = from && to > from ? to : null
-    this.render()
   }
 
   // Form loaded after a pick
@@ -95,19 +85,19 @@ export default class extends Controller {
     const nights = this.checkOut ? daysBetween(this.checkIn, this.checkOut) : 0
 
     if (nights) {
-      this.rangeTarget.textContent = formatRange(this.checkIn, this.checkOut)
+      this.rangeTargets.forEach((range) => range.textContent = formatRange(this.checkIn, this.checkOut))
       this.detailsTarget.textContent = `${nightsWord(nights)} · od ${formatMoney(nights * this.priceValue)}`
       const url = new URL(this.urlValue, window.location.origin)
       url.searchParams.set("check_in", this.checkIn)
       url.searchParams.set("check_out", this.checkOut)
       this.continueTarget.href = url.pathname + url.search
-    } else {
-      this.rangeTarget.textContent = this.checkIn ? `Od ${formatDate(this.checkIn)}` : "Vyber termín"
-      this.waitingTarget.textContent = this.checkIn ? "Ťukni na deň odchodu" : "Ťukni na deň príchodu"
     }
-    this.detailsTarget.hidden = !nights
-    this.continueTarget.hidden = !nights
-    this.waitingTarget.hidden = !!nights
+    const hint = this.checkIn ? `Príchod ${formatDate(this.checkIn)}. Teraz vyber deň odchodu.` : "Vyber v kalendári deň príchodu."
+    this.hintTargets.forEach((target) => {
+      target.textContent = hint
+      target.hidden = !!nights
+    })
+    ;[...this.rangeTargets, this.barTarget, this.bookingTarget].forEach((target) => target.hidden = !nights)
   }
 
   nightsFree(from, to) {
