@@ -21,7 +21,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 ---
 
 ## 2026-12-25 — Blokovanie termínu: spoločné pre majiteľov, zrušiteľné do konca
-**Typ:** Rozhodnuté · **PR:** #PRNUM (issue #122)
+**Typ:** Rozhodnuté · **PR:** #142 (issue #122)
 
 **Kontext:** Blokovanie je rezervácia s `kind: block` (#122). Bolo treba určiť, kto ho spravuje, dokedy
 sa dá zrušiť a kde sa ukazuje.
