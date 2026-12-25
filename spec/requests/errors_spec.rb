@@ -33,6 +33,14 @@ RSpec.describe "Error tracking", type: :request do
       expect(response.body).to include("Pokazený kotol", "StandardError", "Kde", "spec/requests/errors_spec.rb")
     end
 
+    it "keeps the message out of the heading" do
+      sign_in admin
+
+      get error_path(recorded)
+
+      expect(response.parsed_body.at_css("h1").text).to eq("StandardError")
+    end
+
     it "moves a resolved error to the other tab" do
       sign_in admin
 

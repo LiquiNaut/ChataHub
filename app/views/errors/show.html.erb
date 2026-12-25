@@ -7,8 +7,7 @@
 
   <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
     <div class="flex min-w-0 flex-col gap-2">
-      <h1 class="text-xl font-bold wrap-anywhere md:text-2xl"><%= @error.message %></h1>
-      <p class="text-sm text-muted wrap-anywhere"><%= @error.exception_class %></p>
+      <h1 class="text-xl font-bold wrap-anywhere md:text-2xl"><%= @error.exception_class %></h1>
       <div class="flex flex-wrap gap-2">
         <%= error_severity_badge @error %>
         <%= ui_badge "Vyriešená", tone: :paid if @error.resolved? %>
@@ -19,6 +18,11 @@
             class: ui_button_classes(:primary, block: true), form_class: "shrink-0" %>
     <% end %>
   </div>
+
+  <%= render layout: "shared/card", locals: { class: "flex flex-col gap-2" } do %>
+    <h2 class="text-lg font-bold">Správa</h2>
+    <p class="max-w-prose text-base leading-7 whitespace-pre-line wrap-anywhere"><%= @error.message %></p>
+  <% end %>
 
   <%= render layout: "shared/card" do %>
     <dl class="grid gap-4 text-[15px] sm:grid-cols-2 lg:grid-cols-4">
