@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Select all and a button with the count
+// Select all, action shows with a selection
 export default class extends Controller {
-  static targets = ["all", "item", "count", "submit"]
+  static targets = ["all", "item", "status", "submit"]
 
   connect() {
     this.update()
@@ -18,7 +18,7 @@ export default class extends Controller {
 
     this.allTarget.checked = count === this.itemTargets.length
     this.allTarget.indeterminate = count > 0 && !this.allTarget.checked
-    this.countTarget.textContent = count ? ` (${count})` : ""
-    this.submitTarget.disabled = !count
+    this.statusTarget.textContent = count ? `Vybrané: ${count}` : "Vybrať všetky"
+    this.submitTarget.hidden = !count
   }
 }

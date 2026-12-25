@@ -38,7 +38,7 @@ RSpec.describe "Error tracking", type: :request do
       sign_in admin
 
       get errors_path
-      expect(response.body).to include("Stripe neodpovedá", "Timed out", "Payments::Unavailable", "Neočakávaná chyba")
+      expect(response.body).to include("Stripe neodpovedá", "Timed out", "Neočakávaná chyba")
 
       get error_path(SolidErrors::Error.find_by!(exception_class: "Payments::Unavailable"))
       expect(response.parsed_body.at_css("h1").text).to eq("Stripe neodpovedá")

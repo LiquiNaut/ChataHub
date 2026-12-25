@@ -19,37 +19,44 @@
       <p class="text-sm text-muted"><%= @resolved ? "Vyriešené chyby sa po 30 dňoch mažú." : "O novej chybe ti príde e-mail." %></p>
     <% end %>
   <% else %>
-    <% if @resolved %>
-      <ul class="flex flex-col gap-3">
-        <% @errors.each do |error| %>
-          <li class="flex"><%= render "errors/error", error: %></li>
-        <% end %>
-      </ul>
-    <% else %>
-      <%= form_with url: resolve_selected_errors_path, method: :patch, class: "flex flex-col gap-3", data: { controller: "selection" } do %>
-        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <label class="flex min-h-11 cursor-pointer items-center gap-3 pr-2 text-[15px] font-semibold">
-            <span class="flex w-11 justify-center">
-              <input type="checkbox" autocomplete="off" class="size-5 accent-accent" data-selection-target="all" data-action="selection#toggleAll">
+    <%= form_with url: resolve_selected_errors_path, method: :patch, data: { controller: ("selection" unless @resolved) },
+          class: "overflow-hidden rounded-2xl border border-line bg-surface" do %>
+      <% unless @resolved %>
+        <div class="flex min-h-15 items-center justify-between gap-3 border-b border-line bg-subtle pr-2">
+          <label class="flex min-h-11 cursor-pointer items-center text-sm font-semibold">
+            <span class="flex w-13 justify-center">
+              <input type="checkbox" autocomplete="off" aria-label="Vybrať všetky" class="size-4.5 accent-accent"
+                     data-selection-target="all" data-action="selection#toggleAll">
             </span>
-            Vybrať všetky
+            <span aria-live="polite" data-selection-target="status">Vybrať všetky</span>
           </label>
-          <button disabled class="<%= ui_button_classes(:primary) %> w-full sm:w-auto" data-selection-target="submit">
-            <span>Označiť ako vyriešené<span data-selection-target="count"></span></span>
-          </button>
+          <button hidden class="<%= ui_button_classes(:secondary) %>" data-selection-target="submit">Vyriešiť</button>
         </div>
-        <ul class="flex flex-col gap-3">
-          <% @errors.each do |error| %>
-            <li class="flex items-center gap-3">
-              <label class="flex size-11 shrink-0 cursor-pointer items-center justify-center">
-                <input type="checkbox" name="ids[]" value="<%= error.id %>" autocomplete="off" class="size-5 accent-accent"
+      <% end %>
+      <ul class="divide-y divide-line">
+        <% @errors.each do |error| %>
+          <li class="flex hover:bg-subtle has-checked:bg-subtle">
+            <% unless @resolved %>
+              <label class="flex w-13 shrink-0 cursor-pointer justify-center pt-4.5">
+                <input type="checkbox" name="ids[]" value="<%= error.id %>" autocomplete="off" class="size-4.5 accent-accent"
                        aria-label="Vybrať: <%= error_label(error).title %>" data-selection-target="item" data-action="selection#update">
               </label>
-              <%= render "errors/error", error: %>
-            </li>
-          <% end %>
-        </ul>
-      <% end %>
+            <% end %>
+            <%= link_to error_path(error), class: class_names("flex min-w-0 flex-1 flex-col gap-x-6 gap-y-1 py-3.5 pr-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent md:flex-row md:items-center md:justify-between md:pr-5", "pl-4 md:pl-5": @resolved) do %>
+              <span class="flex min-w-0 flex-col gap-0.5">
+                <span class="flex flex-wrap items-center gap-2 font-semibold">
+                  <%= error_label(error).title %>
+                  <%= error_severity_badge error unless error.severity == "error" %>
+                </span>
+                <span class="truncate text-sm text-muted"><%= error.message %></span>
+              </span>
+              <span class="shrink-0 text-[13px] text-muted tabular-nums">
+                <%= "#{error.occurrences_count}× · " if error.occurrences_count > 1 %><%= l error.last_seen_at.in_time_zone, format: :moment %>
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
     <% end %>
   <% end %>
 <% end %>
