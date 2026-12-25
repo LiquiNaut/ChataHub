@@ -152,8 +152,11 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
 - TDD for domain logic: write the failing spec first.
 - Model specs (Shoulda Matchers for validations/associations), policy specs for Pundit, and
   **request specs** for HTTP behaviour — no controller specs.
+- **System specs** (`spec/system/`, headless Chromium) only for key flows that need JavaScript. Use
+  `visit_calendar` / `wait_for_controller` from `spec/support/system_tests.rb`; assert on the page
+  before checking the database.
 - Test data via FactoryBot factories in `spec/factories/`.
-- Run through the container: `just test [path]`.
+- Run through the container: `just test [path]` (no browser), `just test-system [path]` (browser).
 
 ## Architecture Patterns
 
