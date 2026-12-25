@@ -20,6 +20,8 @@ RSpec.describe CalendarMonth do
       travel_to(Date.new(2027, 1, 10)) do
         expect(described_class.parse("nonsense")).to eq(Date.new(2027, 1, 1))
         expect(described_class.parse(nil)).to eq(Date.new(2027, 1, 1))
+        expect(described_class.parse("9999999-01")).to eq(Date.new(2027, 1, 1))
+        expect(described_class.parse("0000-01")).to eq(Date.new(2027, 1, 1))
       end
     end
   end

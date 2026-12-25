@@ -10,7 +10,7 @@ class CalendarMonth
   attr_reader :month
 
   def self.parse(value)
-    Date.strptime(value.to_s, "%Y-%m")
+    Date.strptime(value.to_s[/\A2\d{3}-\d{2}\z/].to_s, "%Y-%m")
   rescue Date::Error
     Date.current.beginning_of_month
   end

@@ -52,6 +52,9 @@ gem "rails-i18n", "~> 8.1"
 gem "sidekiq"
 gem "sidekiq-cron"
 
+# Error tracking in our database
+gem "solid_errors", "~> 0.12"
+
 # Payments
 gem "stripe"
 
@@ -122,5 +125,4 @@ end
 # Production
 group :production do
   gem "lograge"
-  gem "newrelic_rpm"
 end

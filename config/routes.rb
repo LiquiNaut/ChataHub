@@ -22,6 +22,10 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :errors, only: %i[index show] do
+    patch :resolve, on: :member
+  end
+
   resource :profile, only: :show
   resource :calendar, only: :show
 

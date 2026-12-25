@@ -1,0 +1,40 @@
+<% content_for :title, "Chyby · ChataHub" %>
+
+<%= render layout: "shared/page", locals: { active: :profile } do %>
+  <%= link_to "‹ Profil", profile_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
+  <h1 class="text-2xl font-bold md:text-[28px]">Chyby v aplikácii</h1>
+
+  <nav aria-label="Stav chýb" class="grid grid-cols-2 gap-1 rounded-xl bg-subtle p-1 md:w-80">
+    <% { "Nevyriešené" => nil, "Vyriešené" => "resolved" }.each do |label, scope| %>
+      <% current = @resolved == scope.present? %>
+      <%= link_to label, errors_path(scope:), "aria-current": ("page" if current),
+            class: class_names("flex min-h-11 items-center justify-center rounded-lg px-3 text-sm font-semibold",
+                               current ? "bg-surface text-ink" : "text-muted hover:text-ink") %>
+    <% end %>
+  </nav>
+
+  <% if @errors.empty? %>
+    <%= render layout: "shared/card", locals: { class: "flex flex-col gap-2" } do %>
+      <p class="font-semibold"><%= @resolved ? "Žiadne vyriešené chyby." : "Všetko funguje, žiadne chyby." %></p>
+      <p class="text-sm text-muted"><%= @resolved ? "Vyriešené chyby sa po 30 dňoch mažú." : "O novej chybe ti príde e-mail." %></p>
+    <% end %>
+  <% else %>
+    <ul class="flex flex-col gap-3">
+      <% @errors.each do |error| %>
+        <li>
+          <%= link_to error_path(error), class: "flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 hover:bg-subtle focus-visible:outline-2 focus-visible:outline-accent md:flex-row md:items-center md:justify-between md:gap-6 md:px-6" do %>
+            <span class="flex min-w-0 flex-col gap-1">
+              <span class="line-clamp-2 font-semibold wrap-anywhere"><%= error.message %></span>
+              <span class="text-sm text-muted wrap-anywhere"><%= error.exception_class %></span>
+            </span>
+            <span class="flex shrink-0 flex-wrap items-center gap-3 text-sm text-muted">
+              <%= error_severity_badge error %>
+              <span><%= error.occurrences_count %>×</span>
+              <span><%= l error.last_seen_at.in_time_zone, format: :moment %></span>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

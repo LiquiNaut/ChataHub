@@ -93,6 +93,9 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
   it (CI runners). Active Storage requires it lazily.
 - Sidekiq + sidekiq-cron for background jobs (Active Job adapter is `:sidekiq`, `:test` in specs).
   Emails always go out with `deliver_later` (`MailDeliveryJob`); their arguments hold tokens, never log them
+- `solid_errors` stores exceptions in the primary DB; admins see them at `/errors` (our own UI, the engine is not mounted) and get an email for
+  each new one. Report handled errors with `Rails.error.report`; never turn on `record_params` /
+  `record_arguments` (tokens, personal data)
 - Solid Cache + Solid Cable included as Rails 8 defaults (but jobs go through Sidekiq, not Solid Queue)
 - Stripe (payments), Twilio (SMS)
 - RSpec + FactoryBot + Shoulda Matchers, Bullet (N+1 detection, enabled in dev **and** test)

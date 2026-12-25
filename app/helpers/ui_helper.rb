@@ -14,6 +14,7 @@ module UiHelper
   BADGE_TONES = {
     paid: "bg-mine text-mine-ink",
     unpaid: "bg-warning text-warning-ink",
+    danger: "bg-danger text-danger-ink",
     no_show: "bg-occupied text-occupied-ink",
     neutral: "border border-line text-muted"
   }.freeze
