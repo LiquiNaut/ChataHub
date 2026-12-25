@@ -72,6 +72,18 @@ RSpec.describe "Payments", type: :request do
     end
   end
 
+  describe "link from a reminder" do
+    it "asks to pay a past stay, or says it is paid already" do
+      travel_to(reservation.check_out + 1) { get new_reservation_payment_path(reservation) }
+      expect(response.body).to include("Zaplatiť pobyt", "Splatné do")
+      expect(response.body).not_to include("Rezervácia je potvrdená")
+
+      create(:payment, :paid, reservation: reservation)
+      get new_reservation_payment_path(reservation)
+      expect(response).to redirect_to(reservation_payment_path(reservation))
+    end
+  end
+
   describe "return page" do
     let(:payment) { create(:payment, reservation: reservation) }
 

@@ -8,6 +8,8 @@
 #  extra_guests_count           :integer          default(0), not null
 #  kind                         :integer          default("stay"), not null
 #  note                         :text
+#  overdue_reminded_at          :datetime
+#  payment_reminded_at          :datetime
 #  price_per_person_night_cents :integer          not null
 #  status                       :integer          default("confirmed"), not null
 #  total_cents                  :integer          not null
@@ -46,10 +48,12 @@ class Reservation < ApplicationRecord
   MAX_EXTRA_GUESTS = 20
 
   # Same rule as payment_state
-  scope :overdue, -> {
-    stay.confirmed.where(total_cents: 1.., check_out: ...(Date.current - PAYMENT_DUE_DAYS))
+  scope :unpaid, -> {
+    stay.confirmed.where(total_cents: 1..)
         .where.not(id: Payment.where(status: %i[paid verifying]).select(:reservation_id))
   }
+  scope :awaiting_payment, -> { unpaid.where(check_out: ...Date.current) }
+  scope :overdue, -> { unpaid.where(check_out: ...(Date.current - PAYMENT_DUE_DAYS)) }
 
   normalizes :note, with: ->(note) { note.strip.presence }
 

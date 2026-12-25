@@ -4,8 +4,11 @@ class PaymentsController < ApplicationController
   rescue_from Payments::Unavailable, with: :payment_unavailable
   rescue_from Payments::Rejected, with: :payment_rejected
 
-  # Offered right after booking
+  # After booking and from reminder emails
   def new
+    authorize @reservation, :show_payment?
+    return redirect_to reservation_payment_path(@reservation) if @reservation.money_sent?
+
     authorize @reservation, :pay?
   end
 

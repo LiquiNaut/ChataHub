@@ -1,0 +1,7 @@
+<p>Ahoj <%= @reservation.user.name %>,</p>
+
+<p>pobyt <strong><%= format_stay(@reservation.check_in, @reservation.check_out) %></strong> za <strong><%= format_money(@reservation.total_cents) %></strong> bol splatný <strong><%= l(@reservation.due_on, format: :stay) %></strong> a ešte nie je zaplatený.</p>
+
+<p>Kým ho nezaplatíš, nedá sa vytvoriť nová rezervácia. Už vytvorené rezervácie ostávajú platné.</p>
+
+<p><%= link_to "Zaplatiť pobyt", new_reservation_payment_url(@reservation) %></p>
