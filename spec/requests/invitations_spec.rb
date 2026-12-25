@@ -46,7 +46,7 @@ RSpec.describe "Invitations", type: :request do
       sign_in owner
 
       expect {
-        post user_invitation_path, params: invite_params
+        perform_enqueued_jobs { post user_invitation_path, params: invite_params }
       }.to change(User, :count).by(1).and change { ActionMailer::Base.deliveries.size }.by(1)
 
       invited = User.find_by!(email: "teta@example.com")
@@ -89,7 +89,7 @@ RSpec.describe "Invitations", type: :request do
       create(:user, email: "teta@example.com")
 
       expect {
-        post user_invitation_path, params: invite_params
+        perform_enqueued_jobs { post user_invitation_path, params: invite_params }
       }.not_to change { ActionMailer::Base.deliveries.size }
 
       expect(response).to have_http_status(:unprocessable_content)
@@ -100,7 +100,7 @@ RSpec.describe "Invitations", type: :request do
       post user_invitation_path, params: invite_params
 
       expect {
-        post user_invitation_path, params: invite_params
+        perform_enqueued_jobs { post user_invitation_path, params: invite_params }
       }.to change { ActionMailer::Base.deliveries.size }.by(1).and not_change(User, :count)
     end
   end
@@ -108,7 +108,7 @@ RSpec.describe "Invitations", type: :request do
   describe "accepting" do
     before do
       sign_in owner
-      post user_invitation_path, params: invite_params
+      perform_enqueued_jobs { post user_invitation_path, params: invite_params }
       sign_out owner
     end
 

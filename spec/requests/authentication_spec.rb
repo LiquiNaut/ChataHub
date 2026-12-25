@@ -82,7 +82,7 @@ RSpec.describe "Authentication", type: :request do
 
     it "sends reset instructions to an existing user" do
       expect {
-        post user_password_path, params: { user: { email: user.email } }
+        perform_enqueued_jobs { post user_password_path, params: { user: { email: user.email } } }
       }.to change { ActionMailer::Base.deliveries.size }.by(1)
 
       follow_redirect!
@@ -91,7 +91,7 @@ RSpec.describe "Authentication", type: :request do
 
     it "shows the same notice for an unknown email" do
       expect {
-        post user_password_path, params: { user: { email: "nikto@example.com" } }
+        perform_enqueued_jobs { post user_password_path, params: { user: { email: "nikto@example.com" } } }
       }.not_to change { ActionMailer::Base.deliveries.size }
 
       follow_redirect!
