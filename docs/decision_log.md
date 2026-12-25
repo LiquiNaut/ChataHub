@@ -21,7 +21,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 ---
 
 ## 2026-12-25 — Panel vedľa kalendára cez Turbo Frames, kapacita iba upozorňuje
-**Typ:** Rozhodnuté · **PR:** #PRNUM (issue #139)
+**Typ:** Rozhodnuté · **PR:** #141 (issue #139)
 
 **Kontext:** Detail rezervácie a formulár sa majú otvoriť bez opustenia kalendára (#139). Zároveň
 bolo treba rozhodnúť, či kapacita chaty obmedzuje počet osôb.
