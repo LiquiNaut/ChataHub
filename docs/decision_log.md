@@ -21,7 +21,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 ---
 
 ## 2026-12-25 — E-maily cez Sidekiq a SMTP, lokálne Mailpit namiesto `letter_opener_web`
-**Typ:** Pridané / Odstránené · **PR:** #PRNUM (issue #145)
+**Typ:** Pridané / Odstránené · **PR:** #146 (issue #145)
 
 **Kontext:** Devise posielal e-maily priamo počas requestu. Pri výpadku SMTP by sa pozvánka stratila.
 
@@ -41,7 +41,7 @@ v Redise, kým sa e-mail neodošle; Redis preto nesmie byť verejne dostupný. S
 ---
 
 ## 2026-12-25 — Deploy až na konci, `solid_errors` namiesto Sentry
-**Typ:** Rozhodnuté · **PR:** #PRNUM (issue #145)
+**Typ:** Rozhodnuté · **PR:** #146 (issue #145)
 
 **Kontext:** M3 mal byť prvý deploy a chyby malo zbierať Sentry.
 
