@@ -1,0 +1,21 @@
+sk:
+  activerecord:
+    models:
+      photo: "Fotka"
+    attributes:
+      photo:
+        image: "Súbor"
+        taken_on: "Dátum odfotenia"
+    errors:
+      models:
+        photo:
+          attributes:
+            image:
+              wrong_type: "musí byť fotka JPEG, PNG alebo WebP"
+              too_big: "môže mať najviac 20 MB"
+              unreadable: "je poškodený a nedá sa otvoriť"
+  photos:
+    count:
+      one: "%{count} fotka"
+      few: "%{count} fotky"
+      other: "%{count} fotiek"

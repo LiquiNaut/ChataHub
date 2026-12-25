@@ -1,0 +1,37 @@
+<% content_for :title, "Fotka · ChataHub" %>
+
+<%= render layout: "shared/page", locals: { active: :photos } do %>
+  <div class="flex items-center justify-between gap-3">
+    <%= link_to "‹ #{@season&.name || "Fotky"}", photos_path(album: @season&.key), class: "flex min-h-11 items-center text-[15px] font-semibold text-accent" %>
+    <nav aria-label="Fotky v albume" class="flex gap-2">
+      <% { "Predchádzajúca fotka" => [ @previous_id, "m15 18-6-6 6-6" ], "Nasledujúca fotka" => [ @next_id, "m9 18 6-6-6-6" ] }.each do |label, (id, path)| %>
+        <% if id %>
+          <%= link_to photo_path(id, album: @season&.key), "aria-label": label, data: { turbo_action: "replace" },
+                class: "inline-flex size-11 items-center justify-center rounded-xl border border-line bg-surface hover:bg-subtle" do %>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="<%= path %>"/></svg>
+          <% end %>
+        <% end %>
+      <% end %>
+    </nav>
+  </div>
+
+  <h1 class="sr-only"><%= photo_label(@photo) %></h1>
+  <%= tag.img src: image_photo_path(@photo, size: "large"), alt: photo_label(@photo), class: "mx-auto max-h-[70vh] max-w-full rounded-2xl object-contain" %>
+
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <%= render "shared/avatar", user: @photo.user %>
+      <p class="flex flex-col">
+        <span class="text-[15px] font-bold"><%= person_name(@photo.user) %></span>
+        <span class="text-[13px] text-muted">Odfotené <%= l(@photo.taken_on, format: :stay) %></span>
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <%= link_to "Stiahnuť originál", image_photo_path(@photo), download: true, data: { turbo: false }, class: ui_button_classes(:secondary) %>
+      <% if policy(@photo).destroy? %>
+        <%= button_to "Vymazať", photo_path(@photo, album: @season&.key), method: :delete, class: ui_button_classes(:danger_outline),
+              form: { data: { turbo_confirm: "Zmizne z galérie všetkým a nedá sa vrátiť.", confirm_title: "Vymazať fotku?", confirm_accept: "Vymazať" } } %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
