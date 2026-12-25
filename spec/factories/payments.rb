@@ -28,7 +28,7 @@ FactoryBot.define do
     reservation
     amount_cents { reservation.total_cents }
     provider { :stripe }
-    sequence(:provider_payment_id) { |n| "cs_test_#{n}" }
+    sequence(:provider_payment_id) { |n| "cs_test_factory_#{n}" }
 
     trait :paid do
       status { :paid }
