@@ -33,6 +33,12 @@ class Payment < ApplicationRecord
   validates :paid_at, presence: true, if: :paid?
   validates :paid_at, absence: true, unless: :paid?
 
+  # Year of payment in local time
+  def self.received_by_year
+    paid.pluck(:paid_at, :amount_cents).group_by { |paid_at, _| paid_at.year }
+        .transform_values { |rows| rows.sum(&:last) }
+  end
+
   # Stripe took the money, confirm in background
   def verify!
     self.class.pending.where(id:).update_all(status: :verifying, updated_at: Time.current)

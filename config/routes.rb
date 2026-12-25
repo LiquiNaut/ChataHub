@@ -32,6 +32,7 @@ Rails.application.routes.draw do
   end
 
   resource :profile, only: :show
+  resource :payment_overview, only: :show
   resource :calendar, only: :show
 
   root "calendars#show"

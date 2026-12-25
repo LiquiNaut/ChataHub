@@ -24,6 +24,14 @@
     <% end %>
   <% end %>
 
+  <% if policy(:payment_overview).show? %>
+    <%= render layout: "shared/card", locals: { class: "flex flex-col gap-3" } do %>
+      <h2 class="text-lg font-bold">Platby</h2>
+      <p class="text-sm text-muted">Kto ešte nezaplatil za pobyt a koľko sa za rok vybralo.</p>
+      <%= link_to "Prehľad platieb", payment_overview_path, class: ui_button_classes(:secondary) + " md:self-start" %>
+    <% end %>
+  <% end %>
+
   <% if policy(:error).index? %>
     <%= render layout: "shared/card", locals: { class: "flex flex-col gap-3" } do %>
       <h2 class="text-lg font-bold">Správa aplikácie</h2>
