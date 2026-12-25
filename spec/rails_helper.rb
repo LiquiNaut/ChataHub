@@ -12,6 +12,7 @@ require 'rspec/rails'
 require 'pundit/rspec'
 require_relative 'support/system_tests'
 require_relative 'support/stripe'
+require_relative 'support/error_pages'
 # Add additional requires below this line. Rails is not loaded until this point!
 
 # Requires supporting ruby files with custom matchers and macros, etc, in
