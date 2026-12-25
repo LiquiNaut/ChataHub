@@ -33,6 +33,13 @@ module SystemTests
     end
   end
 
+  # Chrome reports some stale nodes as unknown errors
+  module RetryUnknownError
+    def invalid_element_errors
+      super | [ Selenium::WebDriver::Error::UnknownError ]
+    end
+  end
+
   def visit_calendar(month)
     visit calendar_path(month: month.strftime("%Y-%m"))
     wait_for_controller "stay-picker"
@@ -57,6 +64,7 @@ end
 
 SystemTests.serve_to_other_containers
 Capybara::Selenium::Driver::ChromeDriver.prepend SystemTests::ResetOneOrigin
+Capybara::Selenium::Driver.prepend SystemTests::RetryUnknownError
 Capybara.enable_aria_label = true
 
 RSpec.configure do |config|
