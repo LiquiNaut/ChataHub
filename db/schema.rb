@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -33,6 +33,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_210000) do
     t.index ["slug", "sluggable_type", "scope"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type_and_scope", unique: true
     t.index ["slug", "sluggable_type"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type"
     t.index ["sluggable_type", "sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_type_and_sluggable_id"
+  end
+
+  create_table "payments", force: :cascade do |t|
+    t.bigint "reservation_id", null: false
+    t.integer "amount_cents", null: false
+    t.integer "status", default: 0, null: false
+    t.string "provider", null: false
+    t.string "provider_payment_id"
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider", "provider_payment_id"], name: "index_payments_on_provider_and_provider_payment_id", unique: true
+    t.index ["reservation_id"], name: "index_payments_on_reservation_id"
+    t.index ["reservation_id"], name: "index_payments_one_paid_per_reservation", unique: true, where: "(status = 1)"
+    t.check_constraint "(status = 1) = (paid_at IS NOT NULL)", name: "paid_at_matches_status"
+    t.check_constraint "amount_cents > 0", name: "amount_cents_positive"
   end
 
   create_table "reservation_companions", force: :cascade do |t|
@@ -112,6 +128,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_210000) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "payments", "reservations"
   add_foreign_key "reservation_companions", "reservations", on_delete: :cascade
   add_foreign_key "reservation_companions", "users"
   add_foreign_key "reservations", "cabins"

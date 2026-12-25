@@ -60,6 +60,37 @@ RSpec.describe "Reservations", type: :request do
       expect(response.body).to include("3 osoby", "15,00 €")
     end
 
+    it "shows the payment state of each stay" do
+      stays = [ 2, 5, 8 ].map do |from|
+        create(:reservation, user: user, cabin: cabin, check_in: Date.current + from, check_out: Date.current + from + 1)
+      end
+      create(:payment, :paid, reservation: stays.last)
+
+      travel_to(stays.first.due_on + 1) { get reservations_path }
+
+      expect(response.body).to include("Po splatnosti", "Nezaplatená", "Zaplatená")
+    end
+
+    it "keeps a cancelled stay paid, with its amount" do
+      stay = create(:reservation, user: user, cabin: cabin)
+      create(:payment, :paid, reservation: stay)
+      stay.cancel!
+
+      get reservations_path
+
+      expect(response.body).to include("Zrušená", "Zaplatená", "5,00 €")
+      expect(response.body).not_to include("bez poplatku", "Nezaplatená")
+    end
+
+    it "shows no debt for a cancelled stay or a no-show" do
+      create(:reservation, user: user, cabin: cabin, status: :cancelled)
+      create(:reservation, user: user, cabin: cabin, status: :no_show)
+
+      get reservations_path
+
+      expect(response.body).not_to include("Nezaplatená", "Splatné do")
+    end
+
     it "shows the note, escaped" do
       create(:reservation, user: user, cabin: cabin, note: "Ideme aj s deťmi <3")
 
@@ -91,6 +122,20 @@ RSpec.describe "Reservations", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('id="stay"', "Jana Nováková", "Eva Kováčová", "+ 2 hostia", "Kto ide (4)", "Berieme psa")
       expect(response.body).not_to include("Zrušiť rezerváciu?")
+    end
+
+    it "shows the payment only to the booker, owners and admins" do
+      [ jana, create(:user, :owner), create(:user, :admin) ].each do |allowed|
+        sign_in allowed
+        get reservation_path(reservation)
+        expect(response.body).to include("Nezaplatená", "Splatné do")
+      end
+
+      [ companion, user ].each do |other|
+        sign_in other
+        get reservation_path(reservation)
+        expect(response.body).not_to include("Nezaplatená", "Splatné do")
+      end
     end
 
     it "leaves out empty sections" do

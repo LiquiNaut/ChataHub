@@ -32,6 +32,7 @@ class Reservation < ApplicationRecord
   belongs_to :cabin
   has_many :reservation_companions, dependent: :destroy
   has_many :companions, through: :reservation_companions, source: :user
+  has_many :payments, dependent: :restrict_with_error
 
   enum :kind, { stay: 0, block: 1 }, default: :stay, validate: true
   enum :status, { confirmed: 0, cancelled: 1, no_show: 2 }, default: :confirmed, validate: true
@@ -79,6 +80,18 @@ class Reservation < ApplicationRecord
     check_out + PAYMENT_DUE_DAYS
   end
 
+  # :paid, :overdue, :unpaid, nil when nothing is owed
+  def payment_state
+    return :paid if paid?
+    return unless owed?
+
+    Date.current > due_on ? :overdue : :unpaid
+  end
+
+  def paid?
+    payments.any?(&:paid?)
+  end
+
   # Stay until check-in day, block until it ends
   def cancellable?
     confirmed? && Date.current <= (block? ? check_out - 1 : check_in)
@@ -113,6 +126,10 @@ class Reservation < ApplicationRecord
   end
 
   private
+
+  def owed?
+    stay? && confirmed? && total_cents.positive?
+  end
 
   def snapshot_price
     self.price_per_person_night_cents = cabin&.price_per_person_night_cents

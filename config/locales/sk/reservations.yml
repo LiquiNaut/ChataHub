@@ -29,6 +29,10 @@ sk:
       confirmed: "Potvrdená"
       cancelled: "Zrušená"
       no_show: "Neprišiel som"
+    payment_states:
+      paid: "Zaplatená"
+      unpaid: "Nezaplatená"
+      overdue: "Po splatnosti"
     nights:
       one: "%{count} noc"
       few: "%{count} noci"

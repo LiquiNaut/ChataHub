@@ -1,0 +1,4 @@
+<%# locals: (reservation:) %>
+<% if (state = reservation.payment_state) %>
+  <%= ui_badge t("reservations.payment_states.#{state}"), tone: PaymentsHelper::STATE_TONES.fetch(state) %>
+<% end %>
