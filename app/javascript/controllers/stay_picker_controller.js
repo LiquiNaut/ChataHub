@@ -4,16 +4,16 @@ import { daysBetween, formatMoney, nightsWord, toDate } from "stay_format"
 
 // Picks check-in, then check-out
 export default class extends Controller {
-  static targets = ["range", "details", "continue", "hint", "bar", "booking", "checkIn", "checkOut", "stay"]
-  static values = { taken: Array, price: Number, url: String }
+  static targets = ["range", "details", "continue", "hint", "bar", "booking", "checkIn", "checkOut", "stay", "month"]
+  static values = { price: Number, url: String }
 
   connect() {
-    this.taken = new Set(this.takenValue)
     this.render()
   }
 
   pick({ currentTarget }) {
     const { date, stayUrl } = currentTarget.dataset
+    this.lostDates = false
 
     if (this.checkIn && !this.checkOut && date > this.checkIn && this.nightsFree(this.checkIn, date)) {
       this.checkOut = date
@@ -65,7 +65,10 @@ export default class extends Controller {
     this.stayTarget.close()
   }
 
+  // Also after the calendar reloads
   render() {
+    this.taken = new Set(this.monthTarget.dataset.taken.split(" "))
+    this.dropTakenDates()
     this.element.querySelectorAll("[data-date]").forEach((cell) => {
       const date = cell.dataset.date
       const selected = this.checkOut ? date >= this.checkIn && date < this.checkOut : date === this.checkIn
@@ -73,6 +76,14 @@ export default class extends Controller {
       cell.toggleAttribute("data-end", date === this.checkOut)
     })
     this.renderSummary()
+  }
+
+  // Somebody was faster
+  dropTakenDates() {
+    if (!this.checkIn || this.nightsFree(this.checkIn, this.checkOut || nextDay(this.checkIn))) return
+    this.checkIn = this.checkOut = null
+    this.lostDates = true
+    this.fillForm()
   }
 
   renderSummary() {
@@ -86,7 +97,8 @@ export default class extends Controller {
       url.searchParams.set("check_out", this.checkOut)
       this.continueTarget.href = url.pathname + url.search
     }
-    const hint = this.checkIn ? `Príchod ${formatDate(this.checkIn)}. Teraz vyber deň odchodu.` : "Vyber v kalendári deň príchodu."
+    const start = this.lostDates ? "Vybraný termín medzitým niekto obsadil. Vyber iný." : "Vyber v kalendári deň príchodu."
+    const hint = this.checkIn ? `Príchod ${formatDate(this.checkIn)}. Teraz vyber deň odchodu.` : start
     this.hintTargets.forEach((target) => {
       target.textContent = hint
       target.hidden = !!nights

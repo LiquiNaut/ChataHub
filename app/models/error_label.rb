@@ -15,6 +15,7 @@ class ErrorLabel
     "Errno::ECONNRESET" => :network,
     "Errno::EHOSTUNREACH" => :network,
     "RedisClient::Error" => :redis,
+    "Redis::BaseError" => :redis,
     "ActiveRecord::ConnectionNotEstablished" => :database_down,
     "ActiveRecord::ConnectionFailed" => :database_down,
     "ActiveRecord::NoDatabaseError" => :database_down,

@@ -79,6 +79,7 @@ class Reservation < ApplicationRecord
   before_validation :snapshot_price, on: :create
   before_validation :drop_people, if: :block?
   before_validation :compute_total
+  after_commit -> { CalendarSignal.broadcast }, if: -> { previously_new_record? || saved_change_to_status? }
   after_update_commit :close_open_payments, if: -> { saved_change_to_status? && !confirmed? }
 
   def nights

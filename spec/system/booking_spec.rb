@@ -32,6 +32,8 @@ RSpec.describe "Booking from the calendar" do
   end
 
   it "keeps the panel open with an error when the dates are taken meanwhile" do
+    # Too fast for the live calendar
+    allow(CalendarSignal).to receive(:broadcast)
     visit_calendar month
     pick check_in
     pick check_out
