@@ -30,7 +30,7 @@ osôb a prepočítava sa pri každom uložení, takže sa po rezervácii nesmie 
 - Používateľ, ktorý je niekde spolucestujúci, sa **nedá zmazať** (`restrict_with_error` + cudzí kľúč),
   rovnako ako používateľ s rezerváciami.
 - Hostí je najviac **20** (validácia + DB constraint), poznámka má najviac 500 znakov.
-- Vybrať sa dá každý používateľ, aj ten, kto pozvánku ešte neprijal.
+- Vybrať sa dá každý používateľ okrem adminov (správcovský účet), aj ten, kto pozvánku ešte neprijal.
 - Cena vo formulári (Stimulus) je len odhad, záväzne ju počíta server.
 - #91 je rozdelená: detail rezervácie a formulár vedľa kalendára sú v #139.
 

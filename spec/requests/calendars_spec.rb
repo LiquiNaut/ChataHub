@@ -55,6 +55,14 @@ RSpec.describe "Calendar", type: :request do
       expect(response.body).to include("2 noci · 5 osôb")
     end
 
+    it "shows a stay's note to everyone" do
+      create(:reservation, cabin: cabin, note: "Berieme psa", check_in: Date.new(2027, 1, 20), check_out: Date.new(2027, 1, 22))
+
+      travel_to(Date.new(2027, 1, 10)) { get root_path }
+
+      expect(response.body).to include("Berieme psa")
+    end
+
     it "leaves out cancelled stays" do
       create(:reservation, cabin: cabin, check_in: Date.new(2027, 1, 20), check_out: Date.new(2027, 1, 23), status: :cancelled)
 

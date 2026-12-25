@@ -44,6 +44,9 @@
       <span class="flex min-w-0 flex-1 flex-col">
         <span class="truncate text-[15px] font-semibold"><%= mine ? "Ty" : stay.user.name %></span>
         <span class="text-xs text-muted"><%= t("reservations.nights", count: stay.nights) %> · <%= t("reservations.persons", count: stay.persons) %></span>
+        <% if stay.note %>
+          <span class="text-[13px] wrap-anywhere"><%= stay.note %></span>
+        <% end %>
       </span>
       <span class="text-[13px] font-medium text-muted"><%= format_stay(stay.check_in, stay.check_out) %></span>
     </div>

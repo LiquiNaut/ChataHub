@@ -60,6 +60,14 @@ RSpec.describe "Reservations", type: :request do
       expect(response.body).to include("3 osoby", "15,00 €")
     end
 
+    it "shows the note, escaped" do
+      create(:reservation, user: user, cabin: cabin, note: "Ideme aj s deťmi <3")
+
+      get reservations_path
+
+      expect(response.body).to include("Ideme aj s deťmi &lt;3")
+    end
+
     it "shows an empty state" do
       get reservations_path
 
@@ -94,12 +102,15 @@ RSpec.describe "Reservations", type: :request do
       expect(flash[:notice]).to eq("Rezervácia je potvrdená.")
     end
 
-    it "offers every other user as a companion" do
+    it "offers other users as companions, except admins" do
       create(:user, name: "Jana Nováková")
+      create(:user, :owner, name: "Peter Novák")
+      create(:user, :admin, name: "Správca Systému")
 
       get new_reservation_path
 
-      expect(response.body).to include("Jana Nováková", "Ďalší hostia", "Poznámka")
+      expect(response.body).to include("Jana Nováková", "Peter Novák", "Ďalší hostia", "Poznámka")
+      expect(response.body).not_to include("Správca Systému")
       expect(response.body).not_to include(%(value="#{user.id}"))
     end
 

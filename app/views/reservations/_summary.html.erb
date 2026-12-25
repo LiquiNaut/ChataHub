@@ -1,2 +1,5 @@
 <%# locals: (reservation:) %>
 <%= t("reservations.nights", count: reservation.nights) %> · <%= t("reservations.persons", count: reservation.persons) %> · <%= reservation.confirmed? ? format_money(reservation.total_cents) : "bez poplatku" %>
+<% if reservation.note %>
+  <span class="mt-0.5 block max-w-sm text-sm text-muted wrap-anywhere"><%= reservation.note %></span>
+<% end %>
