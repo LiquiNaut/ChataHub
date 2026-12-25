@@ -39,4 +39,6 @@
 
   <%= button_to "Odhlásiť sa", destroy_user_session_path, method: :delete,
         class: ui_button_classes(:secondary, block: true), form_class: "md:max-w-xs" %>
+
+  <p class="text-center text-xs text-muted md:hidden">ChataHub <%= app_version %></p>
 <% end %>

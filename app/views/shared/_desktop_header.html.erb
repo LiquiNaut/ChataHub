@@ -1,7 +1,10 @@
 <%# locals: (items:, active:) %>
 <header class="border-b border-line bg-surface">
   <div class="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-7 gap-y-2 px-6 py-3">
-    <span class="text-lg font-bold text-accent">ChataHub</span>
+    <div class="flex flex-col">
+      <span class="text-lg font-bold leading-6 text-accent">ChataHub</span>
+      <span class="text-xs leading-4 text-muted"><%= app_version %></span>
+    </div>
     <nav aria-label="Hlavná navigácia" class="flex flex-1 flex-wrap gap-1">
       <% items.each do |item| %>
         <%= link_to item[:label], item[:path],

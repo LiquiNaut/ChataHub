@@ -104,7 +104,8 @@ title (English, type in UPPERCASE). No tool/AI attribution lines in the descript
 
 `master` is always deployable; there is no separate deploy branch. A release is a **git tag**
 (`v0.1.0`, `v0.2.0`, … — one per milestone) published as a GitHub Release with notes generated
-from the merged PRs:
+from the merged PRs. Before tagging, set the same number (without `v`) in the `VERSION` file, the app
+shows it under the logo:
 
 ```sh
 gh release create v0.1.0 --generate-notes

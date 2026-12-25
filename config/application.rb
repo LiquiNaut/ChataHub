@@ -33,6 +33,7 @@ module ChataHub
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
+    config.x.version = Rails.root.join("VERSION").read.strip
     config.time_zone = "Bratislava"
     config.i18n.default_locale = :sk
     # Per-domain files in config/locales/sk/
