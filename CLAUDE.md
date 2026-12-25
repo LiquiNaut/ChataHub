@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ChataHub is a Rails 8 family cabin reservation system ("first come, first served" booking with Stripe
 payments, Twilio SMS notifications, weather and calendar integration, and photo management). Users
-(M1) and reservations (M2, `v0.2.0`) are done; the deploy comes last (M7).
+(M1) and reservations (M2) are done, payments (M4) come next; the deploy comes last (M7).
 
 See `docs/chatahub_project_plan.md` (feature/roadmap) and `docs/project_structure_patterns.md` (intended
 architecture/design patterns) for the full target design before adding new domains.
@@ -200,9 +200,13 @@ roles (`member`/`owner`/`admin`, Pundit deny-by-default + `verify_authorized`), 
 create, cancel, no-show, companions, guests and note. `/` is the calendar (`CalendarMonth`) with a
 side panel for booking and stay detail (Turbo Frames + `stay_picker` Stimulus controller).
 
-No Payment model, `app/services/` or jobs yet; prices are shown but nothing is charged.
-**Next: M3 – Základy pred platbami** (#145 emails, #129 `solid_errors`, #137 system tests), then
-M4 payments, M5, M6. **The deploy is the last milestone (M7)**, after all features.
+**M3 – Základy pred platbami (`v0.3.0`) is done:** emails through Sidekiq (`MailDeliveryJob`, Mailpit in
+dev), error tracking with `solid_errors` (`/errors`), system specs in Chromium, app version from the
+`VERSION` file (set it in the release PR).
+
+No Payment model or `app/services/` yet; prices are shown but nothing is charged.
+**Next: M4 – Platby** (Stripe in test mode), then M5, M6. **The deploy is the last milestone (M7)**,
+after all features.
 
 ## Development Environment
 
