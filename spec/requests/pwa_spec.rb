@@ -14,6 +14,14 @@ RSpec.describe "Installing the app", type: :request do
     end
   end
 
+  it "serves the worker without signing in, never cached for long" do
+    get pwa_service_worker_path(format: :js)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.media_type).to eq("text/javascript")
+    expect(response.headers["Cache-Control"]).to include("max-age=0")
+  end
+
   it "links the manifest and explains the steps in the profile" do
     sign_in create(:user)
     get profile_path

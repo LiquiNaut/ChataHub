@@ -20,6 +20,22 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-26 — Offline režim len na čítanie
+**Typ:** Pridané · **PR:** #201 (issue #197)
+
+**Kontext:** Na chate býva slabý signál a appka bez internetu neukázala nič.
+
+**Rozhodnutie:** Service worker ukladá naposledy otvorený kalendár, rezervácie a nástenku (najviac 14 dní).
+Vždy sa pýta najprv servera, kópiu ukáže až pri výpadku alebo po 3 sekundách čakania, s časom uloženia
+a vypnutými formulármi. Odhlásenie kópie zmaže.
+
+**Dôvod:** Či je termín voľný, vie iba server, preto sa offline nedá rezervovať ani platiť. Profil sa neukladá,
+lebo je v ňom tajná adresa kalendára. Turbo má podporu offline zatiaľ len v návrhu (hotwired/turbo#1427),
+preto vlastný skript s rovnakým postupom. Odosielanie zmien na pozadí iPhone nepodporuje.
+**Kedy prehodnotiť:** keď podpora vyjde v Turbo, alebo ak by rodina chcela offline odškrtávať zásoby.
+
+---
+
 ## 2026-12-25 — Počasie z Open-Meteo namiesto OpenWeatherMap
 **Typ:** Rozhodnuté · **PR:** #196 (issue #193)
 

@@ -17,6 +17,9 @@
       } catch (e) {}
     </script>
 
+    <%# How old an offline page is %>
+    <%= tag.meta name: "rendered-at", content: Time.current.iso8601 %>
+
     <%= yield :head %>
 
     <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
@@ -34,6 +37,7 @@
   </head>
 
   <body>
+    <%= render "shared/offline_banner" %>
     <%= render "shared/flash" %>
     <%= yield %>
     <%= render "shared/confirm_dialog" %>

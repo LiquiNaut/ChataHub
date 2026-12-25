@@ -199,10 +199,13 @@ hex values in views. Touch targets ≥ 44 px, text contrast ≥ 4.5:1.
 - **Building blocks:** `ui_button_classes(variant)` / `ui_badge(text, tone:)` (`UiHelper`),
   `render layout: "shared/card"`, `render "shared/field", form:, attribute:, label:` and the
   navigation partials. Preview everything at **`/styleguide`** (not routed in production).
-- **Error pages** are static (`public/4xx.html`, `500.html`), Slovak, sharing one inline style block (a spec keeps
+- **Error pages** are static (`public/4xx.html`, `500.html`, `offline.html`), Slovak, sharing one inline style block (a spec keeps
   it identical): change all of them together. Preview at `/404.html`.
 - **Calendar page:** left is the overview (weather, who is there), the middle the calendar, right the detail of what was
   clicked (dates → booking, stay → its detail). Under 1280 px the overview goes below the calendar.
+- **Offline (read-only):** `app/views/pwa/service-worker.js` saves the last calendar, reservations and board (`READABLE`
+  is an allowlist, never add pages with secrets), network first, wiped on sign-out. `offline_controller` shows the banner
+  and switches forms off. New caching rules mean a new cache version (`PAGES` / `ASSETS`).
 - **Live calendar:** `CalendarSignal` broadcasts "reload the frame", never HTML (colours differ per user). The tab that
   made the change ignores it. In dev the cable is in-process, so changes from the console do not show up live.
 - **Fonts are self-hosted** (`app/assets/fonts`, OFL) — never link Google Fonts (GDPR).
@@ -250,5 +253,5 @@ after all features. Payments stay in test mode: before real money, the tax quest
 
 ## Mobile Strategy
 
-Hotwire web app, installable as a PWA (`app/views/pwa/manifest.json.erb`, icons in `public/`, no service worker or offline mode). Hotwire Native for iOS/Android
+Hotwire web app, installable as a PWA (`app/views/pwa/manifest.json.erb`, icons in `public/`), readable offline. Hotwire Native for iOS/Android
 app-store presence planned as a later milestone — no React, no separate SPA frontend.

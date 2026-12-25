@@ -5,6 +5,8 @@ require "capybara/selenium/driver"
 module SystemTests
   DESKTOP = [ 1400, 900 ].freeze
   PHONE = [ 390, 844 ].freeze
+  # Fixed, Chrome has to trust it
+  SERVER_PORT = 3999
 
   def self.driver_options
     return {} unless ENV["SELENIUM_URL"]
@@ -17,6 +19,7 @@ module SystemTests
     return unless ENV["SELENIUM_URL"]
 
     Capybara.server_host = "0.0.0.0"
+    Capybara.server_port = SERVER_PORT
     Capybara.app_host = "http://#{IPSocket.getaddress(Socket.gethostname)}"
     Capybara.always_include_port = true
   end
@@ -28,7 +31,9 @@ module SystemTests
   # Chrome 159 rejects the "*" origin from Capybara 3.40
   module ResetOneOrigin
     def execute_cdp(command, params = {})
-      params = params.merge(origin: SystemTests.origin) if params[:origin] == "*"
+      if params[:origin] == "*"
+        params = params.merge(origin: SystemTests.origin, storageTypes: "#{params[:storageTypes]},service_workers,cache_storage")
+      end
       super
     end
   end
@@ -57,6 +62,18 @@ module SystemTests
     find("[data-date='#{date.iso8601}']").click
   end
 
+  # Cuts the connection for the worker too
+  def go_offline
+    allow(Rails.application).to receive(:call) do |env|
+      env["rack.hijack"].call.close
+      [ 200, {}, [] ]
+    end
+  end
+
+  def go_online
+    allow(Rails.application).to receive(:call).and_call_original
+  end
+
   def use_phone
     page.current_window.resize_to(*PHONE)
   end
@@ -74,7 +91,10 @@ RSpec.configure do |config|
   config.include Devise::Test::IntegrationHelpers, type: :system
 
   config.before(type: :system) do
-    driven_by :selenium, using: :headless_chrome, screen_size: SystemTests::DESKTOP, options: SystemTests.driver_options
+    driven_by :selenium, using: :headless_chrome, screen_size: SystemTests::DESKTOP, options: SystemTests.driver_options do |chrome|
+      # Service workers need HTTPS or localhost
+      chrome.add_argument("--unsafely-treat-insecure-origin-as-secure=#{Capybara.app_host}:#{SystemTests::SERVER_PORT}") if ENV["SELENIUM_URL"]
+    end
     page.current_window.resize_to(*SystemTests::DESKTOP)
   end
 end
