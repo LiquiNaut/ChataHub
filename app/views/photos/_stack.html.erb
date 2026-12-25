@@ -1,15 +1,22 @@
 <%# locals: (photos:) %>
 <%# Gives way to the booking form and stay detail %>
-<% if photos.any? %>
-  <%= link_to photos_path, class: "group/stack hidden rounded-[20px] px-6 pt-10 pb-4 text-center focus-visible:outline-2 focus-visible:outline-accent lg:block lg:group-has-[[data-stay-picker-target=booking]:not([hidden])]/panel:hidden lg:group-has-[dialog[open]]/panel:hidden" do %>
-    <span class="relative mx-auto block aspect-4/3 w-52">
-      <% photos.each_with_index.reverse_each do |photo, depth| %>
-        <%= tag.img src: image_photo_path(photo, size: "thumb"), alt: "", decoding: "async",
-              class: class_names("absolute inset-0 size-full rounded-xl border-6 border-surface bg-subtle object-cover shadow-lg motion-safe:transition-transform motion-safe:duration-300",
-                                 PhotosHelper::STACK[depth]) %>
+<% card = "absolute inset-0 size-full rounded-xl border-6 border-surface shadow-lg motion-safe:transition-transform motion-safe:duration-300" %>
+<%= link_to photos_path, class: "group/stack hidden rounded-[20px] px-6 pt-10 pb-4 text-center focus-visible:outline-2 focus-visible:outline-accent lg:block lg:group-has-[[data-stay-picker-target=booking]:not([hidden])]/panel:hidden lg:group-has-[dialog[open]]/panel:hidden" do %>
+  <span class="relative mx-auto block aspect-4/3 w-52">
+    <% photos.each_with_index.reverse_each do |photo, depth| %>
+      <%= tag.img src: image_photo_path(photo, size: "thumb"), alt: "", decoding: "async",
+            class: class_names(card, "bg-subtle object-cover", PhotosHelper::STACK[depth]) %>
+    <% end %>
+    <% if photos.empty? %>
+      <% [ "bg-mine text-mine-ink", "bg-occupied", "bg-warning" ].each_with_index.reverse_each do |tone, depth| %>
+        <span aria-hidden="true" class="<%= class_names(card, "flex items-center justify-center", tone, PhotosHelper::STACK[depth]) %>">
+          <% if depth.zero? %>
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 18 6-7 4 4.5 3-3 5 5.5"/><circle cx="16" cy="7" r="2"/></svg>
+          <% end %>
+        </span>
       <% end %>
-    </span>
-    <span class="mt-8 block font-bold">Fotky z chaty</span>
-    <span class="block text-sm font-semibold text-accent group-hover/stack:underline">Otvoriť galériu</span>
-  <% end %>
+    <% end %>
+  </span>
+  <span class="mt-8 block font-bold">Fotky z chaty</span>
+  <span class="block text-sm font-semibold text-accent group-hover/stack:underline"><%= photos.any? ? "Otvoriť galériu" : "Pridať prvé fotky" %></span>
 <% end %>

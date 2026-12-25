@@ -95,7 +95,7 @@ RSpec.describe "Photos", type: :request do
 
     it "puts the three last added photos beside the calendar" do
       get root_path
-      expect(response.body).not_to include("Fotky z chaty")
+      expect(response.parsed_body.at_css("aside a[href='#{photos_path}']").text).to include("Pridať prvé fotky")
 
       photos = [ 4, 3, 2, 1 ].map { |days| create(:photo, created_at: days.days.ago) }
       get root_path

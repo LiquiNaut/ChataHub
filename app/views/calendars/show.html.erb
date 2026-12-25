@@ -23,7 +23,7 @@
     <aside data-stay-picker-keep class="group/panel contents lg:sticky lg:top-6 lg:block lg:w-[340px] lg:shrink-0">
       <%= render "calendars/stay_dialog" %>
       <%= render "calendars/booking_panel" %>
-      <%= render "photos/stack", photos: @photos || [] %>
+      <%= render "photos/stack", photos: @photos.to_a %>
       <%= render "calendars/selection_bar" %>
     </aside>
   <% end %>
