@@ -1,6 +1,6 @@
 <%# locals: (reservation:, panel: false) %>
 <% card = "rounded-2xl border border-line bg-surface p-5 md:p-6" unless panel %>
-<%= form_with model: reservation, class: class_names("flex flex-col gap-4", "min-h-0": panel),
+<%= form_with model: reservation, class: class_names("group/booking flex flex-col gap-4", "min-h-0": panel),
       data: { controller: "stay-price", action: "input->stay-price#update",
               stay_price_price_value: current_cabin.price_per_person_night_cents,
               stay_price_capacity_value: current_cabin.capacity } do |form| %>
@@ -9,6 +9,10 @@
   <% messages += errors.full_messages_for(:check_in) + errors.full_messages_for(:check_out) if panel %>
   <% messages.each do |message| %>
     <p role="alert" class="rounded-xl bg-danger px-4 py-3 text-sm font-medium text-danger-ink"><%= message %></p>
+  <% end %>
+
+  <% if policy(Reservation).block? %>
+    <%= render "reservations/kind", form: %>
   <% end %>
 
   <% if panel %>
@@ -31,10 +35,12 @@
 
   <%# Only this part scrolls in the panel %>
   <div class="<%= panel ? "-mx-5 flex min-h-0 flex-col gap-4 overflow-y-auto px-5 pb-1" : "contents" %>">
-    <div class="<%= class_names("flex flex-col gap-4", card) %>">
-      <%= render "reservations/people", form:, panel: %>
-      <%= render "reservations/guests", form: %>
-    </div>
+    <fieldset data-stay-price-target="people" class="<%= class_names("min-w-0 group-has-[[value=block]:checked]/booking:hidden", card) %>">
+      <div class="flex flex-col gap-4">
+        <%= render "reservations/people", form:, panel: %>
+        <%= render "reservations/guests", form: %>
+      </div>
+    </fieldset>
     <%= render "reservations/note", form: %>
   </div>
 

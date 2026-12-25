@@ -6,6 +6,7 @@
 #  check_in                     :date             not null
 #  check_out                    :date             not null
 #  extra_guests_count           :integer          default(0), not null
+#  kind                         :integer          default("stay"), not null
 #  note                         :text
 #  price_per_person_night_cents :integer          not null
 #  status                       :integer          default("confirmed"), not null
@@ -32,5 +33,10 @@ FactoryBot.define do
     cabin
     check_in { Date.current + 7 }
     check_out { check_in + 2 }
+
+    trait :block do
+      kind { :block }
+      user factory: %i[user owner]
+    end
   end
 end

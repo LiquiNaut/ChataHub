@@ -66,3 +66,8 @@
     margin: 0;
   }
 }
+
+/* Blocked dates */
+@utility bg-hatched {
+  background: repeating-linear-gradient(135deg, var(--color-line) 0 3px, transparent 3px 9px) var(--color-disabled);
+}

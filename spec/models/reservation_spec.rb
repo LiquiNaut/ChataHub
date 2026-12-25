@@ -6,6 +6,7 @@
 #  check_in                     :date             not null
 #  check_out                    :date             not null
 #  extra_guests_count           :integer          default(0), not null
+#  kind                         :integer          default("stay"), not null
 #  note                         :text
 #  price_per_person_night_cents :integer          not null
 #  status                       :integer          default("confirmed"), not null
@@ -180,6 +181,39 @@ RSpec.describe Reservation, type: :model do
 
       expect(companions.first.destroy).to be(false)
       expect(companions.first.errors).to be_present
+    end
+  end
+
+  describe "block" do
+    let(:cabin) { create(:cabin) }
+    let!(:block) { create(:reservation, :block, cabin: cabin, check_in: Date.current + 2, check_out: Date.current + 5) }
+
+    it "is a stay unless said otherwise" do
+      expect(Reservation.new).to be_stay
+      expect(build(:reservation, kind: "nonsense")).not_to be_valid
+    end
+
+    it "is free and has no people" do
+      block = create(:reservation, :block, cabin: cabin, check_in: Date.current + 10, check_out: Date.current + 12,
+                                           companions: [ create(:user) ], extra_guests_count: 3)
+
+      expect(block.reload).to have_attributes(total_cents: 0, persons: 0, extra_guests_count: 0, companions: [])
+    end
+
+    it "keeps stays out, and stays keep blocks out" do
+      expect(build(:reservation, cabin: cabin, check_in: Date.current + 4, check_out: Date.current + 6)).not_to be_valid
+
+      create(:reservation, cabin: cabin, check_in: Date.current + 5, check_out: Date.current + 7)
+      expect(build(:reservation, :block, cabin: cabin, check_in: Date.current + 6, check_out: Date.current + 8)).not_to be_valid
+    end
+
+    it "can be cancelled until it ends" do
+      travel_to(Date.current + 4) { expect(block).to be_cancellable }
+      travel_to(Date.current + 5) { expect(block).not_to be_cancellable }
+    end
+
+    it "is never a no-show" do
+      travel_to(Date.current + 3) { expect(block).not_to be_no_show_markable }
     end
   end
 

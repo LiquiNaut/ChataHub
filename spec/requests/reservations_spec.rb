@@ -119,6 +119,79 @@ RSpec.describe "Reservations", type: :request do
     end
   end
 
+  describe "blocking dates" do
+    let(:owner) { create(:user, :owner, name: "Peter Novák") }
+
+    def block_params(from, to)
+      stay_params(from, to).deep_merge(reservation: { kind: "block", note: "Oprava strechy" })
+    end
+
+    it "is offered to owners only" do
+      sign_in user
+      get new_reservation_path
+      expect(response.body).not_to include("Blokovať termín")
+
+      sign_in owner
+      get new_reservation_path
+      expect(response.body).to include("Blokovať termín")
+    end
+
+    it "lets an owner block dates and returns to the calendar" do
+      sign_in owner
+
+      post reservations_path, params: block_params(3, 5)
+
+      expect(owner.reservations.last).to have_attributes(kind: "block", total_cents: 0, note: "Oprava strechy")
+      expect(response).to redirect_to(calendar_path(month: (Date.current + 3).strftime("%Y-%m")))
+      expect(flash[:notice]).to eq("Termín je zablokovaný.")
+    end
+
+    it "forbids a member with a forged request" do
+      sign_in user
+
+      expect { post reservations_path, params: block_params(3, 5) }.not_to change(Reservation, :count)
+      expect(flash[:alert]).to eq("Na toto nemáš oprávnenie.")
+    end
+
+    it "keeps the choice when the dates are taken" do
+      create(:reservation, cabin: cabin, check_in: Date.current + 4, check_out: Date.current + 6)
+      sign_in owner
+
+      post reservations_path, params: block_params(3, 5)
+
+      page = Capybara.string(response.body)
+      expect(page).to have_text("Termín je už obsadený")
+      expect(page).to have_field("reservation[kind]", with: "block", checked: true)
+    end
+
+    it "shows the reason to everyone, cancelling to owners" do
+      block = create(:reservation, :block, user: owner, cabin: cabin, note: "Oprava strechy")
+
+      sign_in user
+      get reservation_path(block)
+      expect(response.body).to include("Nedostupné", "Dôvod", "Oprava strechy")
+      expect(response.body).not_to include("Zrušiť blokovanie", "Kto ide (")
+
+      sign_in create(:user, :owner)
+      get reservation_path(block)
+      expect(response.body).to include("Zrušiť blokovanie")
+
+      patch cancel_reservation_path(block), headers: { "Referer" => reservation_url(block) }
+      expect(flash[:notice]).to eq("Blokovanie je zrušené.")
+      follow_redirect!
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "stays out of the owner's own reservations" do
+      create(:reservation, :block, user: owner, cabin: cabin)
+      sign_in owner
+
+      get reservations_path
+
+      expect(response.body).to include("Zatiaľ nemáš žiadnu rezerváciu")
+    end
+  end
+
   describe "booking" do
     before { sign_in user }
 

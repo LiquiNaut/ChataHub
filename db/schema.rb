@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_100100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -56,6 +56,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_100100) do
     t.datetime "updated_at", null: false
     t.integer "extra_guests_count", default: 0, null: false
     t.text "note"
+    t.integer "kind", default: 0, null: false
     t.index ["cabin_id"], name: "index_reservations_on_cabin_id"
     t.index ["user_id"], name: "index_reservations_on_user_id"
     t.check_constraint "check_out > check_in", name: "check_out_after_check_in"

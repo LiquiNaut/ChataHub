@@ -74,6 +74,27 @@ RSpec.describe "Calendar", type: :request do
       expect(response.body).to include("Berieme psa")
     end
 
+    it "shows blocked dates as unavailable, even to who blocked them" do
+      user.update!(role: :owner)
+      create(:reservation, :block, user: user, cabin: cabin, note: "Oprava strechy",
+                                   check_in: Date.new(2027, 1, 20), check_out: Date.new(2027, 1, 22))
+
+      travel_to(Date.new(2027, 1, 10)) { get root_path }
+
+      expect(response.body).to include("20. 1. 2027, nedostupné – Oprava strechy", "Oprava strechy")
+      expect(response.body).not_to include("tvoja rezervácia", "0 osôb")
+    end
+
+    it "asks for a full page when a panel lands on it" do
+      reload = 'name="turbo-visit-control" content="reload"'
+
+      get calendar_path, headers: { "Turbo-Frame" => "booking" }
+      expect(response.body).to include(reload)
+
+      get calendar_path, headers: { "Turbo-Frame" => "calendar" }
+      expect(response.body).not_to include(reload)
+    end
+
     it "leaves out cancelled stays" do
       create(:reservation, cabin: cabin, check_in: Date.new(2027, 1, 20), check_out: Date.new(2027, 1, 23), status: :cancelled)
 

@@ -3,7 +3,7 @@ import { daysBetween, formatMoney, nightsWord, personsWord } from "stay_format"
 
 // Live estimate, server sets the price
 export default class extends Controller {
-  static targets = ["checkIn", "checkOut", "companion", "guests", "line", "sum", "total", "warning"]
+  static targets = ["checkIn", "checkOut", "companion", "guests", "kind", "people", "line", "sum", "total", "warning"]
   static values = { price: Number, capacity: Number }
 
   connect() {
@@ -21,6 +21,8 @@ export default class extends Controller {
   }
 
   update() {
+    // Hidden fields must not block submitting
+    this.peopleTarget.disabled = this.kindTargets.some((kind) => kind.checked && kind.value === "block")
     const total = this.nights * this.persons * this.priceValue
     this.sumTarget.hidden = !this.nights
     this.lineTarget.textContent = !this.nights ? `${formatMoney(this.priceValue)} za osobu a noc` : `${nightsWord(this.nights)} × ${personsWord(this.persons)} × ${formatMoney(this.priceValue)}`

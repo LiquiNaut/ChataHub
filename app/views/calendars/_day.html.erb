@@ -5,10 +5,10 @@
       data: { date: day.date.iso8601, action: "stay-picker#pick", stay_url: (reservation_path(occupant) if occupant) } do %>
   <span><%= day.date.day %></span>
   <% if occupant %>
-    <% label_tone = calendar_mine?(occupant) ? "text-mine-ink" : "text-occupied-ink" if day.past? %>
-    <span aria-hidden="true" class="<%= class_names("text-[9px] font-bold leading-none md:hidden", label_tone) %>"><%= initials(occupant.user.name) %></span>
+    <% label_tone = CalendarHelper::CALENDAR_TONES.fetch(calendar_tone(occupant))[:ink] if day.past? %>
+    <span aria-hidden="true" class="<%= class_names("text-[9px] font-bold leading-none md:hidden", label_tone) %>"><%= calendar_initials(occupant) %></span>
     <% if day.date == occupant.check_in || day.date == calendar.month %>
-      <span aria-hidden="true" class="<%= class_names("hidden max-w-full truncate text-xs font-semibold md:block", label_tone) %>"><%= calendar_mine?(occupant) ? "Ty" : occupant.user.name %></span>
+      <span aria-hidden="true" class="<%= class_names("hidden max-w-full truncate text-xs font-semibold md:block", label_tone) %>"><%= calendar_name(occupant) %></span>
     <% end %>
   <% end %>
 <% end %>

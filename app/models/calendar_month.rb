@@ -52,7 +52,10 @@ class CalendarMonth
 
   # Includes stays leaving on the 1st
   def nearby
-    @nearby ||= booked.overlapping(month - 1, month.next_month).includes(:user, :companions).order(:check_in).to_a
+    @nearby ||= booked.overlapping(month - 1, month.next_month).order(:check_in).to_a.tap do |reservations|
+      # Blocks show no people
+      ActiveRecord::Associations::Preloader.new(records: reservations.select(&:stay?), associations: %i[user companions]).call
+    end
   end
 
   def night_of(date)

@@ -1,6 +1,11 @@
 <%# locals: (reservation:, block:) %>
 <% stay = format_stay(reservation.check_in, reservation.check_out) %>
-<% if !reservation.cancelled? && policy(reservation).cancel? %>
+<% if reservation.block? && !reservation.cancelled? && policy(reservation).cancel? %>
+  <%= button_to "Zrušiť blokovanie", cancel_reservation_path(reservation), method: :patch,
+        class: ui_button_classes(:danger_outline, block:),
+        form: { data: { turbo_frame: "_top", turbo_confirm: "Termín #{stay} sa bude dať znova rezervovať.",
+                        confirm_title: "Zrušiť blokovanie?", confirm_accept: "Zrušiť blokovanie" } } %>
+<% elsif !reservation.cancelled? && policy(reservation).cancel? %>
   <%= button_to "Zrušiť", cancel_reservation_path(reservation), method: :patch,
         class: ui_button_classes(:danger_outline, block:),
         form: { data: { turbo_frame: "_top", turbo_confirm: "Termín #{stay} sa uvoľní pre ostatných.",

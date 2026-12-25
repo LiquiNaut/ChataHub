@@ -3,7 +3,7 @@ class ReservationsController < ApplicationController
 
   def index
     authorize Reservation
-    reservations = policy_scope(Reservation).includes(:companions)
+    reservations = policy_scope(Reservation).stay.includes(:companions)
     @sections = {
       "Nadchádzajúce" => reservations.not_cancelled.upcoming,
       "Minulé" => reservations.not_cancelled.past,
@@ -26,7 +26,7 @@ class ReservationsController < ApplicationController
     authorize @reservation
 
     if @reservation.save
-      redirect_to reservations_path, notice: "Rezervácia je potvrdená."
+      redirect_to_created
     else
       render :new, status: :unprocessable_content
     end
@@ -36,7 +36,7 @@ class ReservationsController < ApplicationController
     @reservation = Reservation.find(params[:id])
     authorize @reservation
     @reservation.cancel!
-    redirect_back_or_to reservations_path, notice: "Rezervácia je zrušená."
+    redirect_back_or_to reservations_path, notice: @reservation.block? ? "Blokovanie je zrušené." : "Rezervácia je zrušená."
   end
 
   def no_show
@@ -48,13 +48,22 @@ class ReservationsController < ApplicationController
 
   private
 
+  # Blocks live only in the calendar
+  def redirect_to_created
+    if @reservation.block?
+      redirect_to calendar_path(month: @reservation.check_in.strftime("%Y-%m")), notice: "Termín je zablokovaný."
+    else
+      redirect_to reservations_path, notice: "Rezervácia je potvrdená."
+    end
+  end
+
   # Dates picked in the calendar
   def prefill_params
     params.permit(:check_in, :check_out).to_h.symbolize_keys
   end
 
   def reservation_params
-    params.expect(reservation: [ :check_in, :check_out, :extra_guests_count, :note, { companion_ids: [] } ])
+    params.expect(reservation: [ :kind, :check_in, :check_out, :extra_guests_count, :note, { companion_ids: [] } ])
   end
 
   def companion_options

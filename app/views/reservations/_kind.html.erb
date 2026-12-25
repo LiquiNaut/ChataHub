@@ -1,0 +1,10 @@
+<%# locals: (form:) %>
+<fieldset class="grid shrink-0 grid-cols-2 rounded-xl bg-subtle p-1">
+  <legend class="sr-only">Typ</legend>
+  <% { "stay" => "Pobyt", "block" => "Blokovať termín" }.each do |kind, label| %>
+    <label class="relative flex min-h-11 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold text-muted has-checked:bg-surface has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-accent">
+      <%= form.radio_button :kind, kind, class: "sr-only", data: { stay_price_target: "kind" } %>
+      <%= label %>
+    </label>
+  <% end %>
+</fieldset>
