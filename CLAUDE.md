@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ChataHub is a Rails 8 family cabin reservation system ("first come, first served" booking with Stripe
 payments, email notifications, weather and calendar integration, and photo management). Users
-(M1), reservations (M2) and payments (M4) are done; the deploy comes last (M7).
+(M1), reservations (M2), payments (M4) and notifications (M5) are done; the deploy comes last (M7).
 
 See `docs/chatahub_project_plan.md` (feature/roadmap) and `docs/project_structure_patterns.md` (intended
 architecture/design patterns) for the full target design before adding new domains.
@@ -221,7 +221,11 @@ dev), error tracking with `solid_errors` (`/errors`), system specs in Chromium, 
 or return page). An overdue stay blocks new ones, `PaymentReminderJob` emails reminders daily, owners and
 admins see `/payment_overview`. Specs stub Stripe with `enable_stripe` + WebMock.
 
-**Next: M5 – UX a notifikácie**, then M6. **The deploy is the last milestone (M7)**,
+**M5 – UX a notifikácie (`v0.5.0`) is done:** emails about shared, cancelled and upcoming stays (`StayMailer`,
+`Reservations::Notifier`, `ArrivalReminderJob`), live calendar (`CalendarSignal`), iCal feed (`CalendarFeed`), editing own
+profile and password, Slovak error pages and error names (`ErrorLabel`).
+
+**Next: M6 – Bonusy.** **The deploy is the last milestone (M7)**,
 after all features. Payments stay in test mode: before real money, the tax questions need an adviser.
 
 ## Development Environment
