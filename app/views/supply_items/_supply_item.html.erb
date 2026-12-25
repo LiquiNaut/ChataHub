@@ -1,0 +1,22 @@
+<%# locals: (supply_item:) %>
+<li class="flex min-h-12 items-center border-t border-line hover:bg-subtle">
+  <%= button_to supply_item_path(supply_item), method: :patch, params: { supply_item: { done: !supply_item.done? } }, role: "checkbox",
+        "aria-checked": supply_item.done?, autofocus: params[:focus] == supply_item.id.to_s, form_class: "min-w-0 flex-1",
+        class: "flex min-h-12 w-full cursor-pointer items-center gap-3 py-2 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent" do %>
+    <span aria-hidden="true" class="<%= class_names("flex size-5 shrink-0 items-center justify-center rounded-md", supply_item.done? ? "bg-accent text-on-accent" : "border-2 border-muted") %>">
+      <% if supply_item.done? %>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      <% end %>
+    </span>
+    <span class="<%= class_names("min-w-0 flex-1 text-[15px] font-medium wrap-anywhere", "text-muted line-through": supply_item.done?) %>"><%= supply_item.name %></span>
+    <span class="shrink-0 text-xs text-muted"><%= first_name(supply_item.user) %></span>
+  <% end %>
+  <% if policy(supply_item).destroy? %>
+    <%= button_to supply_item_path(supply_item), method: :delete, "aria-label": "Vymazať: #{supply_item.name}",
+          class: "flex size-11 cursor-pointer items-center justify-center rounded-xl text-muted hover:text-danger-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent" do %>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    <% end %>
+  <% else %>
+    <span class="w-4"></span>
+  <% end %>
+</li>

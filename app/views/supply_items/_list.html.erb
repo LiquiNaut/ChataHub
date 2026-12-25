@@ -1,0 +1,26 @@
+<%# locals: (supply_items:, supply_item:) %>
+<% error = supply_item.errors.full_messages_for(:name).first %>
+<%= turbo_frame_tag "supplies", class: "block overflow-hidden rounded-2xl border border-line bg-surface" do %>
+  <%= form_with model: supply_item, class: "flex flex-col gap-1.5 p-3" do |form| %>
+    <div class="flex gap-2">
+      <%= form.label :name, "Nová položka", class: "sr-only" %>
+      <%= form.text_field :name, required: true, maxlength: 60, placeholder: "Pridať položku…", autocomplete: "off",
+            autofocus: params[:focus] == "new", "aria-invalid": error.present?, "aria-describedby": ("supply_item_name_message" if error),
+            class: class_names("h-11 min-w-0 flex-1 rounded-xl bg-canvas px-3 text-base text-ink placeholder:text-muted focus:outline-2 focus:outline-offset-0 focus:outline-accent",
+                               error ? "border-2 border-danger-ink" : "border border-field") %>
+      <button aria-label="Pridať položku" class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-ink hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+    <% if error %>
+      <p id="supply_item_name_message" class="text-xs font-medium text-danger-ink"><%= error %></p>
+    <% end %>
+  <% end %>
+  <% if supply_items.empty? %>
+    <p class="border-t border-line px-4 py-4 text-sm text-muted">Nič nechýba.</p>
+  <% else %>
+    <ul>
+      <%= render partial: "supply_items/supply_item", collection: supply_items %>
+    </ul>
+  <% end %>
+<% end %>

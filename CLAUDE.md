@@ -82,7 +82,8 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
 | `*_cents` | — | Money in integer cents (`price_per_person_night_cents`, `total_cents`). |
 | due date | splatnosť | `check_out` + 7 days. |
 | `Cabin`, `current_cabin` | chata | The cabin; code reaches it via `current_cabin` (#77). |
-| board | nástenka | Notes + supplies checklist. |
+| board | nástenka | Notes + supplies checklist, at `/board`. |
+| `Note` / `SupplyItem` | poznámka / položka (zásoby) | On the board. Not `Reservation#note`. |
 
 ## Tech Stack
 

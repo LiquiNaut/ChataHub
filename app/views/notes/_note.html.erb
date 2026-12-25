@@ -1,0 +1,22 @@
+<%# locals: (note:) %>
+<article id="<%= dom_id(note) %>" class="<%= class_names("flex items-start gap-3 rounded-2xl border bg-surface px-4 pt-4", note.pinned? ? "border-warning-ink" : "border-line", policy(note).destroy? ? "pb-2" : "pb-4") %>">
+  <%= render "shared/avatar", user: note.user %>
+  <div class="flex min-w-0 flex-1 flex-col gap-1">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <span class="text-[15px] font-bold"><%= person_name(note.user) %></span>
+      <span class="text-[13px] text-muted"><%= note_date(note) %><%= " · #{t("roles.owner").downcase}" if note.user.owner? %></span>
+      <%= ui_badge "Pripnuté", tone: :unpaid if note.pinned? %>
+    </div>
+    <p class="text-[15px] leading-[23px] wrap-anywhere whitespace-pre-line"><%= note.body %></p>
+    <% if policy(note).destroy? %>
+      <div class="-ml-5 flex flex-wrap">
+        <% if policy(note).pin? %>
+          <%= button_to note.pinned? ? "Odopnúť" : "Pripnúť", note_path(note), method: :patch, params: { note: { pinned: !note.pinned? } },
+                class: ui_button_classes(:ghost) %>
+        <% end %>
+        <%= button_to "Vymazať", note_path(note), method: :delete, class: ui_button_classes(:ghost),
+              form: { data: { turbo_confirm: "Zmizne z nástenky všetkým.", confirm_title: "Vymazať poznámku?", confirm_accept: "Vymazať" } } %>
+      </div>
+    <% end %>
+  </div>
+</article>

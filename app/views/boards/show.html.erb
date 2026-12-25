@@ -1,0 +1,30 @@
+<% content_for :title, "Nástenka · ChataHub" %>
+
+<%= render layout: "shared/page", locals: { active: :board } do %>
+  <h1 class="text-2xl font-bold md:text-[28px]">Nástenka</h1>
+
+  <nav aria-label="Časti nástenky" class="grid grid-cols-2 gap-1 rounded-xl bg-subtle p-1 lg:hidden">
+    <% { "Poznámky" => "notes", "Zásoby" => "supplies" }.each do |label, tab| %>
+      <%= link_to label, board_path(tab: (tab if tab == "supplies")), "aria-current": ("page" if tab == @tab),
+            class: class_names("flex min-h-11 items-center justify-center rounded-lg px-3 text-[15px] font-semibold",
+                               tab == @tab ? "bg-surface text-ink" : "text-muted hover:text-ink") %>
+    <% end %>
+  </nav>
+
+  <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
+    <section aria-labelledby="notes-title" class="<%= class_names("min-w-0 flex-1 flex-col gap-3 lg:flex", @tab == "notes" ? "flex" : "hidden") %>">
+      <h2 id="notes-title" class="text-lg font-bold max-lg:sr-only">Poznámky</h2>
+      <%= render "notes/form", note: @note %>
+      <% if @notes.empty? %>
+        <p class="py-4 text-center text-sm text-muted">Zatiaľ tu nič nie je. Napíš prvú poznámku.</p>
+      <% end %>
+      <%= render partial: "notes/note", collection: @notes %>
+    </section>
+
+    <section aria-labelledby="supplies-title" class="<%= class_names("min-w-0 flex-col gap-3 lg:flex lg:w-[340px] lg:shrink-0", @tab == "supplies" ? "flex" : "hidden") %>">
+      <h2 id="supplies-title" class="text-lg font-bold max-lg:sr-only">Zásoby</h2>
+      <%= render "supply_items/list", supply_items: @supply_items, supply_item: @supply_item %>
+      <p class="text-[13px] leading-5 text-muted">Zaškrtni, keď vec donesieš. Meno ukazuje, kto ju pridal.</p>
+    </section>
+  </div>
+<% end %>

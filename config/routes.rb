@@ -40,5 +40,9 @@ Rails.application.routes.draw do
   resource :calendar_feed, only: :show
   resource :calendar_token, only: :create
 
+  resource :board, only: :show
+  resources :notes, only: %i[create update destroy]
+  resources :supply_items, only: %i[create update destroy]
+
   root "calendars#show"
 end

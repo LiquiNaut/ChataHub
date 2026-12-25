@@ -1,0 +1,21 @@
+<%# locals: (note:) %>
+<% error = note.errors.full_messages_for(:body).first %>
+<%= form_with model: note, class: "flex flex-col gap-2.5 rounded-2xl border border-line bg-surface p-4" do |form| %>
+  <%= form.label :body, "Nová poznámka pre rodinu", class: "text-[13px] font-semibold text-muted" %>
+  <%= form.text_area :body, rows: 3, maxlength: 1000, required: true, placeholder: "Napr. došlo drevo, treba opraviť…",
+        "aria-invalid": error.present?, "aria-describedby": ("note_body_message" if error),
+        class: class_names("rounded-xl bg-canvas px-3.5 py-2.5 text-base text-ink placeholder:text-muted focus:outline-2 focus:outline-offset-0 focus:outline-accent",
+                           error ? "border-2 border-danger-ink" : "border border-field") %>
+  <% if error %>
+    <p id="note_body_message" class="text-xs font-medium text-danger-ink"><%= error %></p>
+  <% end %>
+  <div class="flex flex-wrap items-center justify-end gap-3">
+    <% if policy(Note).pin? %>
+      <label class="mr-auto flex min-h-11 items-center gap-2 text-sm font-medium">
+        <%= form.check_box :pinned, class: "size-4.5 accent-accent" %>
+        Pripnúť navrch
+      </label>
+    <% end %>
+    <%= form.submit "Pridať poznámku", class: ui_button_classes(:primary) %>
+  </div>
+<% end %>
