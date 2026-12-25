@@ -58,6 +58,7 @@ class Reservation < ApplicationRecord
   before_validation :snapshot_price, on: :create
   before_validation :drop_people, if: :block?
   before_validation :compute_total
+  after_update_commit :close_open_payments, if: -> { saved_change_to_status? && !confirmed? }
 
   def nights
     return 0 unless check_in && check_out
@@ -86,6 +87,10 @@ class Reservation < ApplicationRecord
     return unless owed?
 
     Date.current > due_on ? :overdue : :unpaid
+  end
+
+  def payable?
+    payment_state.in?(%i[unpaid overdue])
   end
 
   def paid?
@@ -126,6 +131,10 @@ class Reservation < ApplicationRecord
   end
 
   private
+
+  def close_open_payments
+    payments.pending.each { |payment| ClosePaymentJob.perform_later(payment) }
+  end
 
   def owed?
     stay? && confirmed? && total_cents.positive?

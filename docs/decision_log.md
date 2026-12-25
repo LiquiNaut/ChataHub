@@ -20,6 +20,26 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Platba kartou cez Stripe Checkout
+**Typ:** Pridané · **PR:** #160 (issue #154)
+
+**Kontext:** Rezervujúci má vedieť zaplatiť pobyt kartou, hneď po rezervácii alebo neskôr.
+
+**Rozhodnutie:**
+- Platí sa na stránke Stripe (Checkout). Údaje karty nikdy neprejdú našou aplikáciou.
+- Suma ide vždy zo servera, meno ani e-mail do Stripe neposielame.
+- Rezervácia má najviac jednu otvorenú platbu (index v databáze). Druhý klik otvorí tú istú stránku;
+  súbežné kliky rieši idempotency key.
+- Zrušenie alebo „neprišiel som“ zneplatní otvorenú stránku v jobe `ClosePaymentJob`.
+- Návrat zo Stripe nie je dôkaz platby. Zaplatené nastaví až webhook (#155).
+- Bez kľúča je platenie vypnuté, ostrý kľúč sa mimo produkcie odmietne, testy kľúč z `.env` nevidia.
+
+**Dôvod:** Vlastný formulár na kartu by znamenal prísnejšie bezpečnostné povinnosti a viac kódu.
+Stratégia (`Payments::StripeStrategy`) nechá miesto pre prevod na účet vo Fio.
+**Kedy prehodnotiť:** keď pribudne Fio (M6) a bude treba vyberať medzi dvoma spôsobmi.
+
+---
+
 ## 2026-12-25 — Platba je samostatný záznam, stav pobytu sa počíta
 **Typ:** Rozhodnuté · **PR:** #159 (issue #153)
 

@@ -54,6 +54,21 @@ RSpec.describe ReservationPolicy do
     end
   end
 
+  permissions :pay? do
+    it "lets only the booker pay, not even an admin" do
+      expect(subject).to permit(booker, reservation)
+      [ other_member, owner, admin ].each { |user| expect(subject).not_to permit(user, reservation) }
+    end
+
+    it "refuses paid and cancelled stays" do
+      create(:payment, :paid, reservation: reservation)
+      cancelled = create(:reservation, user: booker, status: :cancelled)
+
+      expect(subject).not_to permit(booker, reservation.reload)
+      expect(subject).not_to permit(booker, cancelled)
+    end
+  end
+
   permissions :payment_state? do
     it "is visible to the booker, owners and admins" do
       [ booker, owner, admin ].each { |user| expect(subject).to permit(user, reservation) }

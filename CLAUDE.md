@@ -206,7 +206,8 @@ side panel for booking and stay detail (Turbo Frames + `stay_picker` Stimulus co
 dev), error tracking with `solid_errors` (`/errors`), system specs in Chromium, app version from the
 `VERSION` file (set it in the release PR).
 
-`Payment` exists (#153), but no `app/services/` yet; nothing is charged.
+Paying opens Stripe Checkout (`Payments::CheckoutService`, `StripeStrategy`), off without a key;
+nothing marks a payment as paid yet (#155). Specs stub Stripe with `enable_stripe` + WebMock.
 **Next: M4 – Platby** (Stripe in test mode), then M5, M6. **The deploy is the last milestone (M7)**,
 after all features.
 

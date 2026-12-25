@@ -1,0 +1,6 @@
+<%# locals: (reservation:, block:, label: "Zaplatiť") %>
+<% if online_payment?(reservation) %>
+  <%# Turbo can't follow a redirect to Stripe %>
+  <%= button_to label, reservation_payment_path(reservation), class: ui_button_classes(:primary, block:),
+        form: { data: { turbo: false } } %>
+<% end %>

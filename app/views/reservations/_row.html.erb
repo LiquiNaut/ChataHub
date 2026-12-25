@@ -5,6 +5,9 @@
   <td class="border-b border-subtle px-3 py-4"><span class="flex flex-wrap gap-1.5"><%= render "reservations/status_badge", reservation: %><%= render "reservations/payment_badge", reservation: %></span></td>
   <td class="border-b border-subtle px-3 py-4 text-muted"><%= payment_due?(reservation) ? l(reservation.due_on, format: :stay) : "–" %></td>
   <td class="border-b border-subtle px-5 py-2.5 text-right">
-    <%= render "reservations/actions", reservation:, block: false %>
+    <div class="flex justify-end gap-2">
+      <%= render "reservations/pay", reservation:, block: false %>
+      <%= render "reservations/actions", reservation:, block: false %>
+    </div>
   </td>
 </tr>

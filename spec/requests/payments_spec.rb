@@ -1,0 +1,102 @@
+require "rails_helper"
+
+RSpec.describe "Payments", type: :request do
+  let!(:cabin) { create(:cabin, price_per_person_night_cents: 250) }
+  let(:user) { create(:user) }
+  let!(:reservation) { create(:reservation, user: user, cabin: cabin) }
+
+  before { sign_in user }
+
+  it "is not offered without a Stripe key" do
+    get reservations_path
+    expect(response.body).not_to include("Zaplatiť")
+
+    post reservation_payment_path(reservation)
+    expect(response).to redirect_to(reservations_path)
+    expect(flash[:alert]).to include("Platbu sa nepodarilo spustiť")
+  end
+
+  context "with a Stripe key" do
+    before { enable_stripe }
+
+    it "sends the booker to the payment page" do
+      stub_request(:post, StripeHelpers::SESSIONS_URL).to_return(stripe_session)
+
+      post reservation_payment_path(reservation)
+
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to("https://checkout.stripe.com/c/pay/cs_test_1")
+    end
+
+    it "offers paying in the list and in the detail, to the booker only" do
+      get reservations_path
+      expect(response.body).to include("Zaplatiť")
+      get reservation_path(reservation)
+      expect(response.body).to include("Zaplatiť")
+
+      [ create(:user), create(:user, :owner), create(:user, :admin) ].each do |other|
+        sign_in other
+        get reservation_path(reservation)
+        expect(response.body).not_to include("Zaplatiť")
+      end
+    end
+
+    it "refuses someone else's, cancelled and paid stays" do
+      cancelled = create(:reservation, user: user, cabin: cabin, status: :cancelled)
+      paid = create(:payment, :paid, reservation: create(:reservation, user: user, cabin: cabin, check_in: Date.current + 20))
+      foreign = create(:reservation, cabin: cabin, check_in: Date.current + 30)
+
+      [ cancelled, paid.reservation, foreign ].each do |stay|
+        post reservation_payment_path(stay)
+        expect(flash[:alert]).to eq("Na toto nemáš oprávnenie.")
+      end
+      expect(a_request(:any, /stripe/)).not_to have_been_made
+    end
+
+    it "explains an outage and keeps the reservation" do
+      stub_request(:post, StripeHelpers::SESSIONS_URL).to_timeout
+
+      post reservation_payment_path(reservation)
+
+      expect(response).to redirect_to(reservations_path)
+      expect(flash[:alert]).to include("Platobná brána neodpovedá")
+      expect(reservation.reload).to be_confirmed
+    end
+
+    it "offers paying right after booking" do
+      post reservations_path, params: { reservation: { check_in: Date.current + 15, check_out: Date.current + 17 } }
+      expect(response).to redirect_to(new_reservation_payment_path(user.reservations.last))
+
+      follow_redirect!
+      expect(response.body).to include("Rezervácia je potvrdená", "Zaplatiť teraz", "Zaplatiť neskôr", "5,00 €")
+    end
+  end
+
+  describe "return page" do
+    it "does not claim it is paid before Stripe confirms" do
+      create(:payment, reservation: reservation)
+
+      get reservation_payment_path(reservation)
+
+      expect(response.body).to include("Platbu overujeme")
+      expect(response.body).not_to include("Ďakujeme")
+    end
+
+    it "thanks once paid" do
+      create(:payment, :paid, reservation: reservation)
+
+      get reservation_payment_path(reservation)
+
+      expect(response.body).to include("Ďakujeme")
+    end
+
+    it "is hidden from others and empty without a payment" do
+      get reservation_payment_path(reservation)
+      expect(response).to redirect_to(reservations_path)
+
+      sign_in create(:user, :admin)
+      get reservation_payment_path(reservation)
+      expect(flash[:alert]).to eq("Na toto nemáš oprávnenie.")
+    end
+  end
+end
