@@ -40,6 +40,7 @@ RSpec.configure do |config|
   # build/create without FactoryBot prefix
   config.include FactoryBot::Syntax::Methods
   config.include Devise::Test::IntegrationHelpers, type: :request
+  config.include ActiveJob::TestHelper, type: :request
   config.include ActiveSupport::Testing::TimeHelpers
 
   # Rate limit counters live in the cache

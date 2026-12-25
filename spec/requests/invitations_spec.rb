@@ -25,7 +25,7 @@ RSpec.describe "Invitations", type: :request do
       expect(response).to redirect_to(new_user_session_path)
     end
 
-    it "shows the form without a role picker to an owner" do
+    it "shows the form without the owner checkbox to an owner" do
       sign_in owner
 
       get new_user_invitation_path
@@ -34,19 +34,22 @@ RSpec.describe "Invitations", type: :request do
       expect(response.body).not_to include("user[role]")
     end
 
-    it "shows the role picker to an admin" do
+    it "shows an unchecked owner checkbox to an admin" do
       sign_in admin
 
       get new_user_invitation_path
 
-      expect(response.body).to include("user[role]")
+      checkbox = response.parsed_body.at_css('input[type=checkbox][name="user[role]"]')
+      expect(checkbox["value"]).to eq("owner")
+      expect(checkbox["checked"]).to be_nil
+      expect(response.parsed_body.css("select")).to be_empty
     end
 
     it "lets an owner invite a member" do
       sign_in owner
 
       expect {
-        post user_invitation_path, params: invite_params
+        perform_enqueued_jobs { post user_invitation_path, params: invite_params }
       }.to change(User, :count).by(1).and change { ActionMailer::Base.deliveries.size }.by(1)
 
       invited = User.find_by!(email: "teta@example.com")
@@ -74,6 +77,24 @@ RSpec.describe "Invitations", type: :request do
       expect(User.find_by!(email: "teta@example.com")).to be_owner
     end
 
+    it "forbids an admin from inviting another admin" do
+      sign_in admin
+
+      expect {
+        post user_invitation_path, params: { user: invite_params[:user].merge(role: "admin") }
+      }.not_to change(User, :count)
+
+      expect(flash[:alert]).to eq("Na toto nemáš oprávnenie.")
+    end
+
+    it "keeps the owner checkbox after an error" do
+      sign_in admin
+
+      post user_invitation_path, params: { user: { email: "teta@example.com", name: "", role: "owner" } }
+
+      expect(response.parsed_body.at_css("input[type=checkbox]")["checked"]).to be_present
+    end
+
     it "requires a name" do
       sign_in owner
 
@@ -89,7 +110,7 @@ RSpec.describe "Invitations", type: :request do
       create(:user, email: "teta@example.com")
 
       expect {
-        post user_invitation_path, params: invite_params
+        perform_enqueued_jobs { post user_invitation_path, params: invite_params }
       }.not_to change { ActionMailer::Base.deliveries.size }
 
       expect(response).to have_http_status(:unprocessable_content)
@@ -100,7 +121,7 @@ RSpec.describe "Invitations", type: :request do
       post user_invitation_path, params: invite_params
 
       expect {
-        post user_invitation_path, params: invite_params
+        perform_enqueued_jobs { post user_invitation_path, params: invite_params }
       }.to change { ActionMailer::Base.deliveries.size }.by(1).and not_change(User, :count)
     end
   end
@@ -108,7 +129,7 @@ RSpec.describe "Invitations", type: :request do
   describe "accepting" do
     before do
       sign_in owner
-      post user_invitation_path, params: invite_params
+      perform_enqueued_jobs { post user_invitation_path, params: invite_params }
       sign_out owner
     end
 

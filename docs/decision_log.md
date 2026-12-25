@@ -20,6 +20,54 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Ako admin sa nedá pozvať nikto
+**Typ:** Rozhodnuté · **PR:** #146
+
+**Kontext:** Admin mohol v pozvánke vybrať akúkoľvek rolu, aj admina.
+
+**Rozhodnutie:** Pozvať sa dá iba člen alebo majiteľ (zaškrtávacie políčko, vidí ho iba admin). Rolu
+`admin` odmietne aj server (`InvitationPolicy#assignable_roles`). Owner naďalej pozýva iba členov.
+
+**Dôvod:** Aplikáciu spravuje jeden admin; omylom poslaná pozvánka by dala plné práva.
+**Kedy prehodnotiť:** ak pribudne druhý správca.
+
+---
+
+## 2026-12-25 — E-maily cez Sidekiq a SMTP, lokálne Mailpit namiesto `letter_opener_web`
+**Typ:** Pridané / Odstránené · **PR:** #146 (issue #145)
+
+**Kontext:** Devise posielal e-maily priamo počas requestu. Pri výpadku SMTP by sa pozvánka stratila.
+
+**Rozhodnutie:**
+- E-maily idú cez `deliver_later` a vlastný `MailDeliveryJob`, zaradí sa až po commite.
+- Lokálne ich cez SMTP zachytí **Mailpit** (`localhost:8025`); `letter_opener_web` je odstránený.
+- Argumenty jobov sa nelogujú: `log_arguments = false` pre Rails a vlastný obal error handlera
+  v `config/initializers/sidekiq.rb`.
+- V produkcii bude **Resend cez SMTP** (#127), záloha je Brevo.
+
+**Dôvod:** Sidekiq zlyhané odoslanie zopakuje a dev používa SMTP rovnako ako produkcia. Sidekiq pri
+chybe sám vypíše celý job aj s tokenom na reset hesla, nastavenie v Rails to nezakryje. Token je
+v Redise, kým sa e-mail neodošle; Redis preto nesmie byť verejne dostupný. SES API s emulátorom
+(fakecloud) by znamenalo ďalší gem a AWS účet, pre ~20 ľudí zbytočne.
+**Kedy prehodnotiť:** ak nestačí limit Resendu, alebo pri major verzii Sidekiqu (overiť log chyby).
+
+---
+
+## 2026-12-25 — Deploy až na konci, `solid_errors` namiesto Sentry
+**Typ:** Rozhodnuté · **PR:** #146 (issue #145)
+
+**Kontext:** M3 mal byť prvý deploy a chyby malo zbierať Sentry.
+
+**Rozhodnutie:** Deploy je posledný milestone (**M7**), po všetkých funkciách. M3 sú základy pred
+platbami: e-maily, chyby, testy v prehliadači. Chyby bude ukladať `solid_errors` do našej databázy (#129).
+
+**Dôvod:** Kým aplikáciu nikto nepoužíva, server by bol iba náklad a údržba. Sentry je ďalší účet
+a údaje o chybách by odchádzali tretej strane. Nevýhoda: pád celého servera `solid_errors`
+nezapíše, preto pri deployi pribudne externá kontrola `/up` (#126).
+**Kedy prehodnotiť:** ak by rodina chcela aplikáciu používať skôr.
+
+---
+
 ## 2026-12-25 — Blokovanie termínu: spoločné pre majiteľov, zrušiteľné do konca
 **Typ:** Rozhodnuté · **PR:** #142 (issue #122)
 

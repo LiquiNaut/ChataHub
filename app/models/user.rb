@@ -47,6 +47,11 @@ class User < ApplicationRecord
   validates :phone, format: { with: PHONE_FORMAT }, allow_nil: true
   validate :keeps_an_admin, if: -> { role_changed? && role_was == "admin" }
 
+  # Devise emails go through Sidekiq
+  def send_devise_notification(notification, *args)
+    devise_mailer.public_send(notification, self, *args).deliver_later
+  end
+
   private
 
   def keeps_an_admin

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ChataHub is a Rails 8 family cabin reservation system ("first come, first served" booking with Stripe
 payments, Twilio SMS notifications, weather and calendar integration, and photo management). Users
-(M1) and reservations (M2, `v0.2.0`) are done; the first deploy comes next.
+(M1) and reservations (M2, `v0.2.0`) are done; the deploy comes last (M7).
 
 See `docs/chatahub_project_plan.md` (feature/roadmap) and `docs/project_structure_patterns.md` (intended
 architecture/design patterns) for the full target design before adding new domains.
@@ -86,11 +86,13 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
   with a `Propshaft::Assembly` TypeError — never re-add sprockets-rails)
 - Devise + Pundit for auth/authorization (invite-only; the `omniauth*` gems are not used for login).
   `devise_invitable` is pinned to **2.0** — 3.0.2 breaks every invite (see decision log)
-- `rails-i18n` (UI is Slovak, `default_locale = :sk`); dev emails open at `/letter_opener`
+- `rails-i18n` (UI is Slovak, `default_locale = :sk`); dev emails land in Mailpit at
+  `http://localhost:8025`
 - Active Storage + `image_processing` 2.x for photo variants — **`ruby-vips` must stay
   `require: false`**: autoloading it at boot loads libvips via FFI and crashes environments without
   it (CI runners). Active Storage requires it lazily.
-- Sidekiq + sidekiq-cron for background jobs (Active Job adapter is `:sidekiq`)
+- Sidekiq + sidekiq-cron for background jobs (Active Job adapter is `:sidekiq`, `:test` in specs).
+  Emails always go out with `deliver_later` (`MailDeliveryJob`); their arguments hold tokens, never log them
 - Solid Cache + Solid Cable included as Rails 8 defaults (but jobs go through Sidekiq, not Solid Queue)
 - Stripe (payments), Twilio (SMS)
 - RSpec + FactoryBot + Shoulda Matchers, Bullet (N+1 detection, enabled in dev **and** test)
@@ -136,7 +138,7 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
   major bumps** in the lockfile diff (e.g. #60 pulled `json` 2 → 3 and broke session cookies, #96).
 - **Dependabot version updates are off** until release (#107) — only security PRs arrive. So when
   `scan_ruby` fails because a new Brakeman is out (`--ensure-latest`), bump it by hand:
-  `bundle update brakeman --conservative`. Re-enable `dependabot.yml` before the first deploy (M3).
+  `bundle update brakeman --conservative`. Re-enable `dependabot.yml` before the first deploy (M7).
 - **Review rules:** `docs/review_rules.md` collects lessons from code review (Pravidlo / Prečo / Vzor /
   Anti-vzor). Read it before writing code and add a rule whenever review finds a repeatable mistake.
 - **Language:** project docs (`docs/*.md` — plan, decision log), issue bodies and PR descriptions
@@ -193,8 +195,8 @@ create, cancel, no-show, companions, guests and note. `/` is the calendar (`Cale
 side panel for booking and stay detail (Turbo Frames + `stay_picker` Stimulus controller).
 
 No Payment model, `app/services/` or jobs yet; prices are shown but nothing is charged.
-**Next: M3 – Prvý deploy** (#126 Kamal, #127 SMTP, #128 backups, #129 Sentry, #123 deploy from tag,
-#109 Dependabot, #137 system tests).
+**Next: M3 – Základy pred platbami** (#145 emails, #129 `solid_errors`, #137 system tests), then
+M4 payments, M5, M6. **The deploy is the last milestone (M7)**, after all features.
 
 ## Development Environment
 

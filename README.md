@@ -62,6 +62,7 @@ The project is fully Dockerized for an easy setup.
    ```
 
 The application runs at: `http://localhost:3000`. UI components preview: `http://localhost:3000/styleguide`.
+Emails sent in development: `http://localhost:8025` (Mailpit).
 
 > **Tip:** the repo ships a [`justfile`](justfile) with shortcuts (install `just` via
 > `sudo apt install just`). E.g. `just up`, `just db-setup`, `just test`, `just lint`,

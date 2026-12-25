@@ -44,5 +44,6 @@ module ChataHub
 
     # Use Sidekiq for Active Job
     config.active_job.queue_adapter = :sidekiq
+    config.action_mailer.delivery_job = "MailDeliveryJob"
   end
 end

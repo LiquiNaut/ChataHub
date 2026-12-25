@@ -311,7 +311,7 @@ registry:
 ### **CI/CD Pipeline**
 - **CI** (`.github/workflows/ci.yml`, beží) – pri každom PR a pushi na `master`: Brakeman,
   `importmap audit`, RuboCop, RSpec proti Postgresu. Aplikáciu nespúšťa.
-- **CD** (M3, #123) – push release tagu `v*` → po zelenom CI build image do `ghcr.io` a
+- **CD** (M7, #123) – push release tagu `v*` → po zelenom CI build image do `ghcr.io` a
   `kamal deploy` na VPS; HTTPS a prepnutie bez výpadku cez kamal-proxy, rollback `kamal rollback`.
   Push na `master` bez tagu nič nenasadzuje.
 
@@ -354,7 +354,8 @@ Práca je rozdelená na [GitHub milestones a issues](https://github.com/LiquiNau
 | **M0 – Upratanie a základy** | Cabin úpravy, RSpec v CI, šablóny issues/PR | — |
 | **M1 – Používatelia** | Devise User, pozvánky (`devise_invitable`), roly, Pundit | `v0.1.0` |
 | **M2 – Rezervácie** | Reservation, exclusion constraint, zrušenie, no-show, kalendár | `v0.2.0` |
-| **M3 – Prvý deploy** | produkčný Docker, Kamal, VPS, doména, HTTPS, zálohy, CD z tagu | `v0.3.0` |
+| **M3 – Základy pred platbami** | e-maily cez Sidekiq a Mailpit, `solid_errors`, testy v prehliadači | `v0.3.0` |
 | **M4 – Platby** | Stripe (test mód), webhooky, splatnosť, blokovanie nezaplatených | `v0.4.0` |
 | **M5 – UX a notifikácie** | živý kalendár (Turbo Streams), iCal feed, e-maily | — |
 | **M6 – Bonusy** | fotky, nástenka, počasie, štatistiky, PWA, Fio prevody | — |
+| **M7 – Prvý deploy** | produkčný Docker, Kamal, VPS, doména, HTTPS, Resend, zálohy, CD z tagu | — |
