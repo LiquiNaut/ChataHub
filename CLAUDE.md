@@ -109,6 +109,7 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
   each new one. `ErrorLabel` gives them a Slovak title and advice: add new error classes there. Report handled errors with `Rails.error.report`; never turn on `record_params` /
   `record_arguments` (tokens, personal data)
 - Solid Cache + Solid Cable included as Rails 8 defaults (but jobs go through Sidekiq, not Solid Queue)
+- Weather comes from Open-Meteo (`Weather::FetchService`, no key; the link to them is a licence condition)
 - Stripe (payments). **No SMS**: notifications are emails (see decision log)
 - RSpec + FactoryBot + Shoulda Matchers, Bullet (N+1 detection, enabled in dev **and** test)
 
@@ -200,6 +201,8 @@ hex values in views. Touch targets ≥ 44 px, text contrast ≥ 4.5:1.
   navigation partials. Preview everything at **`/styleguide`** (not routed in production).
 - **Error pages** are static (`public/4xx.html`, `500.html`), Slovak, sharing one inline style block (a spec keeps
   it identical): change all of them together. Preview at `/404.html`.
+- **Calendar page:** left is the overview (weather, who is there), the middle the calendar, right the detail of what was
+  clicked (dates → booking, stay → its detail). Under 1280 px the overview goes below the calendar.
 - **Live calendar:** `CalendarSignal` broadcasts "reload the frame", never HTML (colours differ per user). The tab that
   made the change ignores it. In dev the cable is in-process, so changes from the console do not show up live.
 - **Fonts are self-hosted** (`app/assets/fonts`, OFL) — never link Google Fonts (GDPR).

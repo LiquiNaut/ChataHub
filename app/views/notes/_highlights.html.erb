@@ -1,6 +1,6 @@
 <%# locals: (notes:) %>
 <% if notes.any? %>
-  <section aria-labelledby="highlights-title" class="hidden flex-col gap-2 rounded-[20px] border border-line bg-surface px-6 pt-3 pb-5 lg:flex">
+  <section aria-labelledby="highlights-title" class="hidden flex-col gap-2 rounded-[20px] border border-line bg-surface px-6 pt-3 pb-5 lg:col-start-1 lg:row-start-1 lg:mb-4 lg:flex xl:col-start-2">
     <div class="flex items-center justify-between gap-3">
       <h2 id="highlights-title" class="font-bold">Poznámky</h2>
       <%= link_to "Všetky poznámky", board_path, class: "flex min-h-11 items-center text-sm font-semibold text-accent" %>

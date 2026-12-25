@@ -109,5 +109,15 @@ RSpec.describe "Calendar", type: :request do
       expect(response.body).to match(/disabled="disabled"[^>]*data-date="2027-01-09"/)
       expect(response.body).not_to match(/disabled="disabled"[^>]*data-date="2027-01-10"/)
     end
+
+    it "shows the forecast for a week with its source" do
+      travel_to(Date.new(2027, 1, 10)) do
+        [ 95, 73, 3, 3, 3, 3, 3, 0, 45 ].each_with_index { |code, i| create(:weather_day, date: Date.yesterday + i, code:) }
+        get root_path
+      end
+
+      expect(response.body).to include("Počasie na chate", "Dnes", "Sneženie", "Jasno", "https://open-meteo.com/")
+      expect(response.body).not_to include("Búrka", "Hmla")
+    end
   end
 end

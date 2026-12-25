@@ -70,8 +70,8 @@ Ukázať schopnosť navrhnúť, implementovať a nasadiť produkčne pripravenú
 - O každej novej rezervácii sa celej rodine nepíše, na to je kalendár
 
 ### 🌤️ **Weather Integration**
-- **Weather API** - predpoveď počasia pre vybratý dátum
-- **Lokálna predpoveď** pre lokalizáciu chaty
+- **Predpoveď pri kalendári, pri výbere termínu a v detaile pobytu** – na 16 dní dopredu, pre polohu chaty
+- **Open-Meteo** – sťahuje sa každé 3 hodiny na pozadí
 
 ### 📋 **Nástenka**
 - **Poznámky** – odkazy pre rodinu s menom autora a dátumom; majitelia môžu poznámku pripnúť navrch
@@ -280,7 +280,7 @@ PhotoProcessingJob
 
 ### **Integrácie**
 - **Stripe** pre platby
-- **OpenWeatherMap** pre počasie
+- **Open-Meteo** pre počasie (bez kľúča)
 - **iCal feed** (`icalendar` gem) pre kalendáre
 - **ActiveStorage** + cloud storage
 

@@ -14,3 +14,8 @@ arrival_reminders:
   cron: "0 9 * * * Europe/Bratislava"
   class: "ArrivalReminderJob"
   description: "Reminds everyone going three days before check-in"
+
+weather:
+  cron: "20 */3 * * * Europe/Bratislava"
+  class: "FetchWeatherJob"
+  description: "Downloads the forecast for the cabin"

@@ -7,6 +7,8 @@ class ErrorLabel
     "Payments::InvalidKey" => :stripe_key,
     "Payments::NotPayable" => :not_payable,
     "Payments::NeedsAttention" => :payment_attention,
+    "Weather::Unavailable" => :weather_unavailable,
+    "Weather::Rejected" => :weather_rejected,
     "Net::SMTPError" => :mail,
     "Timeout::Error" => :network,
     "SocketError" => :network,

@@ -1,0 +1,2 @@
+<%# locals: (days:) %>
+Stav z <%= l days.map(&:updated_at).max, format: :moment %>, <%= link_to "Open-Meteo.com", "https://open-meteo.com/", target: "_blank", rel: "noopener", class: "whitespace-nowrap underline" %>

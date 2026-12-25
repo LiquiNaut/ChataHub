@@ -1,0 +1,13 @@
+sk:
+  weather:
+    kinds:
+      clear: "Jasno"
+      partly_cloudy: "Polojasno"
+      cloudy: "Zamračené"
+      fog: "Hmla"
+      rain: "Dážď"
+      snow: "Sneženie"
+      storm: "Búrka"
+  date:
+    formats:
+      weekday: "%a %-d. %-m."
