@@ -3,3 +3,9 @@ payment_reminders:
   cron: "0 9 * * * Europe/Bratislava"
   class: "PaymentReminderJob"
   description: "Reminds bookers of unpaid stays"
+
+# Before the reminders, they skip paid stays
+payment_recheck:
+  cron: "0 8 * * * Europe/Bratislava"
+  class: "RecheckPaymentsJob"
+  description: "Asks Stripe about payments without a final answer"

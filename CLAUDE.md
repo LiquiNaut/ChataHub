@@ -26,7 +26,8 @@ Invariants every feature must respect (details and open questions in the project
 - **Roles** (`enum :role` on `User`, enforced by Pundit): `member`, `owner` (the cabin's co-owners —
   invite people, cancel others' reservations, block dates), `admin` (also manages roles). Never name
   a role `user`.
-- Reservations are **auto-confirmed** (first come, first served), **minimum 1 night**.
+- Reservations are **auto-confirmed** (first come, first served), **1 to 30 nights**, at most
+  2 years ahead (blocks have no night limit).
 - **Cancelling** is allowed until the **check-in day inclusive** — by the booker, or by an owner/admin for
   anyone's reservation (same window). Cancelling frees the dates; cancelling twice is a no-op.
 - **Blocks** (`kind: block`): only owners/admins create and cancel them (any of them, until the block
@@ -208,7 +209,7 @@ dev), error tracking with `solid_errors` (`/errors`), system specs in Chromium, 
 `VERSION` file (set it in the release PR).
 
 **M4 – Platby (`v0.4.0`) is done:** paying opens Stripe Checkout in test mode (`Payments::CheckoutService`,
-`StripeStrategy`), off without a key; `ConfirmPaymentJob` alone marks it paid, after asking Stripe (webhook
+`StripeStrategy`), off without a key; `ConfirmPaymentJob` alone marks it paid, after asking Stripe (webhook, `RecheckPaymentsJob`
 or return page). An overdue stay blocks new ones, `PaymentReminderJob` emails reminders daily, owners and
 admins see `/payment_overview`. Specs stub Stripe with `enable_stripe` + WebMock.
 

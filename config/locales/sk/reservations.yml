@@ -21,6 +21,8 @@ sk:
               in_past: "nemôže byť v minulosti"
             check_out:
               after_check_in: "musí byť aspoň deň po príchode"
+              too_long_stay: "môže byť najviac %{count} nocí po príchode"
+              too_far: "môže byť najviac 2 roky dopredu"
             companions:
               includes_booker: "nemôžu obsahovať teba, s tebou sa už počíta"
             extra_guests_count:

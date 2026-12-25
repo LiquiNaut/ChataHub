@@ -29,7 +29,7 @@
               min: Date.current + 1, required: true, data: { stay_price_target: "checkOut" },
               error: errors.full_messages_for(:check_out).first %>
       </div>
-      <p class="text-xs text-muted">V deň odchodu môže začať ďalší pobyt. Minimálne 1 noc.</p>
+      <p class="text-xs text-muted">V deň odchodu môže začať ďalší pobyt. Pobyt môže mať 1 až <%= Reservation::MAX_NIGHTS %> nocí.</p>
     </div>
   <% end %>
 
