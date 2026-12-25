@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
+import { Turbo } from "@hotwired/turbo-rails"
 import { daysBetween, formatMoney, nightsWord, toDate } from "stay_format"
 
 // Picks check-in, then check-out
 export default class extends Controller {
-  static targets = ["range", "details", "continue", "waiting"]
+  static targets = ["range", "details", "continue", "waiting", "checkIn", "checkOut", "stay"]
   static values = { taken: Array, price: Number, url: String }
 
   connect() {
@@ -12,26 +13,72 @@ export default class extends Controller {
   }
 
   pick({ currentTarget }) {
-    const date = currentTarget.dataset.date
+    const { date, stayUrl } = currentTarget.dataset
 
     if (this.checkIn && !this.checkOut && date > this.checkIn && this.nightsFree(this.checkIn, date)) {
       this.checkOut = date
-    } else if (!this.taken.has(date)) {
+    } else if (stayUrl) {
+      Turbo.visit(stayUrl, { frame: "stay" })
+      return
+    } else {
       this.checkIn = date
       this.checkOut = null
     }
     this.render()
+    this.fillForm()
   }
 
-  // Clicks outside days, nav and card
+  // Clicks outside days, nav and panel
   clickOutside(event) {
-    if (!this.checkIn || event.target.closest("[data-date], [data-stay-picker-keep]")) return
-    this.clear()
+    if (event.target.closest("[data-date]")) return
+    this.clear(event)
   }
 
-  clear() {
+  clear({ target }) {
+    if (!this.checkIn || target.closest?.("[data-stay-picker-keep], dialog")) return
     this.checkIn = this.checkOut = null
     this.render()
+    this.fillForm()
+  }
+
+  // Panel form follows the calendar
+  fillForm() {
+    if (!this.hasCheckInTarget || !this.hasCheckOutTarget) return
+    this.checkInTarget.value = this.checkIn || ""
+    this.checkOutTarget.value = this.checkOut || ""
+    this.filling = true
+    this.checkInTarget.dispatchEvent(new Event("input", { bubbles: true }))
+    this.filling = false
+  }
+
+  // Calendar follows typed dates
+  readForm({ target }) {
+    if (this.filling || ![this.checkInTarget, this.checkOutTarget].includes(target)) return
+    const [from, to] = [this.checkInTarget.value, this.checkOutTarget.value]
+    this.checkIn = from || null
+    this.checkOut = from && to > from ? to : null
+    this.render()
+  }
+
+  // Form loaded after a pick
+  checkOutTargetConnected(field) {
+    if (this.checkIn && !field.value) this.fillForm()
+  }
+
+  openStay() {
+    if (this.stayTarget.open) return
+    const beside = window.matchMedia("(min-width: 64rem)").matches
+    beside ? this.stayTarget.show() : this.stayTarget.showModal()
+  }
+
+  closeStay() {
+    this.stayTarget.close()
+  }
+
+  // Redirects from a panel leave it
+  leaveFrame(event) {
+    event.preventDefault()
+    Turbo.visit(event.detail.response.url)
   }
 
   render() {

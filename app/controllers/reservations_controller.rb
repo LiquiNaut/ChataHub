@@ -11,6 +11,11 @@ class ReservationsController < ApplicationController
     }.transform_values(&:to_a).reject { |_, list| list.empty? }
   end
 
+  def show
+    @reservation = Reservation.find(params[:id])
+    authorize @reservation
+  end
+
   def new
     @reservation = current_user.reservations.build(cabin: current_cabin, **prefill_params)
     authorize @reservation
@@ -31,14 +36,14 @@ class ReservationsController < ApplicationController
     @reservation = Reservation.find(params[:id])
     authorize @reservation
     @reservation.cancel!
-    redirect_to reservations_path, notice: "Rezervácia je zrušená."
+    redirect_back_or_to reservations_path, notice: "Rezervácia je zrušená."
   end
 
   def no_show
     @reservation = Reservation.find(params[:id])
     authorize @reservation
     @reservation.mark_no_show!
-    redirect_to reservations_path, notice: "Rezervácia je označená ako „neprišiel som“ – bez poplatku."
+    redirect_back_or_to reservations_path, notice: "Rezervácia je označená ako „neprišiel som“ – bez poplatku."
   end
 
   private

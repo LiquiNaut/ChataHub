@@ -1,6 +1,6 @@
 module CalendarHelper
   def calendar_day_label(day)
-    "#{l(day.date, format: :stay)}, #{calendar_day_state(day)}"
+    "#{l(day.date, format: :stay)}, #{calendar_day_state(day)}#{", zobraziť detail" if day.reservation}"
   end
 
   def calendar_day_classes(day)
@@ -27,6 +27,10 @@ module CalendarHelper
 
   def calendar_mine?(reservation)
     reservation.user_id == current_user.id
+  end
+
+  def person_name(user)
+    user == current_user ? "Ty" : user.name
   end
 
   def initials(name)

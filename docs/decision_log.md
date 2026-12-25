@@ -20,6 +20,26 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Panel vedľa kalendára cez Turbo Frames, kapacita iba upozorňuje
+**Typ:** Rozhodnuté · **PR:** #PRNUM (issue #139)
+
+**Kontext:** Detail rezervácie a formulár sa majú otvoriť bez opustenia kalendára (#139). Zároveň
+bolo treba rozhodnúť, či kapacita chaty obmedzuje počet osôb.
+
+**Rozhodnutie:**
+- Detail aj formulár sú bežné stránky (`reservations#show`, `#new`); kalendár z nich berie iba Turbo Frame.
+- Detail je jeden `<dialog>`: na mobile modálny spodný panel, na desktope súčasť bočného panela.
+- Formulár v paneli sa načíta až keď je viditeľný (`loading: lazy`), na mobile sa nenačíta vôbec.
+- Presmerovanie z rámca otvorí celú stránku; `flash.keep` pri požiadavkách z rámca zachová hlášku.
+- Prekročenie **kapacity chaty iba upozorní**, rezerváciu nezablokuje.
+- Zrušenú rezerváciu vidí v detaile iba jej rezervujúci.
+
+**Dôvod:** Jedna šablóna pre mobil aj desktop, bez samostatného API. Rodina sa vie dohodnúť na
+prístelkách, tvrdý limit by prekážal.
+**Kedy prehodnotiť:** ak by upozornenie na kapacitu nestačilo.
+
+---
+
 ## 2026-12-25 — Kto ide: cena podľa osôb, účet spolucestujúceho sa nedá zmazať
 **Typ:** Rozhodnuté · **PR:** #140 (issue #91)
 

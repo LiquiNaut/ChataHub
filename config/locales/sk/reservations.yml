@@ -32,6 +32,10 @@ sk:
       one: "%{count} noc"
       few: "%{count} noci"
       other: "%{count} nocí"
+    guests:
+      one: "+ %{count} hosť"
+      few: "+ %{count} hostia"
+      other: "+ %{count} hostí"
     persons:
       one: "%{count} osoba"
       few: "%{count} osoby"

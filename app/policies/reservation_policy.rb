@@ -7,6 +7,11 @@ class ReservationPolicy < ApplicationPolicy
     true
   end
 
+  # Cancelled stays are private
+  def show?
+    !record.cancelled? || mine?
+  end
+
   # Cancelled again is a no-op
   def cancel?
     (mine? || user.owner? || user.admin?) && (record.cancelled? || record.cancellable?)

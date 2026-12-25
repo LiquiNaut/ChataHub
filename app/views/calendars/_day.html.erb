@@ -1,8 +1,8 @@
 <%# locals: (day:, calendar:) %>
 <% occupant = day.reservation %>
-<%= tag.button type: "button", disabled: day.past?, class: calendar_day_classes(day),
+<%= tag.button type: "button", disabled: day.past? && day.free?, class: calendar_day_classes(day),
       aria: { label: calendar_day_label(day), pressed: false },
-      data: { date: day.date.iso8601, action: "stay-picker#pick" } do %>
+      data: { date: day.date.iso8601, action: "stay-picker#pick", stay_url: (reservation_path(occupant) if occupant) } do %>
   <span><%= day.date.day %></span>
   <% if occupant %>
     <% label_tone = calendar_mine?(occupant) ? "text-mine-ink" : "text-occupied-ink" if day.past? %>

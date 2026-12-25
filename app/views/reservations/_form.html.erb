@@ -1,0 +1,25 @@
+<%# locals: (reservation:) %>
+<%= form_with model: reservation, class: "flex flex-col gap-4",
+      data: { controller: "stay-price", action: "input->stay-price#update",
+              stay_price_price_value: current_cabin.price_per_person_night_cents,
+              stay_price_capacity_value: current_cabin.capacity } do |form| %>
+  <% (reservation.errors[:base] + reservation.errors.full_messages_for(:companions)).each do |message| %>
+    <p role="alert" class="rounded-xl bg-danger px-4 py-3 text-sm font-medium text-danger-ink"><%= message %></p>
+  <% end %>
+
+  <%= render layout: "shared/card", locals: { class: "flex flex-col gap-4" } do %>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(11.5rem,1fr))] gap-4">
+      <%= render "shared/field", form:, attribute: :check_in, label: "Príchod", type: :date_field,
+            min: Date.current, required: true, data: { stay_price_target: "checkIn", stay_picker_target: "checkIn" },
+            error: reservation.errors.full_messages_for(:check_in).first %>
+      <%= render "shared/field", form:, attribute: :check_out, label: "Odchod", type: :date_field,
+            min: Date.current + 1, required: true, data: { stay_price_target: "checkOut", stay_picker_target: "checkOut" },
+            error: reservation.errors.full_messages_for(:check_out).first %>
+    </div>
+    <p class="text-xs text-muted">V deň odchodu môže začať ďalší pobyt. Minimálne 1 noc.</p>
+  <% end %>
+
+  <%= render "reservations/people", form: %>
+  <%= render "reservations/note", form: %>
+  <%= render "reservations/price", form: %>
+<% end %>
