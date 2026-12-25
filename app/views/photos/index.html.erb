@@ -1,0 +1,46 @@
+<% content_for :title, "Fotky · ChataHub" %>
+
+<%= render layout: "shared/page", locals: { active: :photos } do %>
+  <div data-controller="upload" data-upload-url-value="<%= photos_path %>" data-upload-frame-value="gallery" class="flex flex-col gap-3">
+    <div class="flex items-center justify-between gap-4">
+      <h1 class="text-2xl font-bold md:text-[28px]">Fotky</h1>
+      <label class="<%= ui_button_classes(:primary) %> cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent has-disabled:cursor-wait has-disabled:bg-disabled has-disabled:text-muted">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Pridať fotky
+        <input type="file" multiple accept="<%= Photo::CONTENT_TYPES.join(",") %>" class="sr-only" data-upload-target="input" data-action="upload#send">
+      </label>
+    </div>
+    <p role="status" data-upload-target="status" class="rounded-xl border border-line bg-surface px-4 py-3 text-sm wrap-anywhere whitespace-pre-line empty:hidden"></p>
+  </div>
+
+  <%= turbo_frame_tag "gallery", target: "_top", class: "flex flex-col gap-5" do %>
+    <% if @seasons.any? %>
+      <nav aria-label="Albumy" class="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
+        <% [ nil, *@seasons ].each do |season| %>
+          <%= link_to season&.name || "Všetky", photos_path(album: season&.key), "aria-current": ("page" if season == @season),
+                data: { turbo_frame: "gallery", turbo_action: "advance" },
+                class: class_names("flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold",
+                                   season == @season ? "border-accent bg-accent text-on-accent" : "border-line bg-surface hover:bg-subtle") %>
+        <% end %>
+      </nav>
+    <% end %>
+
+    <% if @photos.empty? %>
+      <%= render layout: "shared/card", locals: { class: "flex flex-col gap-1" } do %>
+        <p class="font-semibold">Zatiaľ tu nie sú žiadne fotky.</p>
+        <p class="text-sm text-muted">Pridaj prvé z telefónu alebo počítača, uvidí ich celá rodina.</p>
+      <% end %>
+    <% else %>
+      <p class="text-sm text-muted"><%= photos_summary(@photos) %></p>
+      <ul class="grid grid-cols-3 gap-1.5 md:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] md:gap-2.5">
+        <% @photos.each do |photo| %>
+          <li>
+            <%= link_to photo_path(photo, album: @season&.key), class: "block aspect-square overflow-hidden rounded-[10px] bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:aspect-4/3 md:rounded-[14px]" do %>
+              <%= tag.img src: image_photo_path(photo, size: "thumb"), alt: photo_label(photo), loading: "lazy", decoding: "async", class: "size-full object-cover" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+<% end %>

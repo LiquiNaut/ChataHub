@@ -44,6 +44,7 @@ class User < ApplicationRecord
   has_many :reservation_companions, dependent: :restrict_with_error
   has_many :notes, dependent: :restrict_with_error
   has_many :supply_items, dependent: :restrict_with_error
+  has_many :photos, dependent: :restrict_with_error
 
   normalizes :phone, with: ->(phone) { phone.gsub(/[\s\-()]/, "").sub(/\A00/, "+").presence }
 

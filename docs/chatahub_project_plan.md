@@ -79,10 +79,9 @@ Ukázať schopnosť navrhnúť, implementovať a nasadiť produkčne pripravenú
 - Zatiaľ bez komentárov a reakcií
 
 ### 📸 **Photo Management**
-- **Upload fotiek** pre chatu a rezervácie
-- **ActiveStorage** + cloud storage
-- **View & download** pre všetkých userov
-- **Lazy loading** a optimalizácia
+- **Spoločná galéria** – fotky pridáva každý, vidí ich iba prihlásený používateľ
+- **Albumy podľa ročných období** – tvoria sa samy z dátumu odfotenia
+- **ActiveStorage** – originál na stiahnutie a zmenšené náhľady, zatiaľ na disku servera
 
 ### 🧩 **Metaprogramovanie**
 - **Dynamic notification handlers** pre rôzne typy eventov

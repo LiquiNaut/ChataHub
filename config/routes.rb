@@ -44,5 +44,9 @@ Rails.application.routes.draw do
   resources :notes, only: %i[create update destroy]
   resources :supply_items, only: %i[create update destroy]
 
+  resources :photos, only: %i[index show create destroy] do
+    get :image, on: :member
+  end
+
   root "calendars#show"
 end

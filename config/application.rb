@@ -43,6 +43,11 @@ module ChataHub
     # Don't generate system test files.
     config.generators.system_tests = nil
 
+    # Its links and uploads work without signing in
+    config.active_storage.draw_routes = false
+    # Sizes are not used, saves a job
+    config.active_storage.analyzers = []
+
     # shared/field styles errors, a wrapper narrows inputs
     config.action_view.field_error_proc = ->(html, _) { html }
 

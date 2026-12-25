@@ -20,6 +20,28 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Fotky: iba pre prihlásených, albumy podľa ročných období, na disku
+**Typ:** Pridané · **PR:** #194 (issue #191)
+
+**Kontext:** Active Storage dáva súborom verejné odkazy: kto odkaz má, otvorí fotku aj bez prihlásenia.
+Plán počítal s cloudovým úložiskom a fotkami pri rezerváciách.
+
+**Rozhodnutie:**
+- Routes Active Storage sú vypnuté, fotky posiela `PhotosController#image` po prihlásení.
+- Album je ročné obdobie podľa dátumu odfotenia (EXIF), bez dátumu podľa dňa nahrania. Nikto ich nezakladá.
+- Náhľady sa robia hneď pri nahratí, poškodený súbor sa tak odmietne. Nenesú polohu (GPS), originál áno.
+- Fotky sa nahrávajú po jednej, výpadok signálu stojí jednu fotku, nie celú dávku.
+- Nahráva sa cez Rails, bez Uppy a podpísaných URL. Tie posielajú súbor z prehliadača rovno do cloudu
+  (S3), pri disku servera by nič neušetrili.
+- Súbory sú na disku servera. HEIC sa neprijíma, iPhone ho pri výbere prevedie na JPEG.
+
+**Dôvod:** Rodinné fotky nemajú byť verejné. Pri ~20 ľuďoch disk stačí a je zadarmo, cloud je zmena
+jedného nastavenia.
+**Kedy prehodnotiť:** pri deployi – zálohovať treba aj priečinok s fotkami, nielen databázu. Ak by disk
+nestačil → Cloudflare R2 alebo S3, vtedy aj podpísané URL (Active Storage direct upload).
+
+---
+
 ## 2026-12-25 — iCal feed: token za otáznikom, bez poznámok
 **Typ:** Pridané · **PR:** #186 (issue #181)
 

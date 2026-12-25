@@ -82,6 +82,8 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
 | `*_cents` | — | Money in integer cents (`price_per_person_night_cents`, `total_cents`). |
 | due date | splatnosť | `check_out` + 7 days. |
 | `Cabin`, `current_cabin` | chata | The cabin; code reaches it via `current_cabin` (#77). |
+| `Photo` | fotka | In the gallery at `/photos`. |
+| `Season` | album | Photos of one season, computed from `taken_on`, never stored. |
 | board | nástenka | Notes + supplies checklist, at `/board`. |
 | `Note` / `SupplyItem` | poznámka / položka (zásoby) | On the board. Not `Reservation#note`. |
 
@@ -98,7 +100,8 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
   `http://localhost:8025`
 - Active Storage + `image_processing` 2.x for photo variants — **`ruby-vips` must stay
   `require: false`**: autoloading it at boot loads libvips via FFI and crashes environments without
-  it (CI runners). Active Storage requires it lazily.
+  it. Active Storage requires it lazily; CI installs `libvips` for the photo specs.
+  Its routes are off (they work without signing in): serve files only through `PhotosController#image`
 - Sidekiq + sidekiq-cron for background jobs (Active Job adapter is `:sidekiq`, `:test` in specs).
   Emails always go out with `deliver_later` (`MailDeliveryJob`); their arguments hold tokens, never log them
 - Recurring jobs live in `config/schedule.yml` (sidekiq-cron), always with the `Europe/Bratislava` zone
