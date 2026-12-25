@@ -4,17 +4,22 @@ class ReservationPolicy < ApplicationPolicy
   end
 
   def create?
-    true
+    !record.try(:block?) || block?
+  end
+
+  # Blocking dates, needs no record
+  def block?
+    user.owner? || user.admin?
   end
 
   # Cancelled stays are private
   def show?
-    !record.cancelled? || mine?
+    !record.cancelled? || mine? || block?
   end
 
   # Cancelled again is a no-op
   def cancel?
-    (mine? || user.owner? || user.admin?) && (record.cancelled? || record.cancellable?)
+    ((mine? && record.stay?) || block?) && (record.cancelled? || record.cancellable?)
   end
 
   # Only the booker, repeat is a no-op

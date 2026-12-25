@@ -2,7 +2,7 @@
 <% error = form.object.errors.full_messages_for(:note).first %>
 <div class="flex flex-col gap-1.5">
   <%= form.label :note, class: "text-sm font-semibold" do %>
-    Poznámka <span class="font-medium text-muted">(voliteľné)</span>
+    <span class="group-has-[[value=block]:checked]/booking:hidden">Poznámka</span><span class="hidden group-has-[[value=block]:checked]/booking:inline">Dôvod</span> <span class="font-medium text-muted">(voliteľné)</span>
   <% end %>
   <%= form.text_area :note, rows: 2, maxlength: 500, placeholder: "Napr. ideme aj s deťmi…",
         "aria-invalid": error.present?, "aria-describedby": "note_message",

@@ -20,6 +20,25 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Blokovanie termínu: spoločné pre majiteľov, zrušiteľné do konca
+**Typ:** Rozhodnuté · **PR:** #PRNUM (issue #122)
+
+**Kontext:** Blokovanie je rezervácia s `kind: block` (#122). Bolo treba určiť, kto ho spravuje, dokedy
+sa dá zrušiť a kde sa ukazuje.
+
+**Rozhodnutie:**
+- Blokovanie zadá a zruší **ktorýkoľvek owner/admin**, nielen ten, kto ho vytvoril.
+- Zrušiť sa dá **až do konca blokovania** (pobyt iba do dňa príchodu).
+- V Mojich rezerváciách sa neukazuje, spravuje sa z kalendára.
+- Osoby pri blokovaní model zahodí, cena je tak vždy 0.
+- Zrušenú rezerváciu vidí v detaile okrem rezervujúceho aj owner/admin (po zrušení ostáva na jej stránke).
+
+**Dôvod:** Oprava sa môže skončiť skôr a termín má byť hneď voľný; nič sa pri ňom neplatí. Chatu
+spravujú majitelia spoločne.
+**Kedy prehodnotiť:** ak by majitelia chceli blokovanie iba pre seba.
+
+---
+
 ## 2026-12-25 — Panel vedľa kalendára cez Turbo Frames, kapacita iba upozorňuje
 **Typ:** Rozhodnuté · **PR:** #141 (issue #139)
 

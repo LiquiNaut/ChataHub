@@ -15,15 +15,41 @@ RSpec.describe ReservationPolicy do
     end
   end
 
+  permissions :create? do
+    it "lets only owners and admins block dates" do
+      block = build(:reservation, :block)
+
+      expect(subject).not_to permit(booker, block)
+      [ owner, admin ].each { |user| expect(subject).to permit(user, block) }
+    end
+  end
+
+  describe "blocked dates" do
+    let(:block) { create(:reservation, :block, user: owner, check_in: Date.current + 2, check_out: Date.current + 5) }
+
+    it "can be cancelled by any owner or admin, not by members" do
+      travel_to(Date.current + 3) do
+        [ owner, create(:user, :owner), admin ].each { |user| expect(described_class.new(user, block)).to be_cancel }
+        expect(described_class.new(booker, block)).not_to be_cancel
+      end
+    end
+
+    it "cannot be cancelled by someone who is no longer an owner" do
+      block.user.update!(role: :member)
+
+      expect(described_class.new(block.user, block)).not_to be_cancel
+    end
+  end
+
   permissions :show? do
     it "lets everyone see a stay" do
       [ booker, other_member, owner, admin ].each { |user| expect(subject).to permit(user, reservation) }
     end
 
-    it "shows a cancelled stay only to its booker" do
+    it "shows a cancelled stay only to its booker, owners and admins" do
       reservation.cancel!
 
-      expect(subject).to permit(booker, reservation)
+      [ booker, owner, admin ].each { |user| expect(subject).to permit(user, reservation) }
       expect(subject).not_to permit(other_member, reservation)
     end
   end

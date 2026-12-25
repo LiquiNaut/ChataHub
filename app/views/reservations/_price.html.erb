@@ -2,13 +2,15 @@
 <% price = current_cabin.price_per_person_night_cents %>
 <% nights = [ form.object.nights, 0 ].max %>
 <% persons = form.object.persons %>
-<div class="flex flex-col gap-1" aria-live="polite">
+<div class="flex flex-col gap-1 group-has-[[value=block]:checked]/booking:hidden" aria-live="polite">
   <p class="text-sm text-muted" data-stay-price-target="line"><%= nights.zero? ? "#{format_money(price)} za osobu a noc" : "#{t("reservations.nights", count: nights)} × #{t("reservations.persons", count: persons)} × #{format_money(price)}" %></p>
   <p class="flex justify-between gap-4 text-lg font-bold" <%= "hidden" if nights.zero? %> data-stay-price-target="sum">
     <span>Spolu</span>
     <span data-stay-price-target="total"><%= format_money(price * persons * nights) %></span>
   </p>
 </div>
-<p role="status" class="rounded-xl bg-warning px-4 py-3 text-sm font-medium text-warning-ink" data-stay-price-target="warning" <%= "hidden" if persons <= current_cabin.capacity %>>Chata má kapacitu <%= current_cabin.capacity %>. Rezervovať môžeš, len sa dohodnite na spaní.</p>
-<%= form.submit "Rezervovať", class: ui_button_classes(:primary, block: true) %>
-<p class="text-center text-xs text-muted">Zaplatiť treba najneskôr do 7 dní po pobyte.</p>
+<p role="status" class="group-has-[[value=block]:checked]/booking:hidden rounded-xl bg-warning px-4 py-3 text-sm font-medium text-warning-ink" data-stay-price-target="warning" <%= "hidden" if persons <= current_cabin.capacity %>>Chata má kapacitu <%= current_cabin.capacity %>. Rezervovať môžeš, len sa dohodnite na spaní.</p>
+<%= form.button type: :submit, name: nil, class: ui_button_classes(:primary, block: true) do %>
+  <span class="group-has-[[value=block]:checked]/booking:hidden">Rezervovať</span><span class="hidden group-has-[[value=block]:checked]/booking:inline">Zablokovať termín</span>
+<% end %>
+<p class="group-has-[[value=block]:checked]/booking:hidden text-center text-xs text-muted">Zaplatiť treba najneskôr do 7 dní po pobyte.</p>

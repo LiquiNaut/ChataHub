@@ -7,6 +7,7 @@ sk:
         check_in: "Príchod"
         check_out: "Odchod"
         status: "Stav"
+        kind: "Typ"
         companions: "Spolucestujúci"
         extra_guests_count: "Ďalší hostia"
         note: "Poznámka"

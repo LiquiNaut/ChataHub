@@ -1,4 +1,6 @@
 <% content_for :title, "Kalendár · ChataHub" %>
+<%# Redirected from a panel, reload everything %>
+<% turbo_page_requires_reload if turbo_frame_request? && turbo_frame_request_id != "calendar" %>
 
 <%= render layout: "shared/page", locals: { active: :calendar } do %>
   <%= tag.div class: "flex flex-1 flex-col gap-4 lg:flex-row lg:items-start lg:gap-6",

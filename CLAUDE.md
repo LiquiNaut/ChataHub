@@ -29,6 +29,8 @@ Invariants every feature must respect (details and open questions in the project
 - Reservations are **auto-confirmed** (first come, first served), **minimum 1 night**.
 - **Cancelling** is allowed until the **check-in day inclusive** — by the booker, or by an owner/admin for
   anyone's reservation (same window). Cancelling frees the dates; cancelling twice is a no-op.
+- **Blocks** (`kind: block`): only owners/admins create and cancel them (any of them, until the block
+  ends). Free, no people, never a no-show; the note is the reason, visible to all.
 - Stay dates are a **half-open range `[check_in, check_out)`** — check-out day may be the next stay's
   check-in day. Overlaps are prevented by a **DB exclusion constraint**, not only a model validation.
 - Price is **€2.50 per person per night** — persons = the booker + companions + guests (adults

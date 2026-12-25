@@ -6,6 +6,7 @@
 #  check_in                     :date             not null
 #  check_out                    :date             not null
 #  extra_guests_count           :integer          default(0), not null
+#  kind                         :integer          default("stay"), not null
 #  note                         :text
 #  price_per_person_night_cents :integer          not null
 #  status                       :integer          default("confirmed"), not null
@@ -32,6 +33,7 @@ class Reservation < ApplicationRecord
   has_many :reservation_companions, dependent: :destroy
   has_many :companions, through: :reservation_companions, source: :user
 
+  enum :kind, { stay: 0, block: 1 }, default: :stay, validate: true
   enum :status, { confirmed: 0, cancelled: 1, no_show: 2 }, default: :confirmed, validate: true
 
   # Half-open [check_in, check_out)
@@ -53,6 +55,7 @@ class Reservation < ApplicationRecord
   validate :dates_available, unless: :cancelled?
 
   before_validation :snapshot_price, on: :create
+  before_validation :drop_people, if: :block?
   before_validation :compute_total
 
   def nights
@@ -63,6 +66,8 @@ class Reservation < ApplicationRecord
 
   # Booker, companions and guests
   def persons
+    return 0 if block?
+
     1 + companions.length + extra_guests_count.to_i
   end
 
@@ -74,9 +79,9 @@ class Reservation < ApplicationRecord
     check_out + PAYMENT_DUE_DAYS
   end
 
-  # Until the check-in day, inclusive
+  # Stay until check-in day, block until it ends
   def cancellable?
-    confirmed? && Date.current <= check_in
+    confirmed? && Date.current <= (block? ? check_out - 1 : check_in)
   end
 
   def cancel!
@@ -85,7 +90,7 @@ class Reservation < ApplicationRecord
 
   # After check-in day, until due date
   def no_show_markable?
-    confirmed? && Date.current > check_in && Date.current <= due_on
+    stay? && confirmed? && Date.current > check_in && Date.current <= due_on
   end
 
   def mark_no_show!
@@ -111,6 +116,12 @@ class Reservation < ApplicationRecord
 
   def snapshot_price
     self.price_per_person_night_cents = cabin&.price_per_person_night_cents
+  end
+
+  # Nobody stays, nothing to pay
+  def drop_people
+    self.extra_guests_count = 0
+    self.companions = [] if companions.any?
   end
 
   def compute_total
