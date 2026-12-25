@@ -72,8 +72,8 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
 | `check_in` / `check_out` | príchod / odchod | Dates of the half-open range `[check_in, check_out)`. |
 | nights | noci | `check_out - check_in`. |
 | `confirmed` / `cancelled` / `no_show` | potvrdená / zrušená / neprišiel | `Reservation#status`. |
-| `Payment` | platba | One payment attempt: `pending` / `paid` / `failed`. |
-| `payment_state` | stav platby | `unpaid` / `paid` / `overdue`, `nil` when nothing is owed. Computed, never stored. |
+| `Payment` | platba | One payment attempt: `pending` / `verifying` / `paid` / `failed`. |
+| `payment_state` | stav platby | `unpaid` / `verifying` / `paid` / `overdue`, `nil` when nothing is owed. Computed, never stored. |
 | `*_cents` | — | Money in integer cents (`price_per_person_night_cents`, `total_cents`). |
 | due date | splatnosť | `check_out` + 7 days. |
 | `Cabin`, `current_cabin` | chata | The cabin; code reaches it via `current_cabin` (#77). |
@@ -207,7 +207,7 @@ dev), error tracking with `solid_errors` (`/errors`), system specs in Chromium, 
 `VERSION` file (set it in the release PR).
 
 Paying opens Stripe Checkout (`Payments::CheckoutService`, `StripeStrategy`), off without a key;
-nothing marks a payment as paid yet (#155). Specs stub Stripe with `enable_stripe` + WebMock.
+`ConfirmPaymentJob` alone marks it paid, after asking Stripe (webhook or return page). Specs stub Stripe with `enable_stripe` + WebMock.
 **Next: M4 – Platby** (Stripe in test mode), then M5, M6. **The deploy is the last milestone (M7)**,
 after all features.
 

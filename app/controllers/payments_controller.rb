@@ -19,16 +19,28 @@ class PaymentsController < ApplicationController
     redirect_to url || reservation_payment_path(@reservation), allow_other_host: true, status: :see_other
   end
 
-  # Return page, the webhook confirms the payment
+  # Return page, anyone can open the address
   def show
     authorize @reservation, :show_payment?
-    redirect_to reservations_path unless @reservation.paid? || @reservation.payments.any?(&:pending?)
+    check_pending_payment
+    redirect_to reservations_path unless @reservation.money_sent?
   end
 
   private
 
   def set_reservation
     @reservation = Reservation.find(params[:reservation_id])
+  end
+
+  def check_pending_payment
+    payment = @reservation.payments.pending.where.not(provider_payment_id: nil).first
+    return unless payment && Payments::StripeStrategy.enabled?
+
+    payment.verify! if Payments::StripeStrategy.new.find_session(payment.provider_payment_id).status == "complete"
+    @reservation.payments.reset
+  rescue Payments::Unavailable
+    ConfirmPaymentJob.perform_later(payment.provider_payment_id)
+    flash[:notice] = "Stav platby overíme o chvíľu. Ak si už zaplatil, neplať znova."
   end
 
   def payment_unavailable(error)

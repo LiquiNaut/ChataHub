@@ -16,8 +16,8 @@
 #
 #  index_payments_on_provider_and_provider_payment_id  (provider,provider_payment_id) UNIQUE
 #  index_payments_on_reservation_id                    (reservation_id)
+#  index_payments_one_open_per_reservation             (reservation_id) UNIQUE WHERE (status = ANY (ARRAY[0, 3]))
 #  index_payments_one_paid_per_reservation             (reservation_id) UNIQUE WHERE (status = 1)
-#  index_payments_one_pending_per_reservation          (reservation_id) UNIQUE WHERE (status = 0)
 #
 # Foreign Keys
 #
@@ -32,7 +32,7 @@ RSpec.describe Payment, type: :model do
 
   it { should be_valid }
   it { should belong_to(:reservation) }
-  it { should define_enum_for(:status).with_values(pending: 0, paid: 1, failed: 2) }
+  it { should define_enum_for(:status).with_values(pending: 0, paid: 1, failed: 2, verifying: 3) }
   it { should validate_numericality_of(:amount_cents).only_integer.is_greater_than(0) }
 
   it "is pending by default" do
@@ -65,8 +65,8 @@ RSpec.describe Payment, type: :model do
       expect { create(:payment, :paid, reservation: reservation) }.to change(described_class, :count).by(1)
     end
 
-    it "allows one pending payment per reservation" do
-      payment.save!
+    it "allows one open payment per reservation" do
+      create(:payment, reservation: reservation, status: :verifying)
 
       expect { create(:payment, reservation: reservation) }.to raise_error(ActiveRecord::RecordNotUnique)
     end

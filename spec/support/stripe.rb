@@ -12,10 +12,19 @@ module StripeHelpers
     allow(Stripe).to receive(:max_network_retries).and_return(0)
   end
 
-  def stripe_session(id: "cs_test_1", status: "open")
+  def stripe_session(id: "cs_test_1", status: "open", **attributes)
     url = "https://checkout.stripe.com/c/pay/#{id}" if status == "open"
     { status: 200, headers: { "Content-Type" => "application/json" },
-      body: { id:, object: "checkout.session", status:, url: }.to_json }
+      body: { id:, object: "checkout.session", status:, url:, **attributes }.to_json }
+  end
+
+  def paid_session(payment, **attributes)
+    stripe_session(id: payment.provider_payment_id, status: "complete", payment_status: "paid",
+                   amount_total: payment.amount_cents, currency: "eur", **attributes)
+  end
+
+  def stub_session(payment, response)
+    stub_request(:get, "#{SESSIONS_URL}/#{payment.provider_payment_id}").to_return(response)
   end
 
   def stripe_error(status, type: "invalid_request_error")

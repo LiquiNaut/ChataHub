@@ -20,6 +20,26 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Zaplatené potvrdzuje iba Stripe, cez webhook a spätné overenie
+**Typ:** Pridané · **PR:** #161 (issue #155)
+
+**Kontext:** Adresu, na ktorú sa človek vráti zo Stripe, si môže otvoriť hocikto. Nie je to dôkaz platby.
+
+**Rozhodnutie:**
+- Webhook overí podpis a iba zaradí `ConfirmPaymentJob`. Job si stav, sumu a menu zistí priamo
+  v Stripe, obsahu správy neverí.
+- Rovnaký job spustí aj návrat z platobnej stránky. Platba sa tak potvrdí, aj keď sa webhook stratí.
+- Nový stav `verifying` („Overujeme platbu“): peniaze odišli, čakáme na potvrdenie. Nedá sa platiť znova.
+- Tabuľku udalostí nemáme. Opakovanú správu zastaví zámok riadku a unikátne indexy.
+- Nesúlad sumy, dvojitá platba alebo platba po zrušení → chyba v `/errors` a e-mail adminovi.
+- Lokálne webhooky preposiela Stripe CLI (služba `stripe`), kľúč uloží `just stripe-secret`.
+
+**Dôvod:** Stripe posiela správy opakovane a nie vždy v poradí. Keď sa vždy pýtame na aktuálny stav,
+na počte ani poradí nezáleží.
+**Kedy prehodnotiť:** pri deployi (M7) treba v Stripe vytvoriť webhook na verejnú adresu.
+
+---
+
 ## 2026-12-25 — Platba kartou cez Stripe Checkout
 **Typ:** Pridané · **PR:** #160 (issue #154)
 

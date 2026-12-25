@@ -1,0 +1,5 @@
+Ahoj <%= @reservation.user.name %>,
+
+platba <%= format_money(@payment.amount_cents) %> za pobyt <%= format_stay(@reservation.check_in, @reservation.check_out) %> prišla. Ďakujeme!
+
+Moje rezervácie: <%= reservations_url %>

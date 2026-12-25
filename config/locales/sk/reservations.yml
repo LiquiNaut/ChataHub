@@ -31,6 +31,7 @@ sk:
       no_show: "Neprišiel som"
     payment_states:
       paid: "Zaplatená"
+      verifying: "Overujeme platbu"
       unpaid: "Nezaplatená"
       overdue: "Po splatnosti"
     nights:

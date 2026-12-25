@@ -16,8 +16,8 @@
 #
 #  index_payments_on_provider_and_provider_payment_id  (provider,provider_payment_id) UNIQUE
 #  index_payments_on_reservation_id                    (reservation_id)
+#  index_payments_one_open_per_reservation             (reservation_id) UNIQUE WHERE (status = ANY (ARRAY[0, 3]))
 #  index_payments_one_paid_per_reservation             (reservation_id) UNIQUE WHERE (status = 1)
-#  index_payments_one_pending_per_reservation          (reservation_id) UNIQUE WHERE (status = 0)
 #
 # Foreign Keys
 #
@@ -26,10 +26,17 @@
 class Payment < ApplicationRecord
   belongs_to :reservation
 
-  enum :status, { pending: 0, paid: 1, failed: 2 }, default: :pending, validate: true
+  enum :status, { pending: 0, paid: 1, failed: 2, verifying: 3 }, default: :pending, validate: true
   enum :provider, { stripe: "stripe" }, validate: true
 
   validates :amount_cents, numericality: { only_integer: true, greater_than: 0 }
   validates :paid_at, presence: true, if: :paid?
   validates :paid_at, absence: true, unless: :paid?
+
+  # Stripe took the money, confirm in background
+  def verify!
+    self.class.pending.where(id:).update_all(status: :verifying, updated_at: Time.current)
+    ConfirmPaymentJob.perform_later(provider_payment_id)
+    reload
+  end
 end

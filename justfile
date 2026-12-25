@@ -46,6 +46,15 @@ db-setup:
 migrate:
     docker compose exec app bin/rails db:migrate
 
+# Save the Stripe webhook secret to .env (needs STRIPE_SECRET_KEY there)
+stripe-secret:
+    #!/usr/bin/env sh
+    set -e
+    secret=$(docker compose run --rm --no-deps -T stripe listen --print-secret 2>/dev/null | grep -o 'whsec_[A-Za-z0-9]*') || { echo "Stripe key is missing or wrong"; exit 1; }
+    sed -i "s|^STRIPE_WEBHOOK_SECRET=.*|STRIPE_WEBHOOK_SECRET=$secret|" .env
+    docker compose up -d app sidekiq stripe
+    echo "Saved, app restarted"
+
 # Refresh model schema annotations (annot8)
 annotate:
     docker compose exec app bin/rails annotate_models

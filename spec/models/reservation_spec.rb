@@ -469,6 +469,15 @@ RSpec.describe Reservation, type: :model do
       expect(build(:reservation, cabin: build(:cabin, price_per_person_night_cents: 0)).tap(&:validate).payment_state).to be_nil
     end
 
+    it "is being verified, not owed, once Stripe took the money" do
+      create(:payment, reservation: reservation, status: :verifying)
+
+      travel_to(reservation.due_on + 1) do
+        expect(reservation.reload.payment_state).to eq(:verifying)
+        expect(reservation).not_to be_payable
+      end
+    end
+
     it "stays paid after cancelling" do
       create(:payment, :paid, reservation: reservation)
       reservation.cancel!
