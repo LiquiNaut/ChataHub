@@ -548,4 +548,23 @@ RSpec.describe "Reservations", type: :request do
       expect(flash[:alert]).to eq("Na toto nemáš oprávnenie.")
     end
   end
+
+  describe "weather in the detail" do
+    let(:reservation) { create(:reservation, check_in: Date.current + 1, check_out: Date.current + 3) }
+
+    before { sign_in reservation.user }
+
+    it "shows the forecast with its source" do
+      create(:weather_day, date: Date.current + 1, code: 73)
+      get reservation_path(reservation)
+
+      expect(response.body).to include("Počasie na chate", "Sneženie", "6°", "0°", "70 %", "https://open-meteo.com/")
+    end
+
+    it "shows nothing without a forecast" do
+      get reservation_path(reservation)
+
+      expect(response.body).not_to include("Počasie na chate")
+    end
+  end
 end

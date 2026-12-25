@@ -11,7 +11,7 @@ This project solves a real-world problem: the chaos of managing family cabin boo
 - **Backend:** Ruby 4.0, Rails 8.1 (Service Objects, Concerns)
 - **Frontend:** Hotwire (Turbo & Stimulus) via importmap, TailwindCSS 4, Propshaft asset pipeline
 - **Database:** PostgreSQL, Redis (Caching/Jobs)
-- **Integrations:** Stripe (Payments), OpenWeatherMap, ActiveStorage (S3)
+- **Integrations:** Stripe (Payments), Open-Meteo (weather), ActiveStorage (S3)
 - **DevOps:** Docker, Kamal, GitHub Actions
 
 ---
@@ -73,7 +73,7 @@ Emails sent in development: `http://localhost:8025` (Mailpit).
 > containers before booting (Compose healthchecks), so the first `up` won't crash on a
 > not-yet-ready database. Postgres is exposed on host port **5433** to avoid clashing
 > with a local install. The `.env` file is optional for a basic boot — add it once you
-> need Stripe/weather keys (`cp .env.example .env`).
+> need Stripe keys (`cp .env.example .env`).
 
 ---
 

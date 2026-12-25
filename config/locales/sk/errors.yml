@@ -20,6 +20,12 @@ sk:
       payment_attention:
         title: "Platba potrebuje kontrolu"
         advice: "Peniaze mohli prísť inak, než mali. Porovnaj platbu v Stripe s rezerváciou a ozvi sa tomu, kto platil."
+      weather_unavailable:
+        title: "Počasie sa nepodarilo stiahnuť"
+        advice: "Služba Open-Meteo neodpovedá. V detaile pobytu ostáva posledná predpoveď a systém to o tri hodiny skúsi znova."
+      weather_rejected:
+        title: "Služba počasia odpovedala nečakane"
+        advice: "Open-Meteo zrejme zmenilo svoje rozhranie. Appka funguje ďalej, predpoveď treba opraviť v kóde."
       mail:
         title: "E-mail sa nepodarilo odoslať"
         advice: "Skontroluj prihlasovacie údaje k poštovému serveru a adresu príjemcu. Systém to skúsi znova sám."

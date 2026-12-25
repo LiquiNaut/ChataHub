@@ -1,0 +1,22 @@
+<%# locals: (days:) %>
+<% if days.any? %>
+  <section aria-labelledby="weather-title" class="flex flex-col gap-2">
+    <h3 id="weather-title" class="text-[13px] font-semibold text-muted">Počasie na chate</h3>
+    <ul tabindex="0" aria-labelledby="weather-title" class="relative flex gap-1.5 overflow-x-auto rounded-xl pb-1 focus-visible:outline-2 focus-visible:outline-accent">
+      <% days.each do |day| %>
+        <li class="relative flex w-[74px] shrink-0 flex-col items-center gap-0.5 rounded-xl bg-canvas px-1 py-2.5 text-center">
+          <span class="text-xs font-semibold text-muted"><%= l(day.date, format: :weekday) %></span>
+          <span aria-hidden="true" class="text-2xl leading-8"><%= WeatherHelper::WEATHER_ICONS.fetch(day.kind) %></span>
+          <span class="sr-only"><%= t(day.kind, scope: "weather.kinds") %></span>
+          <span class="text-sm font-bold"><%= degrees(day.temperature_max) %> <span class="font-medium text-muted"><%= degrees(day.temperature_min) %></span></span>
+          <span class="text-xs text-muted"><% if day.rain_probability %><span class="sr-only">Zrážky</span> <%= day.rain_probability %> %<% end %></span>
+        </li>
+      <% end %>
+    </ul>
+    <p class="text-xs text-muted">
+      <%= "Viac ako týždeň dopredu je to len odhad." if days.last.date > Date.current + 7 %>
+      Stav z <%= l days.map(&:updated_at).max, format: :moment %>,
+      <%= link_to "Open-Meteo.com", "https://open-meteo.com/", target: "_blank", rel: "noopener", class: "underline" %>
+    </p>
+  </section>
+<% end %>

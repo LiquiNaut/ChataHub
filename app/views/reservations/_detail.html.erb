@@ -30,6 +30,8 @@
     </div>
   <% end %>
 
+  <%= render "weather/forecast", days: WeatherDay.for_stay(reservation).to_a %>
+
   <% if reservation.block? %>
     <p class="text-sm text-muted">Kto zablokoval: <span class="font-semibold text-ink"><%= person_name(booker) %></span></p>
   <% end %>

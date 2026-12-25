@@ -109,6 +109,7 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
   each new one. `ErrorLabel` gives them a Slovak title and advice: add new error classes there. Report handled errors with `Rails.error.report`; never turn on `record_params` /
   `record_arguments` (tokens, personal data)
 - Solid Cache + Solid Cable included as Rails 8 defaults (but jobs go through Sidekiq, not Solid Queue)
+- Weather comes from Open-Meteo (`Weather::FetchService`, no key; the link to them is a licence condition)
 - Stripe (payments). **No SMS**: notifications are emails (see decision log)
 - RSpec + FactoryBot + Shoulda Matchers, Bullet (N+1 detection, enabled in dev **and** test)
 
