@@ -11,8 +11,6 @@ RSpec.describe "Live calendar" do
     expect(page).to have_css("turbo-cable-stream-source[connected]", visible: :all)
   end
 
-  def day(date) = find("[data-date='#{date.iso8601}']")
-
   it "shows somebody else's booking and its cancelling without a reload" do
     open_calendar
     page.execute_script("window.samePage = true")
@@ -39,11 +37,18 @@ RSpec.describe "Live calendar" do
     pick month + 9
     pick month + 12
     fill_in "Poznámka", with: "Berieme psa"
+    # Runs before the page's own handlers
+    page.execute_script(<<~JS)
+      window.addEventListener("turbo:frame-render", () => {
+        window.pickedAtRender = document.querySelector("[data-date='#{(month + 9).iso8601}']").ariaPressed
+      }, { capture: true, once: true })
+    JS
 
     create(:reservation, cabin:, user: jana, check_in: month + 20, check_out: month + 22)
 
     expect(page).to have_text("Jana Nováková", minimum: 1)
-    expect(day(month + 9)["aria-pressed"]).to eq("true")
+    expect(page).to have_css("[data-date='#{(month + 9).iso8601}'][aria-pressed=true]")
+    expect(page.evaluate_script("window.pickedAtRender")).to eq("true")
     expect(page).to have_field("Poznámka", with: "Berieme psa")
     expect(page).to have_button("Rezervovať")
   end

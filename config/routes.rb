@@ -35,6 +35,9 @@ Rails.application.routes.draw do
   resource :profile, only: :show
   resource :payment_overview, only: :show
   resource :calendar, only: :show
+  # Token in the query, paths are logged
+  resource :calendar_feed, only: :show
+  resource :calendar_token, only: :create
 
   root "calendars#show"
 end

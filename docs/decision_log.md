@@ -20,6 +20,25 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — iCal feed: token za otáznikom, bez poznámok
+**Typ:** Pridané · **PR:** #186 (issue #181)
+
+**Kontext:** Kalendár v telefóne sa nevie prihlásiť, preto ho k pobytom pustí tajná adresa. Plán počítal
+s tvarom `/calendar/<token>.ics`.
+
+**Rozhodnutie:**
+- Adresa je `/calendar_feed.ics?token=…`.
+- Token vznikne až po kliknutí v profile. Nová adresa starú zruší.
+- Vo feede sú mená, termín a odkaz na detail. Poznámky a dôvody blokovania v ňom nie sú.
+- Pobyty sa v kalendári neukazujú ako „zaneprázdnený“.
+
+**Dôvod:** Rails v logu skrýva parametre, nie časti cesty, token v ceste by sa teda logoval. Kto kalendár
+nepoužíva, nemá adresu, ktorá by mohla uniknúť. Feed si sťahuje Google a Apple, preto v ňom je iba to,
+čo treba (v poznámke môže byť napríklad kód od brány).
+**Kedy prehodnotiť:** po deployi overiť odber v Apple aj Google kalendári, na localhost sa nedostanú.
+
+---
+
 ## 2026-12-25 — Živý kalendár posiela signál, nie HTML, cez Redis
 **Typ:** Pridané · **PR:** #185 (issue #180)
 

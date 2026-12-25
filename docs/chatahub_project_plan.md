@@ -189,7 +189,8 @@ Jeden postup pre všetky integrácie. Do CLAUDE.md sa presunie pri prvej integr�
 - **TDD poradie:** model specs → policy specs → request specs.
 
 ### 📆 Calendar sync
-- Per-user **iCal feed** `/calendar/<token>.ics` (gem `icalendar`), token sa dá pregenerovať.
+- Per-user **iCal feed** `/calendar_feed.ics?token=…` (gem `icalendar`), adresa vznikne až na požiadanie
+  v profile a dá sa vymeniť za novú. Poznámky v ňom nie sú.
 
 ### ❓ Otvorené otázky
 - Dohoda s ownermi: založenie účtu chaty vo Fio banke (alebo ostrý Stripe účet) – registrovať sa

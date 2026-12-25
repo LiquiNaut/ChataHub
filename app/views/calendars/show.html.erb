@@ -13,8 +13,7 @@
                 stay_picker_url_value: new_reservation_path } do %>
     <div class="flex min-w-0 flex-col gap-4 lg:flex-1">
       <h1 class="text-2xl font-bold md:hidden">Kalendár</h1>
-      <%= turbo_frame_tag "calendar", class: "flex flex-col gap-4",
-            data: { action: "turbo:frame-render->stay-picker#render" } do %>
+      <%= turbo_frame_tag "calendar", class: "flex flex-col gap-4" do %>
         <%= render "calendars/month", calendar: @calendar %>
       <% end %>
     </div>
