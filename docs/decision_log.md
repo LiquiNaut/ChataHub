@@ -21,7 +21,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 ---
 
 ## 2026-12-25 — Kto ide: cena podľa osôb, účet spolucestujúceho sa nedá zmazať
-**Typ:** Rozhodnuté · **PR:** #PRNUM (issue #91)
+**Typ:** Rozhodnuté · **PR:** #140 (issue #91)
 
 **Kontext:** Rezervácia dostala spolucestujúcich, počet hostí a poznámku (#91). Cena závisí od počtu
 osôb a prepočítava sa pri každom uložení, takže sa po rezervácii nesmie zmeniť počet spolucestujúcich.
