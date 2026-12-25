@@ -20,6 +20,24 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Nedokončené platby sa overujú každé ráno, pobyt má najviac 30 nocí
+**Typ:** Pridané · **PR:** #175 (issue #172)
+
+**Kontext:** Analýza chýb ukázala, že platba, ktorej overenie Stripe odmietol, ostala navždy „Overujeme“
+a zmizla aj z prehľadu nezaplatených. Pobyt sa dal rezervovať do roku 9999.
+
+**Rozhodnutie:**
+- `RecheckPaymentsJob` sa denne o 8:00 znova opýta Stripe na platby staršie ako hodinu bez konečného
+  stavu. Majitelia ich vidia v prehľade platieb zvlášť, nie ako dlh.
+- Pobyt má najviac 30 nocí. Pobyt aj blokovanie môžu končiť najviac 2 roky dopredu. Platí iba pri vytvorení.
+- Neviditeľný znak (null byte) v parametroch → odpoveď 400 pre všetky stránky na jednom mieste.
+
+**Dôvod:** Vrátiť platbu do stavu „nezaplatené“ by bolo nebezpečné, človek už mohol zaplatiť a zaplatil by
+znova. Kontrola o 8:00 zachytí aj stratený webhook, a to pred pripomienkami o 9:00.
+**Kedy prehodnotiť:** ak niekto potrebuje dlhší pobyt; ak platby ostanú v overovaní aj po rannej kontrole.
+
+---
+
 ## 2026-12-25 — Písmo v jednom súbore kvôli medzerám pri „ľ“ a „ď“
 **Typ:** Rozhodnuté · **PR:** #167 (issue #166)
 

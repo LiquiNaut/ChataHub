@@ -494,6 +494,40 @@ RSpec.describe Reservation, type: :model do
     end
   end
 
+  describe "length and distance" do
+    let(:check_in) { Date.current + 1 }
+
+    it "allows a stay of at most 30 nights" do
+      expect(build(:reservation, check_in:, check_out: check_in + 30)).to be_valid
+
+      long = build(:reservation, check_in:, check_out: check_in + 31)
+      expect(long).not_to be_valid
+      expect(long.errors.full_messages).to eq([ "Odchod môže byť najviac 30 nocí po príchode" ])
+    end
+
+    it "lets a block be longer" do
+      expect(build(:reservation, :block, check_in:, check_out: check_in + 200)).to be_valid
+    end
+
+    it "refuses dates more than two years ahead" do
+      limit = 2.years.from_now.to_date
+      expect(build(:reservation, :block, check_in:, check_out: limit)).to be_valid
+
+      [ limit + 1, Date.new(99_999_999, 1, 1) ].each do |check_out|
+        block = build(:reservation, :block, check_in:, check_out:)
+        expect(block).not_to be_valid
+        expect(block.errors.details[:check_out]).to eq([ { error: :too_far } ])
+      end
+    end
+
+    it "still cancels an older longer stay" do
+      stay = create(:reservation, check_in:, check_out: check_in + 2)
+      stay.update_columns(check_out: check_in + 60)
+
+      expect { stay.reload.cancel! }.to change { stay.reload.status }.to("cancelled")
+    end
+  end
+
   describe "overdue payment" do
     let(:booker) { create(:user, :owner) }
     let!(:debt) { create(:reservation, user: booker, check_in: Date.current, check_out: Date.current + 2) }

@@ -33,6 +33,9 @@ class Payment < ApplicationRecord
   validates :paid_at, presence: true, if: :paid?
   validates :paid_at, absence: true, unless: :paid?
 
+  # Webhook lost or check failed
+  scope :unresolved, -> { where(status: %i[pending verifying], updated_at: ..1.hour.ago).where.not(provider_payment_id: nil) }
+
   # Year of payment in local time
   def self.received_by_year
     paid.pluck(:paid_at, :amount_cents).group_by { |paid_at, _| paid_at.year }

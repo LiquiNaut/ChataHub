@@ -4,6 +4,8 @@ class ApplicationController < ActionController::Base
 
   include Pundit::Authorization
 
+  # Postgres refuses null bytes
+  prepend_before_action :reject_null_bytes
   before_action :authenticate_user!
   before_action :configure_permitted_parameters, if: :devise_controller?
   # Frames never render the flash
@@ -15,6 +17,10 @@ class ApplicationController < ActionController::Base
   helper_method :current_cabin, :overdue_stays
 
   private
+
+  def reject_null_bytes
+    raise ActionController::BadRequest, "Null byte in params" if params.to_unsafe_h.to_query.include?("%00")
+  end
 
   # One cabin for now, see decision log
   def current_cabin

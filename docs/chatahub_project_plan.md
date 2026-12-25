@@ -48,7 +48,7 @@ Ukázať schopnosť navrhnúť, implementovať a nasadiť produkčne pripravenú
 - **Automatické potvrdenie** (žiadne čakanie na schválenie)
 - **Vlastné zrušenie** rezervácie (platba sa nevráti)
 - **Overlapping prevention** - nemožnosť rezervovať obsadené termíny
-- **Minimálna dĺžka pobytu**: 1 noc
+- **Dĺžka pobytu**: 1 až 30 nocí, najviac 2 roky dopredu (blokovanie nemá limit nocí)
 - **Blokovanie** ďalších rezervácií pri nezaplatenej existujúcej
 - **Kto ide**: k rezervácii sa dajú pridať členovia rodiny a počet ďalších dospelých hostí bez účtu, plus voliteľná poznámka
 - **Mená sú viditeľné všetkým**: v kalendári je vidno, kto má termín; po kliknutí aj spolucestujúcich a poznámku

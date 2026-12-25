@@ -46,12 +46,15 @@ class Reservation < ApplicationRecord
 
   PAYMENT_DUE_DAYS = 7
   MAX_EXTRA_GUESTS = 20
+  MAX_NIGHTS = 30
+  MAX_AHEAD = 2.years
 
   # Same rule as payment_state
   scope :unpaid, -> {
     stay.confirmed.where(total_cents: 1..)
         .where.not(id: Payment.where(status: %i[paid verifying]).select(:reservation_id))
   }
+  scope :verifying_payment, -> { where(id: Payment.verifying.select(:reservation_id)) }
   scope :awaiting_payment, -> { unpaid.where(check_out: ...Date.current) }
   scope :overdue, -> { unpaid.where(check_out: ...(Date.current - PAYMENT_DUE_DAYS)) }
 
@@ -63,6 +66,8 @@ class Reservation < ApplicationRecord
   validate :booker_not_companion
   validate :check_out_after_check_in
   validate :check_in_not_in_past, on: :create
+  validate :stay_not_too_long, on: :create, if: :stay?
+  validate :dates_not_too_far, on: :create
   validate :dates_available, unless: :cancelled?
   validate :booker_has_no_debt, on: :create, if: :stay?
 
@@ -187,8 +192,19 @@ class Reservation < ApplicationRecord
     errors.add(:check_out, :after_check_in)
   end
 
+  # Blocks may be longer
+  def stay_not_too_long
+    errors.add(:check_out, :too_long_stay, count: MAX_NIGHTS) if nights > MAX_NIGHTS
+  end
+
+  def dates_not_too_far
+    errors.add(:check_out, :too_far) if check_out && check_out > MAX_AHEAD.from_now.to_date
+  end
+
   def dates_available
     return unless cabin && check_in && check_out
+    # Absurd dates overflow in Postgres
+    return if errors.include?(:check_in) || errors.include?(:check_out)
 
     taken = Reservation.where(cabin: cabin).where.not(status: :cancelled).where.not(id: id).overlapping(check_in, check_out)
     add_overlap_error if taken.exists?

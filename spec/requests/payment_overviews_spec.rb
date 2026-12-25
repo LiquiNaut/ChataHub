@@ -75,6 +75,16 @@ RSpec.describe "Payment overview", type: :request do
       expect(page.text).to include("Všetko je zaplatené")
     end
 
+    it "shows a stay with an unfinished check apart from the debts" do
+      create(:payment, reservation: past_stay("Čaká Cyril", days_ago: 20), status: :verifying)
+      sign_in owner
+
+      get payment_overview_path
+
+      expect(page.at_css("[aria-labelledby=verifying-title]").text).to include("Čaká Cyril", "5,00 €")
+      expect(page.at_css("[aria-labelledby=unpaid-title]").text).to include("Všetko je zaplatené")
+    end
+
     it "offers nobody a way to change a payment" do
       past_stay("Dlžný Dušan", days_ago: 20)
       sign_in create(:user, :admin)
