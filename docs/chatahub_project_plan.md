@@ -70,7 +70,7 @@ Ukázať schopnosť navrhnúť, implementovať a nasadiť produkčne pripravenú
 - O každej novej rezervácii sa celej rodine nepíše, na to je kalendár
 
 ### 🌤️ **Weather Integration**
-- **Predpoveď v kalendári a v detaile pobytu** – na 16 dní dopredu, pre polohu chaty
+- **Predpoveď pri kalendári, pri výbere termínu a v detaile pobytu** – na 16 dní dopredu, pre polohu chaty
 - **Open-Meteo** – sťahuje sa každé 3 hodiny na pozadí
 
 ### 📋 **Nástenka**

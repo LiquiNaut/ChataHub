@@ -201,6 +201,8 @@ hex values in views. Touch targets ≥ 44 px, text contrast ≥ 4.5:1.
   navigation partials. Preview everything at **`/styleguide`** (not routed in production).
 - **Error pages** are static (`public/4xx.html`, `500.html`), Slovak, sharing one inline style block (a spec keeps
   it identical): change all of them together. Preview at `/404.html`.
+- **Calendar page:** left is the overview (weather, who is there), the middle the calendar, right the detail of what was
+  clicked (dates → booking, stay → its detail). Under 1280 px the overview goes below the calendar.
 - **Live calendar:** `CalendarSignal` broadcasts "reload the frame", never HTML (colours differ per user). The tab that
   made the change ignores it. In dev the cable is in-process, so changes from the console do not show up live.
 - **Fonts are self-hosted** (`app/assets/fonts`, OFL) — never link Google Fonts (GDPR).

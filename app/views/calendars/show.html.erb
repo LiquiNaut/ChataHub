@@ -6,21 +6,20 @@
   <%= render "reservations/debt_notice" %>
   <%= turbo_stream_from CalendarSignal::STREAM, data: { controller: "live", live_frame_value: "calendar" } %>
 
-  <%= tag.div class: "flex flex-1 flex-col gap-4 lg:flex-row lg:items-start lg:gap-6",
+  <%= tag.div class: "flex flex-1 flex-col gap-4 lg:grid lg:flex-none lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6 lg:gap-y-0 xl:grid-cols-[260px_minmax(0,1fr)_340px]",
         data: { controller: "stay-picker",
                 action: "click@window->stay-picker#clickOutside keydown.esc@window->stay-picker#clear turbo:before-cache@window->stay-picker#closeStay",
                 stay_picker_price_value: current_cabin.price_per_person_night_cents,
                 stay_picker_url_value: new_reservation_path } do %>
-    <div class="flex min-w-0 flex-col gap-4 lg:flex-1">
-      <h1 class="text-2xl font-bold md:hidden">Kalendár</h1>
-      <%= render "notes/highlights", notes: @notes || [] %>
-      <%= turbo_frame_tag "calendar", class: "flex flex-col gap-4" do %>
-        <%= render "calendars/month", calendar: @calendar %>
-      <% end %>
-    </div>
+    <h1 class="text-2xl font-bold md:hidden">Kalendár</h1>
+    <%= render "notes/highlights", notes: @notes || [] %>
+    <%# Its parts are cells of the grid %>
+    <%= turbo_frame_tag "calendar", class: "contents" do %>
+      <%= render "calendars/month", calendar: @calendar %>
+    <% end %>
 
     <%# Contents keeps the mobile bar sticky %>
-    <aside data-stay-picker-keep class="group/panel contents lg:sticky lg:top-6 lg:block lg:w-[340px] lg:shrink-0">
+    <aside data-stay-picker-keep class="group/panel contents lg:sticky lg:top-6 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:block xl:col-start-3">
       <%= render "calendars/stay_dialog" %>
       <%= render "calendars/booking_panel" %>
       <%= render "photos/stack", photos: @photos.to_a %>

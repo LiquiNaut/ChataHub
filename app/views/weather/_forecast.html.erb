@@ -1,22 +1,27 @@
-<%# locals: (days:) %>
+<%# locals: (days:, picker: false, css: nil) %>
+<%# Picker shows only the chosen dates %>
+<% guess_from = Date.current + 8 %>
 <% if days.any? %>
-  <section aria-labelledby="weather-title" class="flex flex-col gap-2">
+  <%= tag.section hidden: picker, class: class_names("flex min-w-0 shrink-0 flex-col gap-2", css), aria: { labelledby: "weather-title" },
+        data: ({ stay_price_target: "weather" } if picker) do %>
     <h3 id="weather-title" class="text-[13px] font-semibold text-muted">Počasie na chate</h3>
     <ul tabindex="0" aria-labelledby="weather-title" class="relative flex gap-1.5 overflow-x-auto rounded-xl pb-1 focus-visible:outline-2 focus-visible:outline-accent">
       <% days.each do |day| %>
-        <li class="relative flex w-[74px] shrink-0 flex-col items-center gap-0.5 rounded-xl bg-canvas px-1 py-2.5 text-center">
+        <%= tag.li class: "relative flex w-[74px] shrink-0 flex-col items-center gap-0.5 rounded-xl bg-canvas px-1 py-2.5 text-center",
+              data: ({ stay_price_target: "weatherDay", day: day.date.iso8601 } if picker) do %>
           <span class="text-xs font-semibold text-muted"><%= l(day.date, format: :weekday) %></span>
           <span aria-hidden="true" class="text-2xl leading-8"><%= weather_icon(day) %></span>
-          <span class="sr-only"><%= t(day.kind, scope: "weather.kinds") %></span>
-          <span class="text-sm font-bold"><%= degrees(day.temperature_max) %> <span class="font-medium text-muted"><%= degrees(day.temperature_min) %></span></span>
-          <span class="text-xs text-muted"><% if day.rain_probability %><span class="sr-only">Zrážky</span> <%= day.rain_probability %> %<% end %></span>
-        </li>
+          <span class="sr-only"><%= weather_name(day) %></span>
+          <span class="text-sm font-bold"><%= render "weather/temperatures", day: %></span>
+          <span class="text-xs text-muted"><%= render "weather/rain", day: %></span>
+        <% end %>
       <% end %>
     </ul>
     <p class="text-xs text-muted">
-      <%= "Viac ako týždeň dopredu je to len odhad." if days.last.date > Date.current + 7 %>
-      Stav z <%= l days.map(&:updated_at).max, format: :moment %>,
-      <%= open_meteo_link %>
+      <% if days.last.date >= guess_from %>
+        <%= tag.span "Viac ako týždeň dopredu je to len odhad.", data: ({ stay_price_target: "weatherGuess", day: guess_from.iso8601 } if picker) %>
+      <% end %>
+      <%= render "weather/source", days: %>
     </p>
-  </section>
+  <% end %>
 <% end %>

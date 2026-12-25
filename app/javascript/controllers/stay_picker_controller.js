@@ -56,10 +56,18 @@ export default class extends Controller {
     if (this.checkIn && !field.value) this.fillForm()
   }
 
+  // Detail and its days belong together
+  markStay() {
+    const src = this.stayTarget.open && this.stayTarget.querySelector("turbo-frame").src
+    const path = src && new URL(src).pathname
+    this.element.querySelectorAll("[data-stay-url]").forEach((item) => item.toggleAttribute("data-open", item.dataset.stayUrl === path))
+  }
+
   openStay() {
-    if (this.stayTarget.open) return
+    if (this.stayTarget.open) return this.markStay()
     const beside = window.matchMedia("(min-width: 64rem)").matches
     beside ? this.stayTarget.show() : this.stayTarget.showModal()
+    this.markStay()
   }
 
   closeStay() {
@@ -76,6 +84,7 @@ export default class extends Controller {
       cell.toggleAttribute("data-end", date === this.checkOut)
     })
     this.renderSummary()
+    this.markStay()
   }
 
   // Somebody was faster

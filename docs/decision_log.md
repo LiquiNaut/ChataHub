@@ -26,7 +26,8 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 **Kontext:** Plán počítal s OpenWeatherMap, ktorý potrebuje účet a kľúč.
 
 **Rozhodnutie:** Predpoveď je z **Open-Meteo**. `FetchWeatherJob` ju sťahuje každé 3 hodiny do tabuľky
-`weather_days`. Ikona s teplotou je v dňoch kalendára, podrobnosti v detaile pobytu. Poloha je konštanta (obec Veľké Uherce).
+`weather_days`. Vľavo pri kalendári je prehľad na 7 dní, vpravo počasie pre
+vybraný termín alebo otvorený pobyt. Poloha je konštanta (obec Veľké Uherce).
 
 **Dôvod:** Bez registrácie a bez tajomstva v nastaveniach, 16 dní dopredu. Zadarmo pre súkromné appky bez
 reklám a predplatného do 10 000 volaní denne, my robíme 8. Podmienkou je odkaz na zdroj pri predpovedi.

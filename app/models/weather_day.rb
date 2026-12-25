@@ -23,6 +23,8 @@ class WeatherDay < ApplicationRecord
     80..82 => :rain, 85..86 => :snow, 95..99 => :storm
   }.freeze
 
+  scope :coming, -> { where(date: Date.current..).order(:date) }
+
   # Departure day included, past days not
   def self.for_stay(reservation)
     return none unless reservation.stay? && reservation.confirmed?

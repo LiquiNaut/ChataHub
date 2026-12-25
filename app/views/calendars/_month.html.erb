@@ -1,6 +1,6 @@
 <%# locals: (calendar:) %>
 <section aria-labelledby="calendar-month" data-stay-picker-target="month" data-taken="<%= calendar.taken_nights.map(&:iso8601).join(" ") %>"
-         class="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-4 md:p-6">
+         class="flex min-w-0 flex-col gap-4 rounded-[20px] border border-line bg-surface p-4 md:p-6 lg:col-start-1 lg:row-start-2 lg:mb-4 xl:col-start-2">
   <div class="flex items-center justify-between gap-3">
     <%= link_to calendar_path(month: calendar.previous.strftime("%Y-%m")), data: { turbo_action: "advance", stay_picker_keep: true },
           "aria-label": "Predchádzajúci mesiac", class: "inline-flex size-11 items-center justify-center rounded-xl border border-line hover:bg-subtle" do %>
@@ -33,29 +33,31 @@
     <span class="flex items-center gap-1.5"><span class="size-3 rounded bg-hatched"></span>Nedostupné</span>
     <span class="flex items-center gap-1.5"><span class="size-3 rounded bg-accent"></span>Vybrané</span>
     <span class="flex items-center gap-1.5"><span class="size-3 rounded border border-line bg-surface bg-linear-135 from-occupied from-50% to-transparent to-50%"></span>Deň odchodu – voľné na príchod</span>
-    <% if calendar.weather.any? %>
-      <span data-stay-picker-keep>Počasie: <%= open_meteo_link %></span>
-    <% end %>
   </div>
 </section>
 
-<section class="flex flex-col gap-2">
-  <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">Kto je na chate</h3>
-  <% if calendar.stays.empty? %>
-    <p class="text-sm text-muted">V tomto mesiaci je chata voľná.</p>
-  <% end %>
-  <% calendar.stays.each do |stay| %>
-    <%= link_to reservation_path(stay), data: { turbo_frame: "stay", stay_picker_keep: true },
-          class: "flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 hover:bg-subtle" do %>
-      <span class="<%= class_names("flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold", calendar_fill(stay)) %>"><%= calendar_initials(stay) %></span>
-      <span class="flex min-w-0 flex-1 flex-col">
-        <span class="truncate text-[15px] font-semibold"><%= calendar_name(stay) %></span>
-        <span class="text-xs text-muted"><%= t("reservations.nights", count: stay.nights) %><%= " · #{t("reservations.persons", count: stay.persons)}" if stay.stay? %></span>
-        <% if stay.note %>
-          <span class="text-[13px] wrap-anywhere"><%= stay.note %></span>
-        <% end %>
-      </span>
-      <span class="text-[13px] font-medium text-muted"><%= format_stay(stay.check_in, stay.check_out) %></span>
+<%# Left of the calendar on wide screens %>
+<div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-3 xl:row-span-3 xl:row-start-1">
+  <%= render "weather/overview", days: WeatherDay.coming.limit(7).to_a %>
+
+  <section class="flex flex-col gap-2">
+    <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">Kto je na chate</h3>
+    <% if calendar.stays.empty? %>
+      <p class="text-sm text-muted">V tomto mesiaci je chata voľná.</p>
     <% end %>
-  <% end %>
-</section>
+    <% calendar.stays.each do |stay| %>
+      <%= link_to reservation_path(stay), data: { turbo_frame: "stay", stay_picker_keep: true, stay_url: reservation_path(stay) },
+            class: "flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 hover:bg-subtle data-open:ring-2 data-open:ring-accent xl:flex-wrap" do %>
+        <span class="<%= class_names("flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold", calendar_fill(stay)) %>"><%= calendar_initials(stay) %></span>
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span class="truncate text-[15px] font-semibold"><%= calendar_name(stay) %></span>
+          <span class="text-xs text-muted"><%= t("reservations.nights", count: stay.nights) %><%= " · #{t("reservations.persons", count: stay.persons)}" if stay.stay? %></span>
+          <% if stay.note %>
+            <span class="text-[13px] wrap-anywhere"><%= stay.note %></span>
+          <% end %>
+        </span>
+        <span class="text-[13px] font-medium text-muted xl:w-full xl:pl-11"><%= format_stay(stay.check_in, stay.check_out) %></span>
+      <% end %>
+    <% end %>
+  </section>
+</div>
