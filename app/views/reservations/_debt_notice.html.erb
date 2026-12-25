@@ -1,0 +1,20 @@
+<%# locals: (stays: overdue_stays) %>
+<% if stays.any? %>
+  <section aria-labelledby="debt-title" class="flex flex-col gap-3 rounded-2xl bg-danger p-4 text-danger-ink md:p-5">
+    <div class="flex flex-col gap-1">
+      <h2 id="debt-title" class="font-bold">Najprv zaplať pobyt po splatnosti</h2>
+      <p class="text-sm">Novú rezerváciu vytvoríš hneď po zaplatení. Tvoje ostatné rezervácie ostávajú platné.</p>
+    </div>
+    <ul class="flex flex-col gap-2">
+      <% stays.each do |stay| %>
+        <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface px-4 py-2.5 text-ink">
+          <span class="flex flex-col">
+            <span class="font-bold"><%= format_stay(stay.check_in, stay.check_out) %> · <%= format_money(stay.total_cents) %></span>
+            <span class="text-[13px] text-muted">Splatné do <%= l(stay.due_on, format: :stay) %></span>
+          </span>
+          <%= render "reservations/pay", reservation: stay, block: false %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

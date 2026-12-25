@@ -3,6 +3,8 @@
 <% turbo_page_requires_reload if turbo_frame_request? && turbo_frame_request_id != "calendar" %>
 
 <%= render layout: "shared/page", locals: { active: :calendar } do %>
+  <%= render "reservations/debt_notice" %>
+
   <%= tag.div class: "flex flex-1 flex-col gap-4 lg:flex-row lg:items-start lg:gap-6",
         data: { controller: "stay-picker",
                 action: "turbo:frame-missing->stay-picker#leaveFrame click@window->stay-picker#clickOutside keydown.esc@window->stay-picker#clear turbo:before-cache@window->stay-picker#closeStay",

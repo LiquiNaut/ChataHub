@@ -18,6 +18,7 @@ class ReservationsController < ApplicationController
 
   def new
     @reservation = current_user.reservations.build(cabin: current_cabin, **prefill_params)
+    @reservation.kind = :block if overdue_stays.any? && policy(Reservation).block?
     authorize @reservation
   end
 

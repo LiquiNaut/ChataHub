@@ -6,8 +6,14 @@
     <h1 class="text-2xl font-bold md:text-[28px]">Nová rezervácia</h1>
   </div>
 
+  <%= render "reservations/debt_notice" %>
+
   <%# Beside the calendar this frame has no target %>
   <%= turbo_frame_tag "booking", target: "_top", class: "block max-w-xl" do %>
-    <%= render "reservations/form", reservation: @reservation, panel: turbo_frame_request? %>
+    <% if overdue_stays.empty? || policy(Reservation).block? %>
+      <%= render "reservations/form", reservation: @reservation, panel: turbo_frame_request? %>
+    <% elsif turbo_frame_request? %>
+      <p class="text-sm text-muted">Rezervovať môžeš po zaplatení pobytu po splatnosti.</p>
+    <% end %>
   <% end %>
 <% end %>

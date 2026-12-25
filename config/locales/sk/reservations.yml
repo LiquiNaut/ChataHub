@@ -15,6 +15,7 @@ sk:
       models:
         reservation:
           overlap: "Termín je už obsadený"
+          overdue_payment: "Najprv zaplať pobyt po splatnosti"
           attributes:
             check_in:
               in_past: "nemôže byť v minulosti"
