@@ -21,7 +21,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 ---
 
 ## 2026-12-25 — `solid_errors` v hlavnej databáze, odstránený `newrelic_rpm`
-**Typ:** Pridané / Odstránené · **PR:** #PRNUM (issue #129)
+**Typ:** Pridané / Odstránené · **PR:** #147 (issue #129)
 
 **Kontext:** Namiesto Sentry zbiera chyby `solid_errors` (dôvod je v zázname o deployi na konci).
 
