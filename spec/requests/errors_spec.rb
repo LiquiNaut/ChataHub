@@ -59,12 +59,37 @@ RSpec.describe "Error tracking", type: :request do
       expect(response.body).not_to include("Označiť ako vyriešenú")
     end
 
+    it "resolves only the selected errors" do
+      report(StandardError.new("Prasknutá rúra"))
+      report(StandardError.new("Nechaj ma"))
+      picked = SolidErrors::Error.where(message: [ "Pokazený kotol", "Prasknutá rúra" ])
+      sign_in admin
+
+      patch resolve_selected_errors_path, params: { ids: picked.ids }
+
+      follow_redirect!
+      expect(response.body).to include("Označené ako vyriešené: 2.", "Nechaj ma")
+      expect(SolidErrors::Error.unresolved.pluck(:message)).to eq([ "Nechaj ma" ])
+    end
+
+    it "changes nothing without a valid selection" do
+      sign_in admin
+
+      [ {}, { ids: [ "abc" ] }, { ids: { a: 1 } } ].each do |params|
+        patch resolve_selected_errors_path, params: params
+        expect(flash[:alert]).to eq("Nie je vybraná žiadna chyba.")
+      end
+      expect(recorded).not_to be_resolved
+    end
+
     it "is forbidden for members and owners" do
       [ create(:user), create(:user, :owner) ].each do |user|
         sign_in user
         get "/errors"
         expect(response).to redirect_to(root_path)
         patch resolve_error_path(recorded)
+        expect(response).to redirect_to(root_path)
+        patch resolve_selected_errors_path, params: { ids: [ recorded.id ] }
         expect(response).to redirect_to(root_path)
         expect(recorded).not_to be_resolved
       end

@@ -21,4 +21,10 @@ class ErrorsController < ApplicationController
     SolidErrors::Error.find(params[:id]).update!(resolved_at: Time.current)
     redirect_to errors_path, notice: "Chyba je označená ako vyriešená."
   end
+
+  def resolve_selected
+    ids = params.permit(ids: [])[:ids]
+    count = SolidErrors::Error.unresolved.where(id: ids).update_all(resolved_at: Time.current, updated_at: Time.current)
+    redirect_to errors_path, count.zero? ? { alert: "Nie je vybraná žiadna chyba." } : { notice: "Označené ako vyriešené: #{count}." }
+  end
 end

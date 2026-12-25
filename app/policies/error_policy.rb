@@ -11,4 +11,8 @@ class ErrorPolicy < ApplicationPolicy
   def resolve?
     index?
   end
+
+  def resolve_selected?
+    index?
+  end
 end
