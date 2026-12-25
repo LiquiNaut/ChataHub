@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ChataHub is a Rails 8 family cabin reservation system ("first come, first served" booking with Stripe
 payments, Twilio SMS notifications, weather and calendar integration, and photo management). Users
-(M1) and reservations (M2) are done, payments (M4) come next; the deploy comes last (M7).
+(M1), reservations (M2) and payments (M4) are done; the deploy comes last (M7).
 
 See `docs/chatahub_project_plan.md` (feature/roadmap) and `docs/project_structure_patterns.md` (intended
 architecture/design patterns) for the full target design before adding new domains.
@@ -207,10 +207,13 @@ side panel for booking and stay detail (Turbo Frames + `stay_picker` Stimulus co
 dev), error tracking with `solid_errors` (`/errors`), system specs in Chromium, app version from the
 `VERSION` file (set it in the release PR).
 
-Paying opens Stripe Checkout (`Payments::CheckoutService`, `StripeStrategy`), off without a key;
-`ConfirmPaymentJob` alone marks it paid, after asking Stripe (webhook or return page). Specs stub Stripe with `enable_stripe` + WebMock.
-**Next: M4 – Platby** (Stripe in test mode), then M5, M6. **The deploy is the last milestone (M7)**,
-after all features.
+**M4 – Platby (`v0.4.0`) is done:** paying opens Stripe Checkout in test mode (`Payments::CheckoutService`,
+`StripeStrategy`), off without a key; `ConfirmPaymentJob` alone marks it paid, after asking Stripe (webhook
+or return page). An overdue stay blocks new ones, `PaymentReminderJob` emails reminders daily, owners and
+admins see `/payment_overview`. Specs stub Stripe with `enable_stripe` + WebMock.
+
+**Next: M5 – UX a notifikácie**, then M6. **The deploy is the last milestone (M7)**,
+after all features. Payments stay in test mode: before real money, the tax questions need an adviser.
 
 ## Development Environment
 
