@@ -43,6 +43,9 @@ module ChataHub
     # Don't generate system test files.
     config.generators.system_tests = nil
 
+    # shared/field styles errors, a wrapper narrows inputs
+    config.action_view.field_error_proc = ->(html, _) { html }
+
     # Use Sidekiq for Active Job
     config.active_job.queue_adapter = :sidekiq
     config.action_mailer.delivery_job = "MailDeliveryJob"

@@ -28,6 +28,8 @@ Invariants every feature must respect (details and open questions in the project
   a role `user`.
 - Reservations are **auto-confirmed** (first come, first served), **1 to 30 nights**, at most
   2 years ahead (blocks have no night limit).
+- Users edit only their own **name, phone and password** (`User#change_password`, needs the current one);
+  never their email or role. A new password signs out the other devices.
 - **Cancelling** is allowed until the **check-in day inclusive** — by the booker, or by an owner/admin for
   anyone's reservation (same window). Cancelling frees the dates; cancelling twice is a no-op.
   Go through `Reservations::CancelService`, it emails the others.

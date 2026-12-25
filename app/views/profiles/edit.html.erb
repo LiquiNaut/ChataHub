@@ -1,0 +1,18 @@
+<% content_for :title, "Upraviť údaje · ChataHub" %>
+
+<%= render layout: "shared/page", locals: { active: :profile } do %>
+  <%= link_to "‹ Profil", profile_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
+  <h1 class="text-2xl font-bold md:text-[28px]">Upraviť údaje</h1>
+
+  <%= render layout: "shared/card", locals: { class: "w-full max-w-xl" } do %>
+    <%= form_with model: @user, url: profile_path, method: :patch, class: "flex flex-col gap-4" do |form| %>
+      <%= render "shared/field", form:, attribute: :name, label: "Meno", required: true, autocomplete: "name",
+            hint: "Uvidia ho všetci používatelia.",
+            error: @user.errors.full_messages_for(:name).first %>
+      <%= render "shared/field", form:, attribute: :phone, label: "Telefón", type: :telephone_field, autocomplete: "tel",
+            hint: "Nepovinné, s predvoľbou krajiny, napr. +421 901 234 567.",
+            error: @user.errors.full_messages_for(:phone).first %>
+      <%= form.submit "Uložiť údaje", class: ui_button_classes(:primary, block: true) %>
+    <% end %>
+  <% end %>
+<% end %>

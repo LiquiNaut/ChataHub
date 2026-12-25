@@ -16,6 +16,13 @@ RSpec.describe UserPolicy do
     end
   end
 
+  permissions :update? do
+    it "lets nobody edit someone else, not even an admin" do
+      expect(subject).to permit(member, member)
+      expect(subject).not_to permit(admin, member)
+    end
+  end
+
   permissions :update_role? do
     it "lets an admin change someone else's role" do
       expect(subject).to permit(admin, other)

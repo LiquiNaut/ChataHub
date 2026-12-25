@@ -8,8 +8,15 @@ sk:
         name: "Meno"
         phone: "Telefón"
         password: "Heslo"
+        current_password: "Súčasné heslo"
         password_confirmation: "Potvrdenie hesla"
         reset_password_token: "Odkaz na zmenu hesla"
+    errors:
+      models:
+        user:
+          attributes:
+            current_password:
+              invalid: "nie je správne"
   roles:
     member: "Člen"
     owner: "Majiteľ"

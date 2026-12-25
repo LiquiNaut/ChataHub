@@ -49,6 +49,14 @@ class User < ApplicationRecord
   validates :phone, format: { with: PHONE_FORMAT }, allow_nil: true
   validate :keeps_an_admin, if: -> { role_changed? && role_was == "admin" }
 
+  # Devise accepts a blank one and changes nothing
+  def change_password(attributes)
+    return update_with_password(attributes) if attributes[:password].present?
+
+    errors.add(:password, :blank)
+    false
+  end
+
   # Malformed tokens never reach the database
   def self.find_by_calendar_feed_token(token)
     find_by(calendar_token: token) if token.is_a?(String) && token.match?(/\A[[:alnum:]]{36}\z/)
