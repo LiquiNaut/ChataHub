@@ -85,6 +85,15 @@ RSpec.describe "Payment overview", type: :request do
     end
   end
 
+  it "hides the year picker while there is only one year" do
+    sign_in owner
+
+    get payment_overview_path
+
+    expect(page.at_css("#received-total").text).to include("V roku 2027", "0,00 €")
+    expect(page.css("nav")).to be_empty
+  end
+
   describe "received payments" do
     def paid(stay, at)
       create(:payment, :paid, reservation: stay, paid_at: at)

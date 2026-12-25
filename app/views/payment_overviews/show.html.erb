@@ -41,13 +41,15 @@
   <section aria-labelledby="received-title" class="flex flex-col gap-3">
     <h2 id="received-title" class="text-lg font-bold">Prijaté platby</h2>
     <%= render layout: "shared/card", locals: { class: "flex flex-col gap-4" } do %>
-      <nav aria-label="Rok" class="flex flex-wrap gap-1 self-start rounded-xl bg-subtle p-1">
-        <% @received.keys.sort.reverse_each do |year| %>
-          <%= link_to year, payment_overview_path(year:), "aria-current": ("page" if year == @year),
-                class: class_names("flex min-h-11 min-w-16 items-center justify-center rounded-lg px-3 text-sm font-semibold",
-                                   year == @year ? "bg-surface text-ink" : "text-muted hover:text-ink") %>
-        <% end %>
-      </nav>
+      <% if @received.many? %>
+        <nav aria-label="Rok" class="flex flex-wrap gap-1 self-start rounded-xl bg-subtle p-1">
+          <% @received.keys.sort.reverse_each do |year| %>
+            <%= link_to year, payment_overview_path(year:), "aria-current": ("page" if year == @year),
+                  class: class_names("flex min-h-11 min-w-16 items-center justify-center rounded-lg px-3 text-sm font-semibold",
+                                     year == @year ? "bg-surface text-ink" : "text-muted hover:text-ink") %>
+          <% end %>
+        </nav>
+      <% end %>
       <p id="received-total" class="flex flex-col gap-0.5">
         <span class="text-sm text-muted">V roku <%= @year %> sa vybralo</span>
         <span class="text-3xl font-bold"><%= format_money(@received[@year]) %></span>
