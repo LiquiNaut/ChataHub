@@ -21,7 +21,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 ---
 
 ## 2026-12-25 — Testy v prehliadači: Selenium v samostatnom kontajneri
-**Typ:** Pridané / Odstránené · **PR:** #PRNUM (issue #137)
+**Typ:** Pridané / Odstránené · **PR:** #148 (issue #137)
 
 **Kontext:** Request specy nespustia JavaScript. Chybu, keď sa po zablokovaní termínu neobnovil
 kalendár (#122), zachytil iba ručný skript v prehliadači.
