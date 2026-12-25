@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_100100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -35,6 +35,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_140000) do
     t.index ["sluggable_type", "sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_type_and_sluggable_id"
   end
 
+  create_table "reservation_companions", force: :cascade do |t|
+    t.bigint "reservation_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reservation_id", "user_id"], name: "index_reservation_companions_on_reservation_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_reservation_companions_on_user_id"
+  end
+
   create_table "reservations", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "cabin_id", null: false
@@ -45,9 +54,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_140000) do
     t.integer "total_cents", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "extra_guests_count", default: 0, null: false
+    t.text "note"
     t.index ["cabin_id"], name: "index_reservations_on_cabin_id"
     t.index ["user_id"], name: "index_reservations_on_user_id"
     t.check_constraint "check_out > check_in", name: "check_out_after_check_in"
+    t.check_constraint "extra_guests_count >= 0 AND extra_guests_count <= 20", name: "extra_guests_count_in_range"
     t.exclusion_constraint "cabin_id WITH =, daterange(check_in, check_out) WITH &&", where: "status <> 1", using: :gist, name: "reservations_no_overlap"
   end
 
@@ -77,6 +89,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_140000) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "reservation_companions", "reservations", on_delete: :cascade
+  add_foreign_key "reservation_companions", "users"
   add_foreign_key "reservations", "cabins"
   add_foreign_key "reservations", "users"
 end

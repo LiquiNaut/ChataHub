@@ -48,6 +48,26 @@ RSpec.describe "Reservations", type: :request do
       expect(response.body).to include("Zrušená", "bez poplatku")
     end
 
+    it "counts everyone who is going, for more stays at once" do
+      companions = create_list(:user, 2)
+      [ 3, 10 ].each do |from|
+        create(:reservation, user: user, cabin: cabin, companions: companions,
+                             check_in: Date.current + from, check_out: Date.current + from + 2)
+      end
+
+      get reservations_path
+
+      expect(response.body).to include("3 osoby", "15,00 €")
+    end
+
+    it "shows the note, escaped" do
+      create(:reservation, user: user, cabin: cabin, note: "Ideme aj s deťmi <3")
+
+      get reservations_path
+
+      expect(response.body).to include("Ideme aj s deťmi &lt;3")
+    end
+
     it "shows an empty state" do
       get reservations_path
 
@@ -80,6 +100,53 @@ RSpec.describe "Reservations", type: :request do
       expect(reservation.total_cents).to eq(500)
       expect(response).to redirect_to(reservations_path)
       expect(flash[:notice]).to eq("Rezervácia je potvrdená.")
+    end
+
+    it "offers other users as companions, except admins" do
+      create(:user, name: "Jana Nováková")
+      create(:user, :owner, name: "Peter Novák")
+      create(:user, :admin, name: "Správca Systému")
+
+      get new_reservation_path
+
+      expect(response.body).to include("Jana Nováková", "Peter Novák", "Ďalší hostia", "Poznámka")
+      expect(response.body).not_to include("Správca Systému")
+      expect(response.body).not_to include(%(value="#{user.id}"))
+    end
+
+    it "books with companions, guests and a note" do
+      jana = create(:user)
+      params = stay_params(3, 5)
+      params[:reservation].merge!(companion_ids: [ "", jana.id ], extra_guests_count: 2, note: "Ideme aj s deťmi")
+
+      post reservations_path, params: params
+
+      reservation = user.reservations.last
+      expect(reservation.companions).to eq([ jana ])
+      expect(reservation).to have_attributes(extra_guests_count: 2, note: "Ideme aj s deťmi", total_cents: 2000)
+    end
+
+    it "keeps the choices when the booking fails" do
+      jana = create(:user)
+      params = stay_params(-2, 1)
+      params[:reservation].merge!(companion_ids: [ jana.id ], extra_guests_count: 2, note: "Ideme aj s deťmi")
+
+      post reservations_path, params: params
+
+      expect(response).to have_http_status(:unprocessable_content)
+      page = Capybara.string(response.body)
+      expect(page).to have_field("reservation[companion_ids][]", with: jana.id.to_s, checked: true)
+      expect(page).to have_field("reservation[extra_guests_count]", with: "2")
+      expect(page).to have_field("reservation[note]", with: "Ideme aj s deťmi")
+      expect(page).to have_css("[data-stay-price-target=total]", text: "30,00 €")
+    end
+
+    it "explains a guest count out of range" do
+      params = stay_params(3, 5)
+      params[:reservation][:extra_guests_count] = 21
+
+      expect { post reservations_path, params: params }.not_to change(Reservation, :count)
+      expect(response.body).to include("Ďalší hostia musia byť celé číslo od 0 do 20")
     end
 
     it "ignores a price and owner sent from the form" do

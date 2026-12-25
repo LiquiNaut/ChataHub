@@ -7,6 +7,9 @@ sk:
         check_in: "Príchod"
         check_out: "Odchod"
         status: "Stav"
+        companions: "Spolucestujúci"
+        extra_guests_count: "Ďalší hostia"
+        note: "Poznámka"
     errors:
       models:
         reservation:
@@ -16,6 +19,10 @@ sk:
               in_past: "nemôže byť v minulosti"
             check_out:
               after_check_in: "musí byť aspoň deň po príchode"
+            companions:
+              includes_booker: "nemôžu obsahovať teba, s tebou sa už počíta"
+            extra_guests_count:
+              out_of_range: "musia byť celé číslo od 0 do 20"
   reservations:
     statuses:
       confirmed: "Potvrdená"

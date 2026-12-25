@@ -5,6 +5,8 @@
 #  id                           :bigint           not null, primary key
 #  check_in                     :date             not null
 #  check_out                    :date             not null
+#  extra_guests_count           :integer          default(0), not null
+#  note                         :text
 #  price_per_person_night_cents :integer          not null
 #  status                       :integer          default("confirmed"), not null
 #  total_cents                  :integer          not null
@@ -27,6 +29,8 @@
 class Reservation < ApplicationRecord
   belongs_to :user
   belongs_to :cabin
+  has_many :reservation_companions, dependent: :destroy
+  has_many :companions, through: :reservation_companions, source: :user
 
   enum :status, { confirmed: 0, cancelled: 1, no_show: 2 }, default: :confirmed, validate: true
 
@@ -36,8 +40,14 @@ class Reservation < ApplicationRecord
   scope :past, -> { where(check_out: ...Date.current).order(check_in: :desc) }
 
   PAYMENT_DUE_DAYS = 7
+  MAX_EXTRA_GUESTS = 20
+
+  normalizes :note, with: ->(note) { note.strip.presence }
 
   validates :check_in, :check_out, presence: true
+  validates :extra_guests_count, numericality: { only_integer: true, in: 0..MAX_EXTRA_GUESTS, message: :out_of_range }
+  validates :note, length: { maximum: 500 }
+  validate :booker_not_companion
   validate :check_out_after_check_in
   validate :check_in_not_in_past, on: :create
   validate :dates_available, unless: :cancelled?
@@ -51,9 +61,13 @@ class Reservation < ApplicationRecord
     (check_out - check_in).to_i
   end
 
-  # Companions come in #91
+  # Booker, companions and guests
   def persons
-    1
+    1 + companions.length + extra_guests_count.to_i
+  end
+
+  def companion_ids=(ids)
+    super(ids.compact_blank.map(&:to_i).uniq)
   end
 
   def due_on
@@ -103,6 +117,10 @@ class Reservation < ApplicationRecord
     return unless price_per_person_night_cents
 
     self.total_cents = price_per_person_night_cents * persons * nights
+  end
+
+  def booker_not_companion
+    errors.add(:companions, :includes_booker) if companions.include?(user)
   end
 
   def check_out_after_check_in

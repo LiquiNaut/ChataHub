@@ -1,0 +1,38 @@
+<%# locals: (form:) %>
+<% guests_error = form.object.errors.full_messages_for(:extra_guests_count).first %>
+<%= render layout: "shared/card", locals: { class: "flex flex-col gap-4" } do %>
+  <fieldset class="flex flex-col">
+    <legend class="mb-2 text-[15px] font-bold">Kto ide s tebou</legend>
+    <label class="flex min-h-11 items-center gap-3 text-[15px] font-semibold">
+      <input type="checkbox" checked disabled class="size-5 accent-accent"> Ty
+    </label>
+    <%= form.collection_check_boxes :companion_ids, companion_options, :id, :name do |box| %>
+      <%= box.label class: "flex min-h-11 cursor-pointer items-center gap-3 text-[15px] font-medium" do %>
+        <%= box.check_box class: "size-5 shrink-0 accent-accent", data: { stay_price_target: "companion" } %>
+        <%= box.text %>
+      <% end %>
+    <% end %>
+  </fieldset>
+
+  <div class="flex flex-col gap-1.5 border-t border-subtle pt-4">
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex flex-col">
+        <%= form.label :extra_guests_count, "Ďalší hostia", class: "text-[15px] font-semibold" %>
+        <span id="guests_hint" class="text-xs text-muted">Dospelí bez účtu · deti zadarmo</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button type="button" data-action="stay-price#removeGuest" aria-label="Menej hostí"
+                class="inline-flex size-11 items-center justify-center rounded-xl border border-line text-lg font-bold hover:bg-subtle">−</button>
+        <%= form.number_field :extra_guests_count, min: 0, max: Reservation::MAX_EXTRA_GUESTS, step: 1, required: true,
+              data: { stay_price_target: "guests" }, "aria-invalid": guests_error.present?,
+              "aria-describedby": guests_error ? "guests_error" : "guests_hint",
+              class: "no-spinner h-11 w-12 rounded-xl bg-transparent text-center text-[17px] font-bold focus:outline-2 focus:outline-accent" %>
+        <button type="button" data-action="stay-price#addGuest" aria-label="Viac hostí"
+                class="inline-flex size-11 items-center justify-center rounded-xl border border-line text-lg font-bold hover:bg-subtle">+</button>
+      </div>
+    </div>
+    <% if guests_error %>
+      <p id="guests_error" class="text-xs font-medium text-danger-ink"><%= guests_error %></p>
+    <% end %>
+  </div>
+<% end %>

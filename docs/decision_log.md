@@ -20,6 +20,26 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Kto ide: cena podľa osôb, účet spolucestujúceho sa nedá zmazať
+**Typ:** Rozhodnuté · **PR:** #140 (issue #91)
+
+**Kontext:** Rezervácia dostala spolucestujúcich, počet hostí a poznámku (#91). Cena závisí od počtu
+osôb a prepočítava sa pri každom uložení, takže sa po rezervácii nesmie zmeniť počet spolucestujúcich.
+
+**Rozhodnutie:**
+- Používateľ, ktorý je niekde spolucestujúci, sa **nedá zmazať** (`restrict_with_error` + cudzí kľúč),
+  rovnako ako používateľ s rezerváciami.
+- Hostí je najviac **20** (validácia + DB constraint), poznámka má najviac 500 znakov.
+- Vybrať sa dá každý používateľ okrem adminov (správcovský účet), aj ten, kto pozvánku ešte neprijal.
+- Cena vo formulári (Stimulus) je len odhad, záväzne ju počíta server.
+- #91 je rozdelená: detail rezervácie a formulár vedľa kalendára sú v #139.
+
+**Dôvod:** Zmazanie účtu by spätne zmenilo cenu a históriu pobytov. Pri ~20 používateľoch účty mazať
+netreba.
+**Kedy prehodnotiť:** ak bude treba mazať účty (napr. žiadosť podľa GDPR) → anonymizácia.
+
+---
+
 ## 2026-12-25 — Kalendár ako domovská stránka, bez system testov zatiaľ
 **Typ:** Rozhodnuté · **PR:** #138 (issue #79)
 

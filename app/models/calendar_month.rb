@@ -34,7 +34,7 @@ class CalendarMonth
   end
 
   def stays
-    @stays ||= booked.overlapping(month, month.next_month).includes(:user).order(:check_in).to_a
+    nearby.select { |r| r.check_out > month }
   end
 
   # Selection spans months, needs all
@@ -52,7 +52,7 @@ class CalendarMonth
 
   # Includes stays leaving on the 1st
   def nearby
-    @nearby ||= booked.overlapping(month - 1, month.next_month).includes(:user).to_a
+    @nearby ||= booked.overlapping(month - 1, month.next_month).includes(:user, :companions).order(:check_in).to_a
   end
 
   def night_of(date)
