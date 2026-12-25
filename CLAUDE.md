@@ -95,6 +95,7 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
   it (CI runners). Active Storage requires it lazily.
 - Sidekiq + sidekiq-cron for background jobs (Active Job adapter is `:sidekiq`, `:test` in specs).
   Emails always go out with `deliver_later` (`MailDeliveryJob`); their arguments hold tokens, never log them
+- Recurring jobs live in `config/schedule.yml` (sidekiq-cron), always with the `Europe/Bratislava` zone
 - `solid_errors` stores exceptions in the primary DB; admins see them at `/errors` (our own UI, the engine is not mounted) and get an email for
   each new one. Report handled errors with `Rails.error.report`; never turn on `record_params` /
   `record_arguments` (tokens, personal data)

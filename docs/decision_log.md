@@ -20,6 +20,23 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — Pripomienky platby raz denne cez `sidekiq-cron`
+**Typ:** Pridané · **PR:** #164 (issue #157)
+
+**Kontext:** Platí sa až po pobyte, ľahko sa na to zabudne a dlh potom blokuje nové rezervácie.
+
+**Rozhodnutie:**
+- `PaymentReminderJob` beží denne o 9:00 nášho času (`config/schedule.yml`) a hľadá nezaplatené pobyty.
+- Dva e-maily: deň po odchode a deň po splatnosti. Kedy odišli, je pri rezervácii
+  (`payment_reminded_at`, `overdue_reminded_at`).
+- Pobyt po splatnosti dostane iba druhý e-mail, aj keby prvý nestihol odísť.
+
+**Dôvod:** Job naplánovaný dopredu pri každej rezervácii by sa musel rušiť pri zrušení a zaplatení.
+Denná kontrola sa pozrie na aktuálny stav a po výpadku sa sama dobehne.
+**Kedy prehodnotiť:** keď pribudnú SMS (M5), aby neprišla tá istá pripomienka dvakrát.
+
+---
+
 ## 2026-12-25 — Zaplatené potvrdzuje iba Stripe, cez webhook a spätné overenie
 **Typ:** Pridané · **PR:** #161 (issue #155)
 

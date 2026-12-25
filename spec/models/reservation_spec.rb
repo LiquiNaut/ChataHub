@@ -8,6 +8,8 @@
 #  extra_guests_count           :integer          default(0), not null
 #  kind                         :integer          default("stay"), not null
 #  note                         :text
+#  overdue_reminded_at          :datetime
+#  payment_reminded_at          :datetime
 #  price_per_person_night_cents :integer          not null
 #  status                       :integer          default("confirmed"), not null
 #  total_cents                  :integer          not null

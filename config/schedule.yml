@@ -1,0 +1,5 @@
+# Loaded by sidekiq-cron when Sidekiq starts
+payment_reminders:
+  cron: "0 9 * * * Europe/Bratislava"
+  class: "PaymentReminderJob"
+  description: "Reminds bookers of unpaid stays"

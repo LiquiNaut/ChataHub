@@ -1,0 +1,7 @@
+Ahoj <%= @reservation.user.name %>,
+
+dúfame, že sa ti na chate páčilo. Za pobyt <%= format_stay(@reservation.check_in, @reservation.check_out) %> treba zaplatiť <%= format_money(@reservation.total_cents) %>, najneskôr do <%= l(@reservation.due_on, format: :stay) %>.
+
+Zaplatiť pobyt: <%= new_reservation_payment_url(@reservation) %>
+
+Ak sa pobyt neuskutočnil, do toho istého dňa ho označ v Mojich rezerváciách ako „Neprišiel som“ a neplatí sa nič.
