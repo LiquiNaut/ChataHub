@@ -32,7 +32,8 @@ Rails.application.routes.draw do
     patch :resolve_selected, on: :collection
   end
 
-  resource :profile, only: :show
+  resource :profile, only: %i[show edit update]
+  resource :password, only: %i[edit update]
   resource :payment_overview, only: :show
   resource :calendar, only: :show
   # Token in the query, paths are logged

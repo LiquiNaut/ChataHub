@@ -3,6 +3,11 @@ class UserPolicy < ApplicationPolicy
     record == user
   end
 
+  # Name, phone and password only
+  def update?
+    record == user
+  end
+
   # Never your own, keeps the last admin
   def update_role?
     user.admin? && record != user

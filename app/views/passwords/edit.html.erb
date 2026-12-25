@@ -1,0 +1,26 @@
+<% content_for :title, "Zmeniť heslo · ChataHub" %>
+
+<%= render layout: "shared/page", locals: { active: :profile } do %>
+  <%= link_to "‹ Profil", profile_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
+  <h1 class="text-2xl font-bold md:text-[28px]">Zmeniť heslo</h1>
+
+  <%= render layout: "shared/card", locals: { class: "flex w-full max-w-xl flex-col gap-4" } do %>
+    <p class="text-sm text-muted">Na ostatných zariadeniach sa budeš musieť prihlásiť znova.</p>
+
+    <%= form_with model: @user, url: password_path, method: :patch, class: "flex flex-col gap-4" do |form| %>
+      <%# Password managers need the account %>
+      <input type="text" name="username" value="<%= current_user.email %>" autocomplete="username" hidden>
+      <%= render "shared/field", form:, attribute: :current_password, label: "Súčasné heslo", type: :password_field,
+            autocomplete: "current-password", required: true,
+            error: @user.errors.full_messages_for(:current_password).first %>
+      <%= render "shared/field", form:, attribute: :password, label: "Nové heslo", type: :password_field,
+            autocomplete: "new-password", required: true,
+            hint: "Aspoň #{User.password_length.min} znakov.",
+            error: @user.errors.full_messages_for(:password).first %>
+      <%= render "shared/field", form:, attribute: :password_confirmation, label: "Zopakuj nové heslo", type: :password_field,
+            autocomplete: "new-password", required: true,
+            error: @user.errors.full_messages_for(:password_confirmation).first %>
+      <%= form.submit "Zmeniť heslo", class: ui_button_classes(:primary, block: true) %>
+    <% end %>
+  <% end %>
+<% end %>
