@@ -66,6 +66,8 @@ SystemTests.serve_to_other_containers
 Capybara::Selenium::Driver::ChromeDriver.prepend SystemTests::ResetOneOrigin
 Capybara::Selenium::Driver.prepend SystemTests::RetryUnknownError
 Capybara.enable_aria_label = true
+# Two requests can take over 2 seconds
+Capybara.default_max_wait_time = 5
 
 RSpec.configure do |config|
   config.include SystemTests, type: :system

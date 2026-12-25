@@ -65,12 +65,6 @@ export default class extends Controller {
     this.stayTarget.close()
   }
 
-  // Redirects from a panel leave it
-  leaveFrame(event) {
-    event.preventDefault()
-    Turbo.visit(event.detail.response.url)
-  }
-
   render() {
     this.element.querySelectorAll("[data-date]").forEach((cell) => {
       const date = cell.dataset.date

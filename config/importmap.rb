@@ -2,6 +2,7 @@
 
 pin "application"
 pin "confirm_dialog"
+pin "leave_frame"
 pin "stay_format"
 pin "@hotwired/turbo-rails", to: "turbo.min.js"
 pin "@hotwired/stimulus", to: "stimulus.min.js"
