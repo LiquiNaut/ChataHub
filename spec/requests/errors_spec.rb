@@ -1,0 +1,126 @@
+require "rails_helper"
+
+RSpec.describe "Error tracking", type: :request do
+  let(:admin) { create(:user, :admin) }
+
+  def report(error, **)
+    Rails.error.report(error, handled: false, **)
+  end
+
+  it "has an up-to-date schema" do
+    expect(SolidErrors).to be_migrated
+  end
+
+  describe "dashboard" do
+    before { report(StandardError.new("Pokazený kotol")) }
+
+    it "shows errors to an admin" do
+      sign_in admin
+
+      get "/errors"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Pokazený kotol")
+    end
+
+    it "does not exist for members and owners" do
+      [ create(:user), create(:user, :owner) ].each do |user|
+        sign_in user
+        get "/errors"
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    it "sends a guest to the login page" do
+      get "/errors"
+
+      expect(response).to redirect_to("/users/sign_in")
+    end
+
+    it "is linked from the profile only for an admin" do
+      sign_in admin
+      get profile_path
+      expect(response.body).to include('href="/errors"')
+
+      sign_in create(:user, :owner)
+      get profile_path
+      expect(response.body).not_to include('href="/errors"')
+    end
+  end
+
+  describe "recording" do
+    let(:recorded) { SolidErrors::Error.sole }
+
+    it "records a crashed request without its params" do
+      sign_in admin
+      create(:cabin)
+      allow(CalendarMonth).to receive(:new).and_raise("Kalendár spadol")
+
+      expect { get calendar_path(month: "2027-01", secret: "tajomstvo") }.to raise_error("Kalendár spadol")
+
+      expect(recorded.message).to eq("Kalendár spadol")
+      expect(recorded.occurrences.sole.context.to_s).to include("CalendarsController#show")
+      expect(recorded.occurrences.sole.context.to_s).not_to include("tajomstvo")
+    end
+
+    it "records a failed email job without its token" do
+      allow_any_instance_of(Mail::Message).to receive(:deliver).and_raise(Net::OpenTimeout)
+      allow(Devise.token_generator).to receive(:generate).and_return(%w[surovy-token digest])
+
+      expect {
+        perform_enqueued_jobs { admin.send_reset_password_instructions }
+      }.to raise_error(/Net::OpenTimeout/)
+
+      expect(recorded.occurrences.sole.context.to_s).to include("MailDeliveryJob")
+      expect(SolidErrors::Occurrence.sole.attributes.to_s).not_to include("surovy-token")
+    end
+
+    it "keeps row data out of database errors" do
+      error = begin
+        User.transaction(requires_new: true) { admin.update_column(:name, nil) }
+      rescue ActiveRecord::NotNullViolation => e
+        e
+      end
+      expect(error.message).to include(admin.email)
+
+      report(error)
+
+      expect(recorded.message).to include("null value in column")
+      expect([ recorded, recorded.occurrences.sole ].map(&:attributes).to_s).not_to include(admin.email)
+    end
+  end
+
+  describe "email" do
+    around do |example|
+      SolidErrors.email_to = "spravca@example.com"
+      example.run
+    ensure
+      SolidErrors.email_to = nil
+    end
+
+    def report_boiler
+      report(StandardError.new("Pokazený kotol"))
+    end
+
+    it "arrives once for a repeated error and again when it comes back" do
+      expect { perform_enqueued_jobs { 3.times { report_boiler } } }
+        .to change { ActionMailer::Base.deliveries.size }.by(1)
+      expect(ActionMailer::Base.deliveries.last.to).to eq([ "spravca@example.com" ])
+      expect(SolidErrors::Error.sole.occurrences.count).to eq(3)
+
+      SolidErrors::Error.sole.update!(resolved_at: Time.current)
+
+      expect { perform_enqueued_jobs { report_boiler } }
+        .to change { ActionMailer::Base.deliveries.size }.by(1)
+    end
+
+    it "does not loop when the error email fails" do
+      allow_any_instance_of(Mail::Message).to receive(:deliver).and_raise(Net::OpenTimeout)
+
+      perform_enqueued_jobs { report_boiler }
+
+      expect(SolidErrors::Error.pluck(:exception_class)).to contain_exactly("StandardError", "Net::OpenTimeout")
+      expect(enqueued_jobs).to be_empty
+    end
+  end
+end

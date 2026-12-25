@@ -20,6 +20,27 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-25 — `solid_errors` v hlavnej databáze, odstránený `newrelic_rpm`
+**Typ:** Pridané / Odstránené · **PR:** #PRNUM (issue #129)
+
+**Kontext:** Namiesto Sentry zbiera chyby `solid_errors` (dôvod je v zázname o deployi na konci).
+
+**Rozhodnutie:**
+- Tabuľky sú v **hlavnej databáze**, cez bežnú migráciu; gem odporúča samostatnú.
+- Prehľad na `/errors` vidí **iba admin**, ostatným vráti 404. Zostáva po anglicky.
+- E-mail príde iba pri **novej alebo znova vzniknutej** chybe, vyriešené sa mažú po 30 dňoch.
+- Parametre requestov a argumenty jobov sa neukladajú. Z databázových chýb sa ukladá iba prvý riadok.
+- Zlyhané Sidekiq joby hlási middleware v `lib/job_errors.rb`: Sidekiq sám nahlási iba svoj obal
+  `JobRetry::Handled` a Rails potom príčinu považuje za už nahlásenú. Ten istý súbor odstraňuje argumenty jobov z logu.
+- `newrelic_rpm` je preč, nebol nastavený a dva nástroje netreba.
+
+**Dôvod:** Pre ~20 ľudí by druhá databáza znamenala iba viac správy a záloh. PostgreSQL pri chybe
+cituje celý riadok tabuľky, teda aj e-mail alebo telefón, preto sa detail odreže.
+**Kedy prehodnotiť:** ak by chyby zaťažovali hlavnú databázu. Pri upgrade gemu overiť zmenu schémy
+(stráži to spec so `SolidErrors.migrated?`).
+
+---
+
 ## 2026-12-25 — Ako admin sa nedá pozvať nikto
 **Typ:** Rozhodnuté · **PR:** #146
 
@@ -42,7 +63,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 - E-maily idú cez `deliver_later` a vlastný `MailDeliveryJob`, zaradí sa až po commite.
 - Lokálne ich cez SMTP zachytí **Mailpit** (`localhost:8025`); `letter_opener_web` je odstránený.
 - Argumenty jobov sa nelogujú: `log_arguments = false` pre Rails a vlastný obal error handlera
-  v `config/initializers/sidekiq.rb`.
+  v `lib/job_errors.rb`.
 - V produkcii bude **Resend cez SMTP** (#127), záloha je Brevo.
 
 **Dôvod:** Sidekiq zlyhané odoslanie zopakuje a dev používa SMTP rovnako ako produkcia. Sidekiq pri

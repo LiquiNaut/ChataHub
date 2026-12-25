@@ -22,6 +22,10 @@ Rails.application.routes.draw do
     end
   end
 
+  authenticate :user, ->(user) { user.admin? } do
+    mount SolidErrors::Engine, at: "/errors"
+  end
+
   resource :profile, only: :show
   resource :calendar, only: :show
 
