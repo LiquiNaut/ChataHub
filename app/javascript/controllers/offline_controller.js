@@ -6,12 +6,17 @@ let connectionLost = false
 
 const CHANGING = "form:not([method=dialog]) :is([type=submit], button:not([type]), [type=checkbox], [type=file]), input[type=file]"
 
-// Banner and switched-off forms without a connection
+// A weak signal must not flash all the time
+const QUIET = 60 * 1000
+
+// Glass, banner and switched-off forms without a connection
 export default class extends Controller {
-  static targets = ["text"]
+  static targets = ["banner", "text", "glass", "title", "hint"]
 
   connect() {
     this.savedAt = document.querySelector("meta[name=offline-since]")?.content
+    // This page came from the server
+    if (!this.savedAt && navigator.onLine && !document.documentElement.hasAttribute("data-turbo-preview")) connectionLost = false
     this.listeners = new AbortController()
     const { signal } = this.listeners
     window.addEventListener("offline", () => this.lose(), { signal })
@@ -27,6 +32,7 @@ export default class extends Controller {
 
   disconnect() {
     this.listeners.abort()
+    clearTimeout(this.glassTimer)
   }
 
   retry() {
@@ -64,7 +70,7 @@ export default class extends Controller {
   }
 
   render() {
-    this.element.hidden = !this.offline
+    this.bannerTarget.hidden = !this.offline
     document.documentElement.toggleAttribute("data-offline", this.offline)
     if (this.offline) {
       this.textTarget.textContent = this.message
@@ -79,6 +85,33 @@ export default class extends Controller {
         delete field.dataset.offlineDisabled
       })
     }
+    this.announce()
+  }
+
+  // Only when the connection changes, survives a reload
+  announce() {
+    const { offlineShown, offlineShownAt } = sessionStorage
+    if (this.offline && !offlineShown && Date.now() - (offlineShownAt || 0) > QUIET) {
+      sessionStorage.offlineShown = "true"
+      sessionStorage.offlineShownAt = Date.now()
+      this.showGlass("Nemáš spojenie", "Naposledy otvorené stránky sa dajú čítať, meniť sa nedá nič.", 2200)
+    } else if (!this.offline && offlineShown) {
+      delete sessionStorage.offlineShown
+      this.showGlass("Spojenie obnovené", "Všetko zase funguje.", 1500)
+    }
+  }
+
+  showGlass(title, hint, duration) {
+    this.glassTarget.toggleAttribute("data-restored", !this.offline)
+    this.glassTarget.showPopover()
+    this.titleTarget.textContent = title
+    this.hintTarget.textContent = hint
+    clearTimeout(this.glassTimer)
+    this.glassTimer = setTimeout(() => this.hideGlass(), duration)
+  }
+
+  hideGlass() {
+    this.glassTarget.hidePopover()
   }
 
   get offline() {
@@ -87,9 +120,7 @@ export default class extends Controller {
 
   get message() {
     const time = this.savedAt || document.querySelector("meta[name=rendered-at]").content
-    const reason = navigator.onLine ? "Server neodpovedá" : "Si offline"
-    const saved = `${reason}, stav z ${formatTime(time)}.`
-    return this.missing ? `${saved} Toto nie je uložené.` : `${saved} Dá sa len čítať.`
+    return `${this.missing ? "Toto nie je uložené" : "Bez spojenia"} · stav z ${formatTime(time)}`
   }
 }
 

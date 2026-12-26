@@ -1,4 +1,19 @@
-<div hidden data-controller="offline" class="sticky top-0 z-40 flex items-center justify-center gap-3 border-b border-line bg-warning px-4 py-1 text-sm font-medium text-warning-ink">
-  <p role="status" data-offline-target="text" class="min-w-0 py-2"></p>
-  <button type="button" data-action="offline#retry" class="min-h-11 shrink-0 px-2 font-bold underline underline-offset-2">Skúsiť znova</button>
+<div data-controller="offline" class="contents">
+  <div hidden data-offline-target="banner" class="sticky top-0 z-40 flex items-center justify-center gap-2 border-b border-line bg-warning px-4 text-[13px] font-medium text-warning-ink">
+    <p role="status" data-offline-target="text" class="min-w-0"></p>
+    <button type="button" data-action="offline#retry" class="min-h-11 shrink-0 px-2 font-bold underline underline-offset-2">Skúsiť znova</button>
+  </div>
+
+  <%# Popover stays above open dialogs %>
+  <div popover="manual" role="status" data-offline-target="glass" data-action="click->offline#hideGlass"
+       class="inset-0 m-0 size-full max-h-none max-w-none flex-col items-center justify-center gap-3 border-0 bg-canvas/60 p-6 text-center text-ink opacity-0 backdrop-blur-lg transition-[opacity,display,overlay] transition-discrete duration-300 open:flex open:opacity-100 starting:open:opacity-0 motion-reduce:transition-none">
+    <span class="flex size-24 items-center justify-center rounded-full bg-warning text-warning-ink in-data-restored:bg-mine in-data-restored:text-mine-ink">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 8.8a15 15 0 0 1 20 0M5 12.9a10 10 0 0 1 14 0M8.5 16.4a5 5 0 0 1 7 0M12 20h.01"/>
+        <path class="in-data-restored:hidden" d="M3 3l18 18"/>
+      </svg>
+    </span>
+    <span data-offline-target="title" class="text-2xl font-bold"></span>
+    <span data-offline-target="hint" class="max-w-xs text-[15px] text-muted"></span>
+  </div>
 </div>

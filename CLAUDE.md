@@ -204,8 +204,8 @@ hex values in views. Touch targets ≥ 44 px, text contrast ≥ 4.5:1.
 - **Calendar page:** left is the overview (weather, who is there), the middle the calendar, right the detail of what was
   clicked (dates → booking, stay → its detail). Under 1280 px the overview goes below the calendar.
 - **Offline (read-only):** `app/views/pwa/service-worker.js` saves the last calendar, reservations and board (`READABLE`
-  is an allowlist, never add pages with secrets), network first, wiped on sign-out. `offline_controller` shows the banner
-  and switches forms off. New caching rules mean a new cache version (`PAGES` / `ASSETS`).
+  is an allowlist, never add pages with secrets), network first, wiped on sign-out. `offline_controller` flashes the
+  glass, shows the banner and switches forms off. New caching rules mean a new cache version (`PAGES` / `ASSETS`).
 - **Live calendar:** `CalendarSignal` broadcasts "reload the frame", never HTML (colours differ per user). The tab that
   made the change ignores it. In dev the cable is in-process, so changes from the console do not show up live.
 - **Fonts are self-hosted** (`app/assets/fonts`, OFL) — never link Google Fonts (GDPR).

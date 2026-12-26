@@ -47,6 +47,16 @@
   }
 }
 
+/* Pages the service worker never saves */
+[data-offline] :is(
+  a[href^="/"]:not([href="/"], [href^="/calendar"], [href^="/board"], [href^="/reservations"]),
+  a[href^="/reservations/new"],
+  a[href*="/payment"]
+) {
+  opacity: .5;
+  pointer-events: none;
+}
+
 /* Number fields with own buttons */
 @utility no-spinner {
   appearance: textfield;

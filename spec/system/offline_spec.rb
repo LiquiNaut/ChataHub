@@ -7,17 +7,6 @@ RSpec.describe "Offline mode" do
 
   before { sign_in user }
 
-  def saved_pages
-    page.evaluate_async_script(<<~JS)
-      const done = arguments[0]
-      caches.open("chatahub-pages-v1").then((cache) => cache.keys()).then((keys) => done(keys.map((key) => new URL(key.url).pathname + new URL(key.url).search)))
-    JS
-  end
-
-  def wait_for_saved(path)
-    page.document.synchronize(10) { raise Capybara::ElementNotFound, "#{path} is not saved" unless saved_pages.include?(path) }
-  end
-
   it "shows the last calendar and board, only for reading" do
     create(:supply_item, name: "Drevo")
     visit_calendar check_in
@@ -28,19 +17,20 @@ RSpec.describe "Offline mode" do
     go_offline
 
     page.refresh
-    expect(page).to have_text("Server neodpovedá, stav z")
+    expect(page).to have_text("Bez spojenia · stav z")
     expect(page).to have_text("Drevo")
     expect(page).to have_button("Pridať poznámku", disabled: true)
 
     visit calendar_path(month: check_in.strftime("%Y-%m"))
     expect(page).to have_text("Jana Nováková")
-    click_link "Fotky"
+    expect(find_link("Fotky").style("pointer-events")).to eq("pointer-events" => "none")
+    visit photos_path
     expect(page).to have_css("h1", text: "Si offline")
 
     go_online
     click_link "Nástenka"
     expect(page).to have_button("Pridať poznámku", disabled: false)
-    expect(page).to have_no_text("Server neodpovedá")
+    expect(page).to have_no_text("Bez spojenia")
   end
 
   it "keeps the calendar when a month or stay is not saved" do
@@ -49,14 +39,14 @@ RSpec.describe "Offline mode" do
     go_offline
 
     find("a", text: "Jana Nováková").click
-    expect(page).to have_text("Toto nie je uložené.")
+    expect(page).to have_text("Toto nie je uložené")
     pick check_in + 5
     pick check_in + 6
     expect(page).to have_text("Bez spojenia sa nedá rezervovať.")
 
     go_online
     click_button "Skúsiť znova"
-    expect(page).to have_no_text("Server neodpovedá")
+    expect(page).to have_no_text("Bez spojenia")
     wait_for_controller "stay-picker"
     find("a", text: "Jana Nováková").click
     expect(page).to have_css("#stay", text: "3 noci")
@@ -81,11 +71,18 @@ RSpec.describe "Offline mode" do
   it "stops changes when the connection drops on an open page" do
     visit board_path
     wait_for_controller "offline"
+    fill_in "Nová poznámka pre rodinu", with: "Došlo drevo"
     page.execute_script("window.dispatchEvent(new Event('offline'))")
+    expect(page).to have_text("Nemáš spojenie")
+    expect(page).to have_no_text("Nemáš spojenie")
     expect(page).to have_button("Pridať poznámku", disabled: true)
 
     page.execute_script("window.dispatchEvent(new Event('online'))")
-    expect(page).to have_button("Pridať poznámku", disabled: false)
+    expect(page).to have_text("Spojenie obnovené")
+    expect(page).to have_no_text("Spojenie obnovené")
+    expect(page).to have_field("Nová poznámka pre rodinu", with: "Došlo drevo")
+    click_button "Pridať poznámku"
+    expect(page).to have_css("p", text: "Došlo drevo")
   end
 
   it "shows the saved page when the server is too slow" do
@@ -97,7 +94,7 @@ RSpec.describe "Offline mode" do
     end
 
     visit root_path
-    expect(page).to have_text("Server neodpovedá, stav z", wait: 4.5)
+    expect(page).to have_text("Bez spojenia · stav z", wait: 4.5)
     sleep 2.5
   end
 end

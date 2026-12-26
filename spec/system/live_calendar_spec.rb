@@ -9,6 +9,8 @@ RSpec.describe "Live calendar" do
     sign_in create(:user)
     visit_calendar month
     expect(page).to have_css("turbo-cable-stream-source[connected]", visible: :all)
+    # A late request here would use up the next sign_in
+    wait_for_saved "/calendar?month=#{month.strftime("%Y-%m")}"
   end
 
   it "shows somebody else's booking and its cancelling without a reload" do

@@ -27,7 +27,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 **Rozhodnutie:** Service worker ukladá naposledy otvorený kalendár, rezervácie a nástenku (najviac 14 dní).
 Vždy sa pýta najprv servera, kópiu ukáže až pri výpadku alebo po 3 sekundách čakania, s časom uloženia
-a vypnutými formulármi. Odhlásenie kópie zmaže.
+a vypnutými formulármi. Zmenu spojenia na chvíľu oznámi „matné sklo“ cez celú obrazovku, natrvalo nie, lebo by bránilo čítaniu. Odhlásenie kópie zmaže.
 
 **Dôvod:** Či je termín voľný, vie iba server, preto sa offline nedá rezervovať ani platiť. Profil sa neukladá,
 lebo je v ňom tajná adresa kalendára. Turbo má podporu offline zatiaľ len v návrhu (hotwired/turbo#1427),

@@ -74,6 +74,18 @@ module SystemTests
     allow(Rails.application).to receive(:call).and_call_original
   end
 
+  # Paths kept for reading offline
+  def saved_pages
+    page.evaluate_async_script(<<~JS)
+      const done = arguments[0]
+      caches.open("chatahub-pages-v1").then((cache) => cache.keys()).then((keys) => done(keys.map((key) => new URL(key.url).pathname + new URL(key.url).search)))
+    JS
+  end
+
+  def wait_for_saved(path)
+    page.document.synchronize(10) { raise Capybara::ElementNotFound, "#{path} is not saved" unless saved_pages.include?(path) }
+  end
+
   def use_phone
     page.current_window.resize_to(*PHONE)
   end
