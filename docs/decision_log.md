@@ -20,6 +20,27 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-26 — Platí sa cez Stripe, banka chaty (365/ČSOB) sa zatiaľ nenapája
+**Typ:** Rozhodnuté · **PR:** #209 (issue #163)
+
+**Kontext:** Peniaze za noci chodia na účet v 365.bank, ktorá sa 1. 11. 2026 zlúčila s ČSOB. Zisťovali sme, či sa dá
+z neho čítať zostatok a párovať platby ako z Fio.
+
+**Rozhodnutie:** Platby ostávajú cez Stripe. IBAN účtu chaty sa doplní neskôr v nastaveniach Stripe ako účet na výplaty,
+do repozitára nepatrí. Banka sa priamo nenapája.
+
+**Čo sme zistili:**
+- 365.bank aj ČSOB majú API (PSD2) so zostatkom a pohybmi, ale len pre firmy s licenciou na platobné služby.
+- Klienti 365.bank prejdú do systémov ČSOB v roku 2027 (dátum nie je známy), IBAN zatiaľ ostáva.
+- Sprostredkovateľ Enable Banking uvádza obe banky. Bezplatný režim je len na vlastné účty a osobné použitie, súhlas sa
+  obnovuje zvyčajne každých 180 dní. Či vracia variabilný symbol, treba vyskúšať.
+- Fio dá prístupový kľúč každému klientovi k vlastnému účtu, zadarmo.
+
+**Dôvod:** Stripe je hotový a otestovaný, napojenie na 365.bank by sa pri presune do ČSOB mohlo pokaziť.
+**Kedy prehodnotiť:** po presune do ČSOB, alebo ak majitelia založia pre chatu samostatný účet vo Fio.
+
+---
+
 ## 2026-12-26 — Vypnuté platby nikoho neblokujú
 **Typ:** Rozhodnuté · **PR:** #209 (issue #163)
 
