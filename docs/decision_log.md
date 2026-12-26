@@ -20,6 +20,25 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-26 — Server na Hetzneri, doména cez WebSupport, zálohy robí poskytovateľ
+**Typ:** Rozhodnuté · **PR:** #210 (issue #126, #128)
+
+**Kontext:** Pred deployom treba vybrať server, doménu a spôsob zálohovania. Appka potrebuje Ruby, PostgreSQL, Redis
+a proces na pozadí, spolu asi 0,5 GB pamäte.
+
+**Rozhodnutie:**
+- Server **Hetzner CX23** (4 GB, 5,99 € mesačne bez DPH), prípadne **CX33** (8 GB, 8,99 €), v Nemecku alebo Fínsku.
+- Doména sa kúpi na **WebSupporte** a jej DNS bude smerovať na Hetzner.
+- Zapnú sa automatické zálohy Hetznera (denne, posledných 7) a raz sa vyskúša obnova. Pred väčšou zmenou sa ručne uloží
+  trvalá kópia servera (snapshot). Vlastné zálohovanie (#128) sa nerobí.
+
+**Dôvod:** Webhosting WebSupportu je na PHP a jeho VPS so 4 GB stojí 52 € mesačne s DPH. Render vychádza asi na 45 $.
+Vlastné zálohy by boli kód navyše. Nevýhoda: zálohy sú u toho istého poskytovateľa a zmiznú so zmazaným serverom,
+preto musia databáza aj fotky ostať na disku servera, nie na pripojenom Volume.
+**Kedy prehodnotiť:** ak sa CX23 ani CX33 nebudú dať objednať (26. 12. 2026 boli dočasne nedostupné).
+
+---
+
 ## 2026-12-26 — E-maily v produkcii cez Resend, nastavené v prostredí
 **Typ:** Rozhodnuté · **PR:** #210 (issue #127)
 
