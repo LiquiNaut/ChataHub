@@ -20,6 +20,25 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-26 — E-maily v produkcii cez Resend, nastavené v prostredí
+**Typ:** Rozhodnuté · **PR:** #210 (issue #127)
+
+**Kontext:** Bez e-mailov sa do appky nikto nedostane, vstupuje sa len cez pozvánku.
+
+**Rozhodnutie:**
+- Prístup k SMTP je v premenných prostredia ako pri Stripe, nie v credentials. Ak niektorá chýba, appka v produkcii
+  nenaštartuje a deploy sa zastaví.
+- Port 587 a povinné šifrovanie (STARTTLS). Hetzner porty 25 a 465 novým serverom štandardne blokuje.
+- E-maily pôjdu zo subdomény, napr. `noreply@mail.<doména>`, s SPF, DKIM a DMARC (najprv `p=none`).
+- Sledovanie otvorení a klikov ostane vypnuté.
+
+**Dôvod:** Resend má zdarma 100 e-mailov denne a 3 000 mesačne (overené 26. 12. 2026), na 20 ľudí to bohato stačí.
+Nevýhoda: údaje o e-mailoch ukladá v USA, aj keď sa posielajú z Írska.
+**Kedy prehodnotiť:** ak majú údaje ostať v EÚ alebo limit nestačí. Iný poskytovateľ (Brevo) znamená len zmenu
+premenných a DNS záznamov.
+
+---
+
 ## 2026-12-26 — Platí sa cez Stripe, banka chaty (365/ČSOB) sa zatiaľ nenapája
 **Typ:** Rozhodnuté · **PR:** #209 (issue #163)
 

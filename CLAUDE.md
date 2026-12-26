@@ -106,6 +106,7 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
   Its routes are off (they work without signing in): serve files only through `PhotosController#image`
 - Sidekiq + sidekiq-cron for background jobs (Active Job adapter is `:sidekiq`, `:test` in specs).
   Emails always go out with `deliver_later` (`MailDeliveryJob`); their arguments hold tokens, never log them
+  Production sends over SMTP from `SMTP_*`, `MAILER_SENDER` and `APP_HOST`; without them it does not boot
 - Recurring jobs live in `config/schedule.yml` (sidekiq-cron), always with the `Europe/Bratislava` zone
 - `solid_errors` stores exceptions in the primary DB; admins see them at `/errors` (our own UI, the engine is not mounted) and get an email for
   each new one. `ErrorLabel` gives them a Slovak title and advice: add new error classes there. Report handled errors with `Rails.error.report`; never turn on `record_params` /
