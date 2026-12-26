@@ -33,6 +33,13 @@ Rails.application.routes.draw do
     patch :resolve_selected, on: :collection
   end
 
+  resources :accounts, only: :index do
+    member do
+      patch :revoke_access
+      patch :restore_access
+    end
+  end
+
   resource :profile, only: %i[show edit update]
   resource :password, only: %i[edit update]
   resource :payment_overview, only: :show

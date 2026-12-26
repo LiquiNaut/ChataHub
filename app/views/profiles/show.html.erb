@@ -42,6 +42,7 @@
       <% if policy(:invitation).create? || policy(:payment_overview).show? || policy(:error).index? %>
         <%= render layout: "group", locals: { title: "Správa chaty" } do %>
           <%= render "row", title: "Pozvať člena", hint: "Pozvánka príde e-mailom", path: new_user_invitation_path if policy(:invitation).create? %>
+          <%= render "row", title: "Ľudia a prístup", hint: "Kto sa môže prihlásiť", path: accounts_path if policy(User).index? %>
           <%= render "row", title: "Prehľad platieb", hint: "Kto ešte nezaplatil a koľko sa vybralo", path: payment_overview_path if policy(:payment_overview).show? %>
           <%= render "row", title: "Chyby v aplikácii", hint: "O novej príde aj e-mail", path: errors_path if policy(:error).index? %>
         <% end %>
