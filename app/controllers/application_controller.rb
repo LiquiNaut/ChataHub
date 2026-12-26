@@ -6,6 +6,7 @@ class ApplicationController < ActionController::Base
 
   # Postgres refuses null bytes
   prepend_before_action :reject_null_bytes
+  before_action :leave_session_alone, if: -> { request.headers["X-Offline-Save"] }
   before_action :authenticate_user!
   before_action :configure_permitted_parameters, if: :devise_controller?
   # Frames never render the flash
@@ -20,6 +21,12 @@ class ApplicationController < ActionController::Base
 
   def reject_null_bytes
     raise ActionController::BadRequest, "Null byte in params" if params.to_unsafe_h.to_query.include?("%00")
+  end
+
+  # The message belongs to the user's page
+  def leave_session_alone
+    request.session_options[:skip] = true
+    flash.clear
   end
 
   # One cabin for now, see decision log

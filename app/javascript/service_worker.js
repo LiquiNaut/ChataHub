@@ -36,5 +36,5 @@ function saveMainPages() {
 
 // One by one, the user goes first
 function save(urls) {
-  urls.forEach((url) => queue = queue.then(() => fetch(url, { headers: { Accept: "text/html" }, priority: "low" })).catch(() => {}))
+  urls.forEach((url) => queue = queue.then(() => fetch(url, { headers: { Accept: "text/html", "X-Offline-Save": "1" }, priority: "low" })).catch(() => {}))
 }
