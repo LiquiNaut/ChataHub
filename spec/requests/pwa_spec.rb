@@ -29,4 +29,29 @@ RSpec.describe "Installing the app", type: :request do
     expect(response.parsed_body.at_css("link[rel=manifest]")[:href]).to eq("/manifest.json")
     expect(response.body).to include("Pridať na plochu", "Inštalovať")
   end
+
+  describe "saving pages in the background" do
+    let(:background) { { "X-Offline-Save" => "1" } }
+    let(:user) { create(:user) }
+
+    before { create(:cabin) }
+
+    it "leaves the message for the page the user sees" do
+      sign_in user
+      post reservations_path, params: { reservation: { check_in: Date.current + 5, check_out: Date.current + 7 } }
+
+      get root_path, headers: background
+      expect(response.body).not_to include("Rezervácia je potvrdená.")
+      expect(response.headers["Set-Cookie"].to_s).not_to include("_session")
+
+      get reservations_path
+      expect(response.body).to include("Rezervácia je potvrdená.")
+    end
+
+    it "leaves no sign-in message behind" do
+      get root_path, headers: background
+      expect(response).to redirect_to(new_user_session_path)
+      expect(response.headers["Set-Cookie"].to_s).not_to include("_session")
+    end
+  end
 end
