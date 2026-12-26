@@ -4,7 +4,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 // Outlives page visits
 let connectionLost = false
 
-const CHANGING = "form:not([method=dialog]) :is([type=submit], button:not([type]), [type=checkbox], [type=file]), input[type=file]"
+const CHANGING = "form:not([method=dialog]) :is([type=submit], button:not([type]), [type=checkbox], [type=file]), input[type=file], [data-needs-connection]"
 
 // A weak signal must not flash all the time
 const QUIET = 60 * 1000

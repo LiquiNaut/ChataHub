@@ -42,6 +42,44 @@ RSpec.describe "Board" do
     expect(page).to have_no_text("Došlo drevo")
   end
 
+  it "writes a note in a dialog and shows it under the pinned one" do
+    create(:note, body: "Vypnite istič", pinned: true, created_at: 2.days.ago)
+    create(:note, body: "Staré drevo", created_at: 1.day.ago)
+    [ -> { }, -> { use_phone } ].each_with_index do |screen, i|
+      screen.call
+      visit board_path
+      wait_for_controller "dialog"
+      expect(page).to have_no_field("Text pre rodinu")
+
+      click_button "+ Nová poznámka"
+      expect(page).to have_field("Text pre rodinu", focused: true)
+      fill_in "Text pre rodinu", with: "Nové drevo #{i}"
+      click_button "Zavrieť"
+      expect(page).to have_no_css("dialog[open]")
+      click_button "+ Nová poznámka"
+      expect(page).to have_field("Text pre rodinu", with: "Nové drevo #{i}")
+
+      click_button "Pridať poznámku"
+      expect(page).to have_text("Poznámka je na nástenke.")
+      expect(page).to have_no_css("dialog[open]")
+      expect(all("article p").map(&:text).first(2)).to eq([ "Vypnite istič", "Nové drevo #{i}" ])
+    end
+  end
+
+  it "keeps the dialog open with the error" do
+    visit board_path
+    wait_for_controller "dialog"
+    click_button "+ Nová poznámka"
+    # Spaces pass the browser's own check
+    fill_in "Text pre rodinu", with: "   "
+    click_button "Pridať poznámku"
+
+    expect(page).to have_css("dialog[open] #note_body_message")
+    fill_in "Text pre rodinu", with: "Došlo drevo"
+    click_button "Pridať poznámku"
+    expect(page).to have_css("article", text: "Došlo drevo")
+  end
+
   it "asks before deleting a note" do
     create(:note, user:, body: "Došlo drevo")
     visit board_path

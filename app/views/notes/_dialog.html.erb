@@ -1,0 +1,11 @@
+<%# locals: (note:) %>
+<%# Bottom sheet on phones %>
+<dialog aria-labelledby="new-note-title" closedby="any" data-dialog-target="dialog"
+        class="mx-auto mt-auto w-full max-w-lg flex-col gap-4 rounded-t-3xl border border-line bg-surface p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-ink backdrop:bg-black/50 open:flex md:m-auto md:rounded-3xl md:pb-6">
+  <div class="flex items-center justify-between gap-3">
+    <h2 id="new-note-title" class="text-lg font-bold">Nová poznámka</h2>
+    <button type="button" data-action="dialog#close" aria-label="Zavrieť"
+            class="inline-flex size-11 items-center justify-center rounded-xl border border-line text-lg hover:bg-subtle">×</button>
+  </div>
+  <%= render "notes/form", note: %>
+</dialog>
