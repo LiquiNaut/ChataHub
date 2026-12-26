@@ -8,7 +8,7 @@
   </div>
   <div hidden data-stay-picker-target="booking" class="flex min-h-0 flex-col">
     <%= turbo_frame_tag "booking", src: new_reservation_path, loading: :lazy, class: "flex min-h-0 flex-col" do %>
-      <p class="text-sm text-muted">Načítavam…</p>
+      <p class="text-sm text-muted"><span class="in-data-offline:hidden">Načítavam…</span><span class="hidden in-data-offline:inline">Bez spojenia sa nedá rezervovať.</span></p>
     <% end %>
   </div>
 </section>

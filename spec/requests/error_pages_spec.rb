@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Error pages", :error_pages, type: :request do
-  let(:files) { Rails.public_path.glob("4*.html") + [ Rails.public_path.join("500.html") ] }
+  let(:files) { Rails.public_path.glob("4*.html") + %w[500.html offline.html].map { |name| Rails.public_path.join(name) } }
 
   def expect_page(status, title)
     expect(response).to have_http_status(status)
@@ -52,7 +52,7 @@ RSpec.describe "Error pages", :error_pages, type: :request do
   it "keeps every page Slovak, alike and independent of the app" do
     pages = files.map { |file| Nokogiri::HTML5(file.read) }
 
-    expect(pages.size).to eq(5)
+    expect(pages.size).to eq(6)
     expect(pages.map { |page| page.at_css("html")["lang"] }).to all(eq("sk"))
     expect(pages.map { |page| page.at_css("style").text }.uniq.size).to eq(1)
     expect(pages.flat_map { |page| page.css("[src], link").to_a }).to be_empty

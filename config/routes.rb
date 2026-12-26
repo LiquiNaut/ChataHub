@@ -13,7 +13,8 @@ Rails.application.routes.draw do
 
   # Name, icon and colours of the installed app
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  # Reading without a connection
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   resources :reservations, only: %i[index show new create] do
     member do

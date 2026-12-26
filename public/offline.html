@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sk">
+  <head>
+    <title>Si offline · ChataHub</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <!-- Same block in every error page, works without the app -->
+    <style data-turbo-track="dynamic">
+      .error-page {
+        --canvas: #F6F7F9; --ink: #1B1F24; --muted: #5B6470; --line: #D5D9DF; --surface: #FFFFFF;
+        --accent: #2F6B4F; --primary: #BFE3CF; --primary-ink: #14402C;
+        position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: auto;
+        display: flex; padding: 24px 16px;
+        background: var(--canvas); color: var(--ink);
+        font: 16px/1.6 "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme="light"]) .error-page {
+          --canvas: #121519; --ink: #E9EDF1; --muted: #A6B0BB; --line: #353D46; --surface: #1B2026;
+          --accent: #A8DEC1; --primary: #9ED6B8; --primary-ink: #0E2A1C;
+        }
+      }
+      html[data-theme="dark"] .error-page {
+        --canvas: #121519; --ink: #E9EDF1; --muted: #A6B0BB; --line: #353D46; --surface: #1B2026;
+        --accent: #A8DEC1; --primary: #9ED6B8; --primary-ink: #0E2A1C;
+      }
+      .error-page main { margin: auto; width: 100%; max-width: 448px; text-align: center; }
+      .error-page .brand { margin: 0; color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+      .error-page h1 { margin: 8px 0 12px; font-size: 28px; line-height: 1.25; font-weight: 700; }
+      .error-page p { margin: 0 0 12px; color: var(--muted); }
+      .error-page nav { margin-top: 28px; }
+      .error-page a {
+        display: block; box-sizing: border-box; min-height: 48px; margin-top: 12px; padding: 10px 20px;
+        border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+        color: var(--ink); font-weight: 600; text-decoration: none;
+      }
+      .error-page a.primary { border-color: transparent; background: var(--primary); color: var(--primary-ink); font-weight: 700; }
+      .error-page a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .error-page .code { margin: 28px 0 0; font-size: 13px; }
+    </style>
+    <script>
+      try {
+        var theme = localStorage.getItem("theme")
+        if (theme === "light" || theme === "dark") document.documentElement.setAttribute("data-theme", theme)
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div class="error-page">
+      <main>
+        <p class="brand">CHATAHUB</p>
+        <h1>Si offline</h1>
+        <p>Táto stránka nie je uložená v zariadení. Bez internetu sa dá čítať kalendár, tvoje rezervácie a nástenka.</p>
+        <nav>
+          <a class="primary" href="" data-turbo="false">Skúsiť znova</a>
+          <a href="/" data-turbo="false">Kalendár</a>
+          <a href="/reservations" data-turbo="false">Moje rezervácie</a>
+          <a href="/board" data-turbo="false">Nástenka</a>
+        </nav>
+      </main>
+    </div>
+  </body>
+</html>
