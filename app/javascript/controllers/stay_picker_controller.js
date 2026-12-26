@@ -4,7 +4,7 @@ import { daysBetween, formatMoney, nightsWord, toDate } from "stay_format"
 
 // Picks check-in, then check-out
 export default class extends Controller {
-  static targets = ["range", "details", "continue", "hint", "bar", "booking", "checkIn", "checkOut", "stay", "month"]
+  static targets = ["range", "details", "continue", "hint", "bar", "booking", "checkIn", "checkOut", "stay", "title", "month"]
   static values = { price: Number, url: String }
 
   // First load and every reload, before paint
@@ -64,6 +64,7 @@ export default class extends Controller {
   }
 
   openStay() {
+    this.titleTarget.textContent = this.stayTarget.querySelector("[data-panel-title]")?.dataset.panelTitle || "Rezervácia"
     if (this.stayTarget.open) return this.markStay()
     const beside = window.matchMedia("(min-width: 64rem)").matches
     beside ? this.stayTarget.show() : this.stayTarget.showModal()

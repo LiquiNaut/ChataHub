@@ -11,3 +11,4 @@ sk:
   date:
     formats:
       weekday: "%a %-d. %-m."
+      full_weekday: "%A %-d. %-m."

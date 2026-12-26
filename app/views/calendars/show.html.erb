@@ -6,7 +6,7 @@
   <%= render "reservations/debt_notice" %>
   <%= turbo_stream_from CalendarSignal::STREAM, data: { controller: "live", live_frame_value: "calendar" } %>
 
-  <%= tag.div class: "flex flex-1 flex-col gap-4 lg:grid lg:flex-none lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6 lg:gap-y-0 xl:grid-cols-[260px_minmax(0,1fr)_340px]",
+  <%= tag.div class: "flex flex-1 flex-col gap-4 lg:grid lg:flex-none lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6 lg:gap-y-0 xl:grid-cols-[260px_minmax(0,1fr)_340px] xl:grid-rows-[auto_1fr]",
         data: { controller: "stay-picker",
                 action: "click@window->stay-picker#clickOutside keydown.esc@window->stay-picker#clear turbo:before-cache@window->stay-picker#closeStay",
                 stay_picker_price_value: current_cabin.price_per_person_night_cents,
@@ -19,7 +19,7 @@
     <% end %>
 
     <%# Contents keeps the mobile bar sticky %>
-    <aside data-stay-picker-keep class="group/panel contents lg:sticky lg:top-6 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:block xl:col-start-3">
+    <aside data-stay-picker-keep class="group/panel contents lg:sticky lg:top-6 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:block xl:static xl:col-start-3 xl:row-span-2 xl:flex xl:h-0 xl:min-h-full xl:flex-col xl:gap-4">
       <%= render "calendars/stay_dialog" %>
       <%= render "calendars/booking_panel" %>
       <%= render "photos/stack", photos: @photos.to_a %>

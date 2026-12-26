@@ -1,0 +1,47 @@
+<%# locals: (day:, reservation: nil) %>
+<div data-panel-title="Počasie na chate" class="flex flex-col gap-4">
+  <% if reservation %>
+    <%= link_to "‹ Späť na pobyt", reservation_path(reservation), class: "-my-2 flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
+  <% end %>
+
+  <div class="flex items-center gap-3">
+    <span aria-hidden="true" class="text-5xl leading-none"><%= weather_icon(day) %></span>
+    <div class="flex flex-col gap-0.5">
+      <span class="text-[17px] font-bold first-letter:uppercase"><%= l(day.date, format: :full_weekday) %></span>
+      <span class="text-sm text-muted"><%= weather_name(day) %> · <span class="font-semibold text-ink"><%= degrees(day.temperature_max) %></span> / <%= degrees(day.temperature_min) %></span>
+    </div>
+  </div>
+
+  <% if day.hours_ahead.any? %>
+    <div class="flex flex-col gap-2">
+      <h3 class="text-[13px] font-semibold text-muted">Priebeh dňa</h3>
+      <ul class="grid grid-cols-4 gap-1.5">
+        <% day.hours_ahead.each do |hour| %>
+          <li class="flex flex-col items-center gap-0.5 rounded-xl bg-canvas px-1 py-2 text-center">
+            <span class="text-xs font-semibold text-muted"><%= hour.hour %>:00</span>
+            <span aria-hidden="true" class="text-xl leading-7"><%= weather_icon(hour) %></span>
+            <span class="sr-only"><%= weather_name(hour) %></span>
+            <span class="text-sm font-bold"><%= degrees(hour.temperature) %></span>
+            <span class="text-xs text-muted"><%= render "weather/rain", day: hour %></span>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% if weather_facts(day).any? %>
+    <dl class="flex flex-col divide-y divide-line text-[15px]">
+      <% weather_facts(day).each do |name, value| %>
+        <div class="flex justify-between gap-4 py-2">
+          <dt class="text-muted"><%= name %></dt>
+          <dd class="text-right font-semibold"><%= value %></dd>
+        </div>
+      <% end %>
+    </dl>
+  <% end %>
+
+  <p class="text-xs text-muted">
+    <%= "Viac ako týždeň dopredu je to len odhad." if day.date > Date.current + 7 %>
+    <%= render "weather/source", days: [ day ] %>
+  </p>
+</div>

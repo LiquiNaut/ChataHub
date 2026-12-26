@@ -4,7 +4,7 @@ const ASSETS = "chatahub-assets-v1"
 const OFFLINE_PAGE = "/offline.html"
 const SIGN_IN = "/users/sign_in"
 // No profile, its calendar address is secret
-const READABLE = /^\/($|calendar$|board$|reservations$|reservations\/\d+$)/
+const READABLE = /^\/($|calendar$|board$|reservations$|reservations\/\d+$|weather\/[\d-]+$)/
 const PATIENCE = 3000
 const MAX_AGE = 14 * 24 * 60 * 60 * 1000
 const MAX_ASSETS = 120

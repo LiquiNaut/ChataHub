@@ -37,6 +37,7 @@ Rails.application.routes.draw do
   resource :password, only: %i[edit update]
   resource :payment_overview, only: :show
   resource :calendar, only: :show
+  resources :weather_days, only: :show, path: "weather", param: :date
   # Token in the query, paths are logged
   resource :calendar_feed, only: :show
   resource :calendar_token, only: :create
