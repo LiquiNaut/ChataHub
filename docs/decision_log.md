@@ -20,6 +20,20 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-26 — Bez štatistík, stav na účte až s Fio
+**Typ:** Zamietnuté · **PR:** #208 (issue #207)
+
+**Kontext:** Plán počítal s počtami rezervácií, rebríčkom ľudí a grafmi (Chart.js). Potrebné je skôr vidieť, koľko je na účte.
+
+**Rozhodnutie:** Štatistiky a grafy sa robiť nebudú. Zostatok na účte pribudne do „Prehľadu platieb“ spolu s Fio
+prevodmi, uvidia ho majitelia a admini.
+
+**Dôvod:** Pri jednej chate a asi 20 ľuďoch by grafy mali málo údajov, a kto nezaplatil a koľko sa vybralo, appka už
+ukazuje. Zostatok pozná iba banka, Stripe v testovacom móde nie.
+**Kedy prehodnotiť:** po dohode s majiteľmi na účte pre chatu; ročný súhrn pobytov po prvej sezóne, ak by chýbal.
+
+---
+
 ## 2026-12-26 — Profil sa dá čítať offline, tajná adresa nie
 **Typ:** Rozhodnuté · **PR:** #206 (issue #200)
 

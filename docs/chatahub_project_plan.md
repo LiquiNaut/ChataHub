@@ -89,11 +89,6 @@ Ukázať schopnosť navrhnúť, implementovať a nasadiť produkčne pripravenú
 - **Auto-generated API endpoints**
 - **Dynamic validation rules**
 
-### 📊 **Simple Analytics**
-- **Základné štatistiky**: počet rezervácií, revenue, top users
-- **Mesačné prehľady** pre admin
-- **Jednoduché grafy** (Chart.js)
-
 ### 📅 **Calendar Sync**
 - **iCal (.ics) feed** – každý používateľ má tajnú URL, ktorú si raz pridá ako odber do Apple aj Google kalendára
 - Bez OAuth a API kľúčov; rezervácie sa v kalendári objavia automaticky (Google obnovuje odbery raz za pár hodín)
@@ -211,9 +206,6 @@ ReservationParticipant (kto ide – členovia rodiny)
 Note (nástenka – poznámky)
 SupplyItem (nástenka – zásoby)
 
-# Analytics
-EventLog
-
 # Support models
 Notification
 WeatherCache
@@ -324,7 +316,6 @@ registry:
 - **Calendar sync** (Apple/Google)
 - **Weather integration** pre planning
 - **Nástenka** – poznámky a zásoby
-- **Simple analytics** dashboard
 - **E-mailové notifikácie**
 
 ---
@@ -359,4 +350,6 @@ Práca je rozdelená na [GitHub milestones a issues](https://github.com/LiquiNau
 | **M6 – Bonusy** | fotky, nástenka, počasie, inštalácia do telefónu, čítanie offline, nový profil | `v0.6.0` |
 | **M7 – Prvý deploy** | produkčný Docker, Kamal, VPS, doména, HTTPS, Resend, zálohy, CD z tagu | — |
 
-Odložené z M6: **štatistiky** (zatiaľ nie sú potrebné) a **Fio prevody** (až po dohode s majiteľmi chaty).
+Odložené z M6: **Fio prevody** a s nimi **stav na účte** v „Prehľade platieb“ (zostatok a čas, kedy platil; vidia ho
+majitelia a admini). Najprv sa treba dohodnúť s majiteľmi chaty, najlepšie na samostatnom účte len pre chatu,
+s prístupom iba na čítanie.

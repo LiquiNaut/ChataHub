@@ -239,7 +239,8 @@ profile and password, Slovak error pages and error names (`ErrorLabel`).
 detail of each day (`WeatherDay`, `Weather::FetchService`, `FetchWeatherJob`), installable PWA readable offline
 (`service-worker.js`), two-column profile. The secret calendar address loads from `/calendar_token` only when opened.
 
-**Next: M7 – Prvý deploy**, the last milestone. Statistics and Fio transfers were not part of M6, they wait for a decision. Payments stay in test mode: before real money, the tax questions need an adviser.
+**Next: M7 – Prvý deploy**, the last milestone. Fio transfers (and the account
+balance for owners) wait for an agreement with the owners; statistics were dropped (decision log). Payments stay in test mode: before real money, the tax questions need an adviser.
 
 ## Development Environment
 
