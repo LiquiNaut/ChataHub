@@ -39,31 +39,23 @@ RSpec.describe "Weather on the calendar", type: :system do
     expect(page).to have_no_css("li[data-day]")
   end
 
-  it "opens a day beside the calendar and from the bottom on a phone" do
-    day = create(:weather_day, :detailed, date: Date.current + 12)
-    WeatherDay.find_by!(date: Date.current + 1).update!(details: day.details)
+  it "unfolds one day at a time in its card and keeps the picked dates" do
+    WeatherDay.update_all(details: build(:weather_day, :detailed).details)
     [ -> { }, -> { use_phone } ].each do |screen|
       screen.call
-      visit_calendar check_in.beginning_of_month
-      find("a[href='#{weather_day_path((Date.current + 1).iso8601)}']").click
+      visit_calendar check_in.beginning_of_month >> 2
+      pick (check_in.beginning_of_month >> 2) + 9
+      first, second = all("summary").first(2)
 
-      expect(page).to have_css("dialog[open] h2", text: "Počasie na chate")
-      expect(page).to have_css("dialog[open]", text: "Priebeh dňa")
-      expect(page).to have_css("a[data-open]", count: 1)
-      click_button "Zavrieť detail"
+      first.click
+      expect(page).to have_css("details[open]", text: "Nárazy vetra", count: 1)
+      second.click
+      expect(page).to have_css("details[open]", count: 1)
+      second.click
+      expect(page).to have_no_css("details[open]")
       expect(page).to have_no_css("dialog[open]")
+      expect(page).to have_text("Teraz vyber deň odchodu")
     end
-  end
-
-  it "goes from a stay to a day and back" do
-    visit_calendar check_in.beginning_of_month
-    pick check_in
-    expect(page).to have_css("dialog[open] h2", text: "Rezervácia")
-    find("dialog a[href^='#{weather_day_path(check_in.iso8601)}']").click
-    expect(page).to have_css("dialog[open] h2", text: "Počasie na chate")
-
-    click_link "Späť na pobyt"
-    expect(page).to have_css("dialog[open] h2", text: "Rezervácia")
   end
 
   it "ends all columns in one line" do

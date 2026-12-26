@@ -20,7 +20,7 @@ module WeatherHelper
       "Sneh" => weather_amount(facts["snow"], "cm"),
       "Vietor" => ("#{facts["wind"].round} km/h" if facts["wind"]),
       "Nárazy vetra" => ("#{facts["gusts"].round} km/h" if facts["gusts"]),
-      "Východ a západ slnka" => ("#{facts["sunrise"]} – #{facts["sunset"]}" if facts["sunrise"] && facts["sunset"])
+      "Slnko" => ("#{facts["sunrise"]} – #{facts["sunset"]}" if facts["sunrise"] && facts["sunset"])
     }.compact
   end
 

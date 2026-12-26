@@ -35,7 +35,7 @@
 
   <%# Only this part scrolls in the panel %>
   <div class="<%= panel ? "-mx-5 flex min-h-0 flex-col gap-4 overflow-y-auto px-5 pb-1" : "contents" %>">
-    <%= render "weather/forecast", days: WeatherDay.coming.to_a, picker: true, links: panel,
+    <%= render "weather/forecast", days: WeatherDay.coming.to_a, picker: true,
           css: class_names("group-has-[[value=block]:checked]/booking:hidden", card) %>
     <fieldset data-stay-price-target="people" class="<%= class_names("min-w-0 group-has-[[value=block]:checked]/booking:hidden", card) %>">
       <div class="flex flex-col gap-4">

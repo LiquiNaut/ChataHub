@@ -1,9 +1,0 @@
-<% content_for :title, "Počasie · ChataHub" %>
-
-<%= render layout: "shared/page", locals: { active: :calendar } do %>
-  <%= link_to "‹ Kalendár", root_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
-  <h1 class="text-2xl font-bold md:text-[28px]">Počasie</h1>
-  <%= turbo_frame_tag "stay", class: "block max-w-xl" do %>
-    <%= render "weather/day", day: @day, reservation: @reservation %>
-  <% end %>
-<% end %>

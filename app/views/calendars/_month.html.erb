@@ -37,11 +37,11 @@
   </div>
 </section>
 
-<%# Left of the calendar on wide screens, ends with it %>
-<div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-3 xl:row-span-2 xl:row-start-1 xl:self-stretch">
+<%# Left on wide screens, an open day may pass the line %>
+<div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-3 xl:row-span-2 xl:row-start-1 xl:h-0 xl:min-h-full xl:has-[details[open]]:after:h-4 xl:has-[details[open]]:after:shrink-0 xl:has-[details[open]]:after:content-['']">
   <%= render "weather/overview", days: WeatherDay.coming.limit(7).to_a %>
 
-  <section aria-labelledby="stays-title" class="flex min-h-0 flex-col gap-2 rounded-[20px] border border-line bg-surface p-4 xl:min-h-64 xl:flex-1 xl:p-5">
+  <section aria-labelledby="stays-title" class="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4 xl:min-h-64 xl:flex-1 xl:shrink-0 xl:p-5">
     <h2 id="stays-title" class="font-bold">Kto je na chate</h2>
     <% if calendar.stays.empty? %>
       <p class="text-sm text-muted">V tomto mesiaci je chata voľná.</p>

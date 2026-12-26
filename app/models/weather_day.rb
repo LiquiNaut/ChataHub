@@ -43,7 +43,6 @@ class WeatherDay < ApplicationRecord
     KINDS.find { |codes, _| codes.cover?(code) }&.last || :cloudy
   end
 
-  def to_param = date.iso8601
   def kind = self.class.kind_of(code)
   def night? = false
 

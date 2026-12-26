@@ -119,5 +119,21 @@ RSpec.describe "Calendar", type: :request do
       expect(response.body).to include("Počasie na chate", "Dnes", "Sneženie", "Jasno", "https://open-meteo.com/")
       expect(response.body).not_to include("Búrka", "Hmla")
     end
+
+    it "folds the course and details into the day" do
+      create(:weather_day, :detailed, date: Date.current + 2)
+      get root_path
+
+      expect(response.parsed_body.at_css("details").text).to include("21:00", "🌙", "3° / -5°", "1,3 mm", "12 km/h", "32 km/h", "7:38 – 15:57")
+      expect(response.parsed_body.at_css("details").text).not_to include("Sneh")
+    end
+
+    it "shows only the basics of a day without details" do
+      create(:weather_day, date: Date.current + 2)
+      get root_path
+
+      expect(response.parsed_body.at_css("details").text).to include("Zamračené")
+      expect(response.parsed_body.at_css("details").text).not_to include("Pocitovo", ":00")
+    end
   end
 end

@@ -25,7 +25,8 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 **Kontext:** Po kliknutí na deň sa ukáže jeho priebeh po 3 hodinách, vietor, zrážky a slnko.
 
-**Rozhodnutie:** Všetko príde v tej istej požiadavke na Open-Meteo. Hodiny sa hneď zoskupia po troch (platí najhoršie
+**Rozhodnutie:** Deň sa rozbalí priamo v karte počasia (`<details>`, bez JavaScriptu a bez ďalšej požiadavky, takže ide aj offline);
+vpravo ostáva len rezervácia. Všetko príde v tej istej požiadavke na Open-Meteo. Hodiny sa hneď zoskupia po troch (platí najhoršie
 počasie z nich) a uložia do stĺpca `weather_days.details` (`jsonb`), nie do vlastnej tabuľky.
 
 **Dôvod:** Podrobnosti sa iba zobrazujú, nikdy sa podľa nich nehľadá, a každé 3 hodiny sa celé prepíšu.
