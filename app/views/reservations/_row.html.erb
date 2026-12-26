@@ -3,7 +3,9 @@
   <td class="<%= class_names("border-b border-subtle px-5 py-4 font-bold", "text-muted": reservation.cancelled?) %>"><%= format_stay(reservation.check_in, reservation.check_out) %></td>
   <td class="border-b border-subtle px-3 py-4"><%= render "reservations/summary", reservation: %></td>
   <td class="border-b border-subtle px-3 py-4"><span class="flex flex-wrap gap-1.5"><%= render "reservations/status_badge", reservation: %><%= render "reservations/payment_badge", reservation: %></span></td>
-  <td class="border-b border-subtle px-3 py-4 text-muted"><%= payment_due?(reservation) ? l(reservation.due_on, format: :stay) : "–" %></td>
+  <% if Payments.enabled? %>
+    <td class="border-b border-subtle px-3 py-4 text-muted"><%= payment_due?(reservation) ? l(reservation.due_on, format: :stay) : "–" %></td>
+  <% end %>
   <td class="border-b border-subtle px-5 py-2.5 text-right">
     <div class="flex justify-end gap-2">
       <%= render "reservations/pay", reservation:, block: false %>

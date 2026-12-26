@@ -20,6 +20,21 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-26 — Vypnuté platby nikoho neblokujú
+**Typ:** Rozhodnuté · **PR:** #209 (issue #163)
+
+**Kontext:** Dlh po splatnosti blokuje nové rezervácie. Bez zapnutých platieb by nikto nemal ako zaplatiť.
+
+**Rozhodnutie:** O tom, či sa platí, rozhoduje iba `Payments.enabled?`. Keď sú platby vypnuté, nikto nič nedlží: žiadna
+splatnosť, pripomienky ani blokovanie. V produkcii sa zapnú až ostrým kľúčom Stripe **a** dňom `PAYMENTS_SINCE`.
+Pobyty, ktoré skončili pred ním, sa dlhom nestanú. Testovací kľúč v produkcii platby nezapne.
+
+**Dôvod:** Zapnutie platieb nesmie rodine zo dňa na deň vyrobiť staré dlhy a testovacia platba nesmie vyzerať ako
+skutočná. Chýbajúce nastavenie znamená vypnuté, nie rozbitú appku.
+**Kedy prehodnotiť:** keď pribudne prevod na účet, `Payments.enabled?` musí poznať aj ten.
+
+---
+
 ## 2026-12-26 — Bez štatistík, stav na účte až s Fio
 **Typ:** Zamietnuté · **PR:** #208 (issue #207)
 

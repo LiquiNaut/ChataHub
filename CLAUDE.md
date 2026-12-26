@@ -47,6 +47,8 @@ Invariants every feature must respect (details and open questions in the project
 - **No refunds**: the booker may cancel, but a payment is never returned.
 - **Payment timing:** the booker may pay at booking but doesn't have to; payment is due **7 days after
   `check_out`**. An overdue unpaid reservation blocks creating new ones.
+- **Payments can be off** (`Payments.enabled?`): then nobody owes anything, no due dates, reminders or blocking. Production
+  needs a live key **and** `PAYMENTS_SINCE`; stays that ended before that day are never owed.
 - **Only the system marks a payment as paid** (provider webhook / bank API, verified + idempotent) —
   no role, not even admin, has a "mark as paid" action.
 - **Cancelled reservations and no-shows are not charged**; a payment already made is never refunded.

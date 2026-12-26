@@ -61,6 +61,7 @@ RSpec.describe "Reservations", type: :request do
     end
 
     it "shows the payment state of each stay" do
+      enable_stripe
       stays = [ 2, 5, 8 ].map do |from|
         create(:reservation, user: user, cabin: cabin, check_in: Date.current + from, check_out: Date.current + from + 1)
       end
@@ -125,6 +126,7 @@ RSpec.describe "Reservations", type: :request do
     end
 
     it "shows the payment only to the booker, owners and admins" do
+      enable_stripe
       [ jana, create(:user, :owner), create(:user, :admin) ].each do |allowed|
         sign_in allowed
         get reservation_path(reservation)

@@ -56,7 +56,9 @@ class Reservation < ApplicationRecord
 
   # Same rule as payment_state
   scope :unpaid, -> {
-    stay.confirmed.where(total_cents: 1..)
+    next none unless Payments.enabled?
+
+    stay.confirmed.where(total_cents: 1.., check_out: Payments.since..)
         .where.not(id: Payment.where(status: %i[paid verifying]).select(:reservation_id))
   }
   scope :verifying_payment, -> { where(id: Payment.verifying.select(:reservation_id)) }
@@ -171,7 +173,7 @@ class Reservation < ApplicationRecord
   end
 
   def owed?
-    stay? && confirmed? && total_cents.positive?
+    stay? && confirmed? && total_cents.positive? && Payments.enabled? && check_out >= Payments.since
   end
 
   def snapshot_price

@@ -5,6 +5,8 @@ RSpec.describe PaymentReminderJob, type: :job do
 
   let!(:stay) { create(:reservation, check_in: Date.current, check_out: Date.current + 2) }
 
+  before { enable_stripe }
+
   # Emails sent when the job runs that day
   def emails_on(date)
     clear_enqueued_jobs
@@ -38,6 +40,12 @@ RSpec.describe PaymentReminderJob, type: :job do
     create(:reservation, status: :cancelled, check_in: Date.current)
     create(:reservation, status: :no_show, check_in: Date.current)
     create(:reservation, :block, check_in: Date.current)
+
+    [ 3, 30 ].each { |day| expect(emails_on(Date.current + day)).to be_empty }
+  end
+
+  it "sends nothing with payments off" do
+    enable_stripe(nil)
 
     [ 3, 30 ].each { |day| expect(emails_on(Date.current + day)).to be_empty }
   end

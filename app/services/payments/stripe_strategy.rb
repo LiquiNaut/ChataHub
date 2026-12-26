@@ -19,6 +19,10 @@ module Payments
       secret_key.present?
     end
 
+    def self.live?
+      secret_key.to_s.match?(LIVE_KEY)
+    end
+
     # Same payment gives the same session
     def create_session(payment, name:, description:, success_url:, cancel_url:)
       request do
