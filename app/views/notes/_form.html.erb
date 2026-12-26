@@ -1,8 +1,8 @@
 <%# locals: (note:) %>
 <% error = note.errors.full_messages_for(:body).first %>
-<%= form_with model: note, class: "flex flex-col gap-2.5 rounded-2xl border border-line bg-surface p-4" do |form| %>
-  <%= form.label :body, "Nová poznámka pre rodinu", class: "text-[13px] font-semibold text-muted" %>
-  <%= form.text_area :body, rows: 3, maxlength: 1000, required: true, placeholder: "Napr. došlo drevo, treba opraviť…",
+<%= form_with model: note, class: "flex flex-col gap-2.5" do |form| %>
+  <%= form.label :body, "Text pre rodinu", class: "text-[13px] font-semibold text-muted" %>
+  <%= form.text_area :body, rows: 5, autofocus: true, maxlength: 1000, required: true, placeholder: "Napr. došlo drevo, treba opraviť…",
         "aria-invalid": error.present?, "aria-describedby": ("note_body_message" if error),
         class: class_names("rounded-xl bg-canvas px-3.5 py-2.5 text-base text-ink placeholder:text-muted focus:outline-2 focus:outline-offset-0 focus:outline-accent",
                            error ? "border-2 border-danger-ink" : "border border-field") %>

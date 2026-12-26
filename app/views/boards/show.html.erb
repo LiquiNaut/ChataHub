@@ -12,17 +12,30 @@
   </nav>
 
   <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
-    <section aria-labelledby="notes-title" class="<%= class_names("min-w-0 flex-1 flex-col gap-3 lg:flex", @tab == "notes" ? "flex" : "hidden") %>">
-      <h2 id="notes-title" class="text-lg font-bold max-lg:sr-only">Poznámky</h2>
-      <%= render "notes/form", note: @note %>
+    <% new_note = capture do %>
+      <button type="button" data-action="dialog#open" data-needs-connection class="<%= ui_button_classes(:primary) %> max-lg:w-full">+ Nová poznámka</button>
+    <% end %>
+    <section aria-labelledby="notes-title" data-controller="dialog" data-dialog-open-value="<%= @note.errors.any? %>" data-action="turbo:before-cache@document->dialog#close"
+             class="<%= class_names("min-w-0 flex-1 flex-col gap-3 lg:flex", @tab == "notes" ? "flex" : "hidden") %>">
+      <div class="<%= class_names("flex min-h-11 items-center justify-between gap-3", "max-lg:hidden": @notes.empty?) %>">
+        <h2 id="notes-title" class="text-lg font-bold max-lg:sr-only">Poznámky</h2>
+        <%= new_note if @notes.any? %>
+      </div>
       <% if @notes.empty? %>
-        <p class="py-4 text-center text-sm text-muted">Zatiaľ tu nič nie je. Napíš prvú poznámku.</p>
+        <div class="flex flex-col items-center gap-4 rounded-2xl border border-line bg-surface px-4 py-8 text-center">
+          <p class="text-[15px] text-muted">Zatiaľ tu nič nie je. Napíš prvú poznámku.</p>
+          <%= new_note %>
+        </div>
+      <% else %>
+        <div class="<%= class_names("grid items-start gap-3", "xl:grid-cols-2": @notes.many?) %>">
+          <%= render partial: "notes/note", collection: @notes %>
+        </div>
       <% end %>
-      <%= render partial: "notes/note", collection: @notes %>
+      <%= render "notes/dialog", note: @note %>
     </section>
 
     <section aria-labelledby="supplies-title" class="<%= class_names("min-w-0 flex-col gap-3 lg:flex lg:w-[340px] lg:shrink-0", @tab == "supplies" ? "flex" : "hidden") %>">
-      <h2 id="supplies-title" class="text-lg font-bold max-lg:sr-only">Zásoby</h2>
+      <h2 id="supplies-title" class="flex items-center text-lg font-bold max-lg:sr-only lg:min-h-11">Zásoby</h2>
       <%= render "supply_items/list", supply_items: @supply_items, supply_item: @supply_item %>
       <p class="text-[13px] leading-5 text-muted">Zaškrtni, keď vec donesieš. Meno ukazuje, kto ju pridal.</p>
     </section>

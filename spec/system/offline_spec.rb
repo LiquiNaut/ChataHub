@@ -19,7 +19,7 @@ RSpec.describe "Offline mode" do
     page.refresh
     expect(page).to have_text("Bez spojenia · stav z")
     expect(page).to have_text("Drevo")
-    expect(page).to have_button("Pridať poznámku", disabled: true)
+    expect(page).to have_button("+ Nová poznámka", disabled: true)
 
     visit calendar_path(month: check_in.strftime("%Y-%m"))
     expect(page).to have_text("Jana Nováková")
@@ -29,7 +29,7 @@ RSpec.describe "Offline mode" do
 
     go_online
     click_link "Nástenka"
-    expect(page).to have_button("Pridať poznámku", disabled: false)
+    expect(page).to have_button("+ Nová poznámka", disabled: false)
     expect(page).to have_no_text("Bez spojenia")
   end
 
@@ -98,7 +98,9 @@ RSpec.describe "Offline mode" do
   it "stops changes when the connection drops on an open page" do
     visit board_path
     wait_for_controller "offline"
-    fill_in "Nová poznámka pre rodinu", with: "Došlo drevo"
+    wait_for_controller "dialog"
+    click_button "+ Nová poznámka"
+    fill_in "Text pre rodinu", with: "Došlo drevo"
     page.execute_script("window.dispatchEvent(new Event('offline'))")
     expect(page).to have_text("Nemáš spojenie")
     expect(page).to have_no_text("Nemáš spojenie")
@@ -107,7 +109,7 @@ RSpec.describe "Offline mode" do
     page.execute_script("window.dispatchEvent(new Event('online'))")
     expect(page).to have_text("Spojenie obnovené")
     expect(page).to have_no_text("Spojenie obnovené")
-    expect(page).to have_field("Nová poznámka pre rodinu", with: "Došlo drevo")
+    expect(page).to have_field("Text pre rodinu", with: "Došlo drevo")
     click_button "Pridať poznámku"
     expect(page).to have_css("p", text: "Došlo drevo")
   end
