@@ -21,7 +21,7 @@ RSpec.describe "Error pages in a panel", :error_pages do
     expect(page).to have_css("h1", text: "Túto stránku sme nenašli")
 
     click_link "Späť do kalendára"
-    expect(page).to have_text("KTO JE NA CHATE")
+    expect(page).to have_text("Kto je na chate")
     expect(page).to have_no_css(".error-page")
   end
 

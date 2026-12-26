@@ -1,0 +1,27 @@
+<%# locals: (day:) %>
+<div class="flex flex-col gap-2 px-2 pt-1 pb-3">
+  <p class="text-sm font-semibold"><%= weather_name(day) %></p>
+
+  <% if day.hours_ahead.any? %>
+    <ul aria-label="Priebeh dňa" class="grid grid-cols-4 gap-1 sm:grid-cols-8 xl:grid-cols-4">
+      <% day.hours_ahead.each do |hour| %>
+        <li class="flex flex-col items-center rounded-lg bg-canvas py-1.5 text-center">
+          <span class="text-xs text-muted"><%= hour.hour %>:00</span>
+          <span aria-hidden="true" class="text-lg leading-7"><%= weather_icon(hour) %></span>
+          <span class="sr-only"><%= weather_name(hour) %></span>
+          <span class="text-sm font-bold"><%= degrees(hour.temperature) %></span>
+          <span class="text-xs text-muted"><%= render "weather/rain", day: hour %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <dl class="flex flex-col gap-1 text-[13px]">
+    <% weather_facts(day).each do |name, value| %>
+      <div class="flex justify-between gap-3">
+        <dt class="text-muted"><%= name %></dt>
+        <dd class="text-right font-semibold"><%= value %></dd>
+      </div>
+    <% end %>
+  </dl>
+</div>

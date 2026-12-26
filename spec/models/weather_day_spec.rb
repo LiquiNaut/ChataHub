@@ -5,6 +5,7 @@
 #  id               :bigint           not null, primary key
 #  code             :integer          not null
 #  date             :date             not null
+#  details          :jsonb            not null
 #  rain_probability :integer
 #  temperature_max  :float            not null
 #  temperature_min  :float            not null
@@ -45,6 +46,13 @@ RSpec.describe WeatherDay do
                 build(:reservation, :block, check_in: today + 1) ]
 
       expect(stays.flat_map { |stay| WeatherDay.for_stay(stay).to_a }).to be_empty
+    end
+  end
+
+  it "leaves out the hours of today that have passed" do
+    travel_to(Time.zone.local(2027, 1, 10, 13, 20)) do
+      expect(build(:weather_day, :detailed, date: Date.current).hours_ahead.map(&:hour)).to eq([ 12, 15, 18, 21 ])
+      expect(build(:weather_day, :detailed, date: Date.tomorrow).hours_ahead.size).to eq(8)
     end
   end
 end

@@ -20,6 +20,20 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-26 — Podrobnosti počasia v jednom JSON stĺpci
+**Typ:** Rozhodnuté · **PR:** #202 (issue #198)
+
+**Kontext:** Po kliknutí na deň sa ukáže jeho priebeh po 3 hodinách, vietor, zrážky a slnko.
+
+**Rozhodnutie:** Deň sa rozbalí priamo v karte počasia (`<details>`, bez ďalšej požiadavky, takže ide aj offline);
+vpravo ostáva len rezervácia. Všetko príde v tej istej požiadavke na Open-Meteo. Hodiny sa hneď zoskupia po troch (platí najhoršie
+počasie z nich) a uložia do stĺpca `weather_days.details` (`jsonb`), nie do vlastnej tabuľky.
+
+**Dôvod:** Podrobnosti sa iba zobrazujú, nikdy sa podľa nich nehľadá, a každé 3 hodiny sa celé prepíšu.
+**Kedy prehodnotiť:** ak by sa podľa hodín filtrovalo alebo počítalo.
+
+---
+
 ## 2026-12-26 — Offline režim len na čítanie
 **Typ:** Pridané · **PR:** #201 (issue #197)
 

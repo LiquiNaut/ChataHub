@@ -1,8 +1,8 @@
 <%# locals: (photos:) %>
 <%# Gives way to the booking form and stay detail %>
 <% card = "absolute inset-0 size-full rounded-xl border-6 border-surface shadow-lg motion-safe:transition-transform motion-safe:duration-300" %>
-<%= link_to photos_path, class: "group/stack hidden rounded-[20px] px-6 pt-10 pb-4 text-center focus-visible:outline-2 focus-visible:outline-accent lg:block lg:group-has-[[data-stay-picker-target=booking]:not([hidden])]/panel:hidden lg:group-has-[dialog[open]]/panel:hidden" do %>
-  <span class="relative mx-auto block aspect-4/3 w-52">
+<%= link_to photos_path, class: "group/stack hidden rounded-[20px] px-6 pt-10 pb-4 text-center focus-visible:outline-2 focus-visible:outline-accent lg:block xl:flex xl:flex-1 xl:flex-col xl:justify-center xl:border xl:border-line xl:bg-surface xl:py-6 lg:group-has-[[data-stay-picker-target=booking]:not([hidden])]/panel:hidden lg:group-has-[dialog[open]]/panel:hidden" do %>
+  <span class="relative mx-auto block aspect-4/3 w-52 shrink-0">
     <% photos.each_with_index.reverse_each do |photo, depth| %>
       <%= tag.img src: image_photo_path(photo, size: "thumb"), alt: "", decoding: "async",
             class: class_names(card, "bg-subtle object-cover", PhotosHelper::STACK[depth]) %>
