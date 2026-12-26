@@ -52,21 +52,22 @@ Rails.application.configure do
   # Replace the default in-process and non-durable queuing backend for Active Job.
   # config.active_job.queue_adapter = :resque
 
-  # Ignore bad email addresses and do not raise email delivery errors.
-  # Set this to true and configure the email server for immediate delivery to raise delivery errors.
-  # config.action_mailer.raise_delivery_errors = false
+  # Failed emails are retried by Sidekiq
+  config.action_mailer.raise_delivery_errors = true
 
-  # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "example.com" }
+  # No emails means no invitations, stop the deploy. Image build has no secrets
+  unless ENV["SECRET_KEY_BASE_DUMMY"]
+    missing = %w[APP_HOST MAILER_SENDER SMTP_ADDRESS SMTP_USERNAME SMTP_PASSWORD].select { |name| ENV[name].blank? }
+    raise "Missing email settings: #{missing.join(", ")}" if missing.any?
+  end
 
-  # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
-  # config.action_mailer.smtp_settings = {
-  #   user_name: Rails.application.credentials.dig(:smtp, :user_name),
-  #   password: Rails.application.credentials.dig(:smtp, :password),
-  #   address: "smtp.example.com",
-  #   port: 587,
-  #   authentication: :plain
-  # }
+  config.action_mailer.default_url_options = { host: ENV["APP_HOST"], protocol: "https" }
+  # Encrypted or not at all. Hosts often block 25 and 465
+  config.action_mailer.smtp_settings = {
+    address: ENV["SMTP_ADDRESS"], port: ENV.fetch("SMTP_PORT", 587).to_i,
+    user_name: ENV["SMTP_USERNAME"], password: ENV["SMTP_PASSWORD"],
+    authentication: :plain, enable_starttls: true, open_timeout: 5, read_timeout: 10
+  }
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).
