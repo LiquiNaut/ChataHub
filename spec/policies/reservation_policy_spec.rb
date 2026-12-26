@@ -55,6 +55,8 @@ RSpec.describe ReservationPolicy do
   end
 
   permissions :pay? do
+    before { enable_stripe }
+
     it "lets only the booker pay, not even an admin" do
       expect(subject).to permit(booker, reservation)
       [ other_member, owner, admin ].each { |user| expect(subject).not_to permit(user, reservation) }

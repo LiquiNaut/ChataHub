@@ -10,10 +10,15 @@ RSpec.describe "Payments", type: :request do
   it "is not offered without a Stripe key" do
     get reservations_path
     expect(response.body).not_to include("Zaplatiť")
+    expect(response.body).not_to match(/splatn|Nezaplatená/i)
+    get new_reservation_path
+    expect(response.body).not_to include("Zaplatiť treba")
 
     post reservation_payment_path(reservation)
     expect(response).to redirect_to(reservations_path)
-    expect(flash[:alert]).to include("Platbu sa nepodarilo spustiť")
+    expect(flash[:alert]).to eq("Cez aplikáciu sa teraz neplatí.")
+    get new_reservation_payment_path(reservation)
+    expect(response).to redirect_to(reservations_path)
   end
 
   context "with a Stripe key" do
@@ -73,6 +78,8 @@ RSpec.describe "Payments", type: :request do
   end
 
   describe "link from a reminder" do
+    before { enable_stripe }
+
     it "asks to pay a past stay, or says it is paid already" do
       travel_to(reservation.check_out + 1) { get new_reservation_payment_path(reservation) }
       expect(response.body).to include("Zaplatiť pobyt", "Splatné do")

@@ -28,14 +28,16 @@
             <th scope="col" class="border-b border-line px-5 py-3.5 font-semibold">Termín</th>
             <th scope="col" class="border-b border-line px-3 py-3.5 font-semibold">Noci · osoby · suma</th>
             <th scope="col" class="border-b border-line px-3 py-3.5 font-semibold">Stav</th>
-            <th scope="col" class="border-b border-line px-3 py-3.5 font-semibold">Splatnosť</th>
+            <% if Payments.enabled? %>
+              <th scope="col" class="border-b border-line px-3 py-3.5 font-semibold">Splatnosť</th>
+            <% end %>
             <th scope="col" class="border-b border-line px-5 py-3.5 text-right font-semibold">Akcie</th>
           </tr>
         </thead>
         <% @sections.each do |heading, reservations| %>
           <tbody>
             <tr>
-              <th scope="colgroup" colspan="5" class="border-b border-subtle bg-subtle px-5 py-2 text-left text-xs font-semibold uppercase tracking-wider text-muted"><%= heading %></th>
+              <th scope="colgroup" colspan="<%= Payments.enabled? ? 5 : 4 %>" class="border-b border-subtle bg-subtle px-5 py-2 text-left text-xs font-semibold uppercase tracking-wider text-muted"><%= heading %></th>
             </tr>
             <% reservations.each do |reservation| %>
               <%= render "reservations/row", reservation: %>
@@ -46,5 +48,11 @@
     </div>
   <% end %>
 
-  <p class="text-[13px] leading-5 text-muted">Platba je splatná do 7 dní po odchode. Zrušená rezervácia a „neprišiel som“ sa neplatia, zaplatené peniaze sa nevracajú.</p>
+  <p class="text-[13px] leading-5 text-muted">
+    <% if Payments.enabled? %>
+      Platba je splatná do 7 dní po odchode. Zrušená rezervácia a „neprišiel som“ sa neplatia, zaplatené peniaze sa nevracajú.
+    <% else %>
+      Cez aplikáciu sa teraz neplatí, suma je len informácia.
+    <% end %>
+  </p>
 <% end %>

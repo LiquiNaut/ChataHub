@@ -8,13 +8,16 @@ class PaymentsController < ApplicationController
   def new
     authorize @reservation, :show_payment?
     return redirect_to reservation_payment_path(@reservation) if @reservation.money_sent?
+    return payments_off unless Payments.enabled?
 
     authorize @reservation, :pay?
   end
 
   def create
+    authorize @reservation, :show_payment?
+    return payments_off unless Payments.enabled?
+
     authorize @reservation, :pay?
-    return payment_rejected unless Payments::StripeStrategy.enabled?
 
     url = Payments::CheckoutService.new(@reservation).call(
       success_url: reservation_payment_url(@reservation), cancel_url: reservations_url
@@ -46,13 +49,18 @@ class PaymentsController < ApplicationController
     flash[:notice] = "Stav platby overíme o chvíľu. Ak si už zaplatil, neplať znova."
   end
 
+  # Old reminder emails still link here
+  def payments_off
+    redirect_to reservations_path, alert: "Cez aplikáciu sa teraz neplatí."
+  end
+
   def payment_unavailable(error)
     Rails.error.report(error, handled: true)
     redirect_to reservations_path, alert: "Platobná brána neodpovedá. Skús to o chvíľu, rezervácia ostáva v poriadku."
   end
 
-  def payment_rejected(error = nil)
-    Rails.error.report(error, handled: true) if error
+  def payment_rejected(error)
+    Rails.error.report(error, handled: true)
     redirect_to reservations_path, alert: "Platbu sa nepodarilo spustiť. Rezervácia ostáva v poriadku."
   end
 end

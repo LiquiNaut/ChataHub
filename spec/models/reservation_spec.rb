@@ -445,6 +445,8 @@ RSpec.describe Reservation, type: :model do
   end
 
   describe "#payment_state" do
+    before { enable_stripe }
+
     let(:reservation) { create(:reservation, check_in: Date.current + 1, check_out: Date.current + 3) }
 
     it "is unpaid until the due date, that day included" do
@@ -530,6 +532,8 @@ RSpec.describe Reservation, type: :model do
   end
 
   describe "overdue payment" do
+    before { enable_stripe }
+
     let(:booker) { create(:user, :owner) }
     let!(:debt) { create(:reservation, user: booker, check_in: Date.current, check_out: Date.current + 2) }
 
@@ -585,6 +589,36 @@ RSpec.describe Reservation, type: :model do
         after_due_date(days) do
           expect(described_class.overdue).to match_array(described_class.all.select { |stay| stay.payment_state == :overdue })
         end
+      end
+    end
+  end
+
+  describe "with payments off" do
+    let(:booker) { create(:user) }
+    let!(:stay) { create(:reservation, user: booker, check_in: Date.current, check_out: Date.current + 2) }
+
+    it "owes nothing and never blocks booking" do
+      travel_to(stay.due_on + 30) do
+        expect(stay.payment_state).to be_nil
+        expect([ *described_class.unpaid, *described_class.awaiting_payment, *described_class.overdue ]).to be_empty
+        expect(build(:reservation, user: booker)).to be_valid
+      end
+    end
+
+    it "still shows a stay paid before" do
+      create(:payment, :paid, reservation: stay)
+
+      expect(stay.reload.payment_state).to eq(:paid)
+    end
+
+    it "does not turn older stays into debts once payments start" do
+      later = create(:reservation, check_in: stay.check_out, check_out: stay.check_out + 1)
+      enable_stripe
+      allow(Rails.configuration.x).to receive(:payments_since).and_return(later.check_out)
+
+      travel_to(later.due_on + 1) do
+        expect(described_class.overdue).to eq([ later ])
+        expect([ stay, later ].map(&:payment_state)).to eq([ nil, :overdue ])
       end
     end
   end

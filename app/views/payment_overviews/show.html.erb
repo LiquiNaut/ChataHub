@@ -14,7 +14,7 @@
 
     <% if @unpaid_stays.empty? %>
       <%= render layout: "shared/card" do %>
-        <p class="font-semibold">Všetko je zaplatené.</p>
+        <p class="font-semibold"><%= Payments.enabled? ? "Všetko je zaplatené." : "Platenie cez aplikáciu je vypnuté, dlhy sa nesledujú." %></p>
       <% end %>
     <% else %>
       <ul class="flex flex-col gap-3">

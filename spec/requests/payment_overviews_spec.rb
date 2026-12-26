@@ -47,7 +47,20 @@ RSpec.describe "Payment overview", type: :request do
     expect(response.body).not_to include(%(href="#{payment_overview_path}"))
   end
 
+  it "says that payments are off instead of all paid" do
+    past_stay("Nová Nora", days_ago: 20)
+    sign_in owner
+
+    get payment_overview_path
+
+    expect(rows).to be_empty
+    expect(page.text).to include("Platenie cez aplikáciu je vypnuté")
+    expect(page.text).not_to include("Všetko je zaplatené")
+  end
+
   describe "unpaid stays" do
+    before { enable_stripe }
+
     it "lists them with the overdue ones first and sums them up" do
       past_stay("Nová Nora", days_ago: 2)
       past_stay("Dlžný Dušan", days_ago: 20, extra_guests_count: 1)

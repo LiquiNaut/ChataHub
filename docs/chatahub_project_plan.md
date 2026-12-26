@@ -352,4 +352,4 @@ Práca je rozdelená na [GitHub milestones a issues](https://github.com/LiquiNau
 
 Odložené z M6: **Fio prevody** a s nimi **stav na účte** v „Prehľade platieb“ (zostatok a čas, kedy platil; vidia ho
 majitelia a admini). Najprv sa treba dohodnúť s majiteľmi chaty, najlepšie na samostatnom účte len pre chatu,
-s prístupom iba na čítanie.
+s prístupom iba na čítanie. Účet je dnes v 365.bank (ČSOB), čo sa s ním dá, je v decision logu (26. 12. 2026).
