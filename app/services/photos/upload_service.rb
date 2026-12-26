@@ -14,6 +14,7 @@ module Photos
       require "image_processing/vips"
       photo = @user.photos.build(image: @file, taken_on: Date.current)
       return photo unless photo.valid?
+      return refuse(photo, :too_many_pixels) if header.width * header.height > Photo::MAX_PIXELS
 
       photo.taken_on = taken_on || Date.current
       photo.save!
@@ -21,18 +22,26 @@ module Photos
       photo
     rescue Vips::Error
       photo.destroy! if photo.persisted?
-      photo.errors.add(:image, :unreadable)
-      photo
+      refuse(photo, :unreadable)
     end
 
     private
 
+    def refuse(photo, reason)
+      photo.errors.add(:image, reason)
+      photo
+    end
+
+    # Pixels are not read yet
+    def header
+      @header ||= Vips::Image.new_from_file(@file.path)
+    end
+
     # Cameras with a wrong clock are ignored
     def taken_on
-      image = Vips::Image.new_from_file(@file.path)
-      return unless image.get_fields.include?(EXIF_DATE)
+      return unless header.get_fields.include?(EXIF_DATE)
 
-      date = Date.strptime(image.get(EXIF_DATE)[0, 10], "%Y:%m:%d")
+      date = Date.strptime(header.get(EXIF_DATE)[0, 10], "%Y:%m:%d")
       date if date.between?(Date.new(1990), Date.current)
     rescue Date::Error
       nil

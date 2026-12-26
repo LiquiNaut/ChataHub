@@ -4,6 +4,11 @@ module AuthRateLimited
 
   private
 
+  # Guessing from many addresses counts too
+  def account_key
+    params.permit(user: :email).dig(:user, :email).to_s.strip.downcase
+  end
+
   def render_rate_limited
     self.resource = resource_class.new
     flash.now[:alert] = MESSAGE

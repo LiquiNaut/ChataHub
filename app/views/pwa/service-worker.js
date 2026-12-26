@@ -1,5 +1,5 @@
 // Read-only offline mode, network always first
-const PAGES = "chatahub-pages-v2"
+const PAGES = "chatahub-pages-v3"
 const ASSETS = "chatahub-assets-v1"
 const OFFLINE_PAGE = "/offline.html"
 const SIGN_IN = "/users/sign_in"
@@ -84,6 +84,9 @@ async function remember(response, url, frame, started) {
   if (!response.headers.get("Content-Type")?.startsWith("text/html")) return
 
   const headers = { "Content-Type": "text/html; charset=utf-8", "X-Saved-At": new Date().toISOString() }
+  // Its nonce matches the saved page
+  const policy = response.headers.get("Content-Security-Policy")
+  if (policy) headers["Content-Security-Policy"] = policy
   const copy = new Response(await response.text(), { headers })
   const cache = await caches.open(PAGES)
   if (started !== generation) return

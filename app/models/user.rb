@@ -33,6 +33,12 @@
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #
 class User < ApplicationRecord
+  # First guesses of every attacker
+  COMMON_PASSWORDS = %w[
+    1234567890 0123456789 0987654321 12345678910 1234567891 123456789a a123456789 1q2w3e4r5t 1qaz2wsx3edc qwertyuiop
+    qwertzuiop qwerty12345 qwerty123456 password12 password123 password1234 passw0rd123 heslo12345 heslo123456
+    mojeheslo1 mojeheslo123 slovensko1 slovensko123 chatahub123 iloveyou123 administrator
+  ].freeze
   PHONE_FORMAT = /\A\+[1-9]\d{7,14}\z/
 
   # No :registerable, accounts come from invitations
@@ -48,7 +54,8 @@ class User < ApplicationRecord
 
   normalizes :phone, with: ->(phone) { phone.gsub(/[\s\-()]/, "").sub(/\A00/, "+").presence }
 
-  validates :name, presence: true
+  validates :name, presence: true, length: { maximum: 80 }
+  validate :password_not_common, if: -> { password.present? }
   validates :phone, format: { with: PHONE_FORMAT }, allow_nil: true
   validate :keeps_an_admin, if: -> { role_changed? && role_was == "admin" }
 
@@ -75,6 +82,17 @@ class User < ApplicationRecord
   end
 
   private
+
+  # Repeated characters are just as weak
+  def password_not_common
+    guess = password.downcase
+    errors.add(:password, :too_common) if guess.in?(COMMON_PASSWORDS) || guess.chars.uniq.size < 4 || guess == email
+  end
+
+  # Accepting an invitation is no change
+  def send_password_change_notification?
+    super && !saved_change_to_invitation_accepted_at?
+  end
 
   def keeps_an_admin
     errors.add(:role, "posledný admin nemôže prísť o rolu") unless User.admin.where.not(id:).exists?

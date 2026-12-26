@@ -97,6 +97,14 @@ RSpec.describe "Board", type: :request do
       expect(item.reload).to have_attributes(done: false, name: "Toaletný papier")
     end
 
+    it "refuses a blank tick" do
+      item = create(:supply_item, user: member)
+
+      patch supply_item_path(item), params: { supply_item: { done: "" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
     it "explains an empty item" do
       post supply_items_path, params: { supply_item: { name: "" } }
 

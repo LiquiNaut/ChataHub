@@ -29,7 +29,7 @@ Invariants every feature must respect (details and open questions in the project
 - Reservations are **auto-confirmed** (first come, first served), **1 to 30 nights**, at most
   2 years ahead (blocks have no night limit).
 - Users edit only their own **name, phone and password** (`User#change_password`, needs the current one);
-  never their email or role. A new password signs out the other devices.
+  never their email or role. A new password signs out the other devices, sends an email, has 10+ characters and is not a common one.
 - **Cancelling** is allowed until the **check-in day inclusive** — by the booker, or by an owner/admin for
   anyone's reservation (same window). Cancelling frees the dates; cancelling twice is a no-op.
   Go through `Reservations::CancelService`, it emails the others.
@@ -98,6 +98,7 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
   with a `Propshaft::Assembly` TypeError — never re-add sprockets-rails)
 - Devise + Pundit for auth/authorization (invite-only; the `omniauth*` gems are not used for login).
   `devise_invitable` is pinned to **2.0** — 3.0.2 breaks every invite (see decision log)
+- **CSP** (`content_security_policy.rb`): no inline `style=` / `onclick`, inline scripts need the nonce, new outside hosts must be allowed there
 - `rails-i18n` (UI is Slovak, `default_locale = :sk`); dev emails land in Mailpit at
   `http://localhost:8025`
 - Active Storage + `image_processing` 2.x for photo variants — **`ruby-vips` must stay

@@ -13,6 +13,7 @@ sk:
             image:
               wrong_type: "musí byť fotka JPEG, PNG alebo WebP"
               too_big: "môže mať najviac 20 MB"
+              too_many_pixels: "má priveľké rozmery, najviac 120 megapixelov"
               unreadable: "je poškodený a nedá sa otvoriť"
   photos:
     count:

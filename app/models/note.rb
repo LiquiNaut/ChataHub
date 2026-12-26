@@ -23,6 +23,7 @@ class Note < ApplicationRecord
   normalizes :body, with: ->(body) { body.strip }
 
   validates :body, presence: true, length: { maximum: 1000 }
+  validates :pinned, inclusion: [ true, false ]
 
   scope :newest, -> { order(created_at: :desc, id: :desc) }
   scope :on_board, -> { order(pinned: :desc).merge(newest) }

@@ -20,6 +20,8 @@
 class Photo < ApplicationRecord
   CONTENT_TYPES = %w[image/jpeg image/png image/webp].freeze
   MAX_SIZE = 20.megabytes
+  # A tiny file can unpack into gigabytes
+  MAX_PIXELS = 120_000_000
   # Previews lose the GPS position
   PREVIEW = { format: :webp, saver: { strip: true, quality: 80 } }.freeze
 

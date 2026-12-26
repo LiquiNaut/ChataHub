@@ -126,6 +126,16 @@ RSpec.describe "Invitations", type: :request do
     end
   end
 
+  it "keeps an owner from changing what an admin gave" do
+    pending = User.invite!({ email: "teta@example.com", name: "Teta", role: "owner" }, admin)
+    sign_in owner
+
+    post user_invitation_path, params: invite_params
+
+    expect(flash[:alert]).to eq("Na toto nemáš oprávnenie.")
+    expect(pending.reload).to have_attributes(role: "owner", name: "Teta")
+  end
+
   describe "accepting" do
     before do
       sign_in owner
@@ -179,6 +189,14 @@ RSpec.describe "Invitations", type: :request do
       expect(user.phone).to eq("+421905111222")
       expect(user.valid_password?("heslo-na-chatu")).to be(true)
       expect(user.invitation_accepted?).to be(true)
+    end
+
+    it "keeps the invited email and role and sends no password notice" do
+      accept_params[:user].merge!(email: "iny@example.com", role: "admin")
+
+      expect { put user_invitation_path, params: accept_params }.not_to have_enqueued_job(MailDeliveryJob)
+
+      expect(User.find_by!(email: "teta@example.com")).to be_member
     end
 
     it "does not accept the same link twice" do

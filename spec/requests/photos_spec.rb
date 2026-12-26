@@ -43,6 +43,23 @@ RSpec.describe "Photos", type: :request do
       expect(response.parsed_body["error"]).to include("musí byť fotka")
     end
 
+    it "refuses a small file with huge dimensions" do
+      stub_const("Photo::MAX_PIXELS", 100)
+
+      expect { upload }.not_to change(ActiveStorage::Blob, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to include("najviac 120 megapixelov")
+    end
+
+    it "stops a flood of uploads" do
+      get photos_path
+      301.times { post photos_path, params: { photo: { image: "text" } } }
+
+      expect(response).to have_http_status(:too_many_requests)
+      expect(response.parsed_body["error"]).to include("Priveľa fotiek")
+    end
+
     it "refuses something else than a file" do
       post photos_path, params: { photo: { image: "text" } }
 

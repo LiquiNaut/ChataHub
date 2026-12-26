@@ -1,4 +1,6 @@
 class PhotosController < ApplicationController
+  # Protects the disk, 6 GB an hour at most
+  rate_limit to: 300, within: 1.hour, only: :create, by: -> { current_user.id }, with: -> { render_rate_limited }
   before_action :set_photo, only: %i[show image destroy]
 
   def index
@@ -43,6 +45,10 @@ class PhotosController < ApplicationController
   end
 
   private
+
+  def render_rate_limited
+    render json: { error: "Priveľa fotiek naraz, pokračuj o hodinu." }, status: :too_many_requests
+  end
 
   def set_photo
     @photo = Photo.find(params[:id])

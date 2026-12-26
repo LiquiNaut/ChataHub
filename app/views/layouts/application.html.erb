@@ -10,7 +10,7 @@
     <%= csp_meta_tag %>
 
     <%# Apply saved theme before paint, avoids flash %>
-    <script>
+    <script nonce="<%= content_security_policy_nonce %>">
       try {
         const theme = localStorage.getItem("theme")
         if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme
