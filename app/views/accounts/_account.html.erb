@@ -1,0 +1,30 @@
+<%# locals: (user:) %>
+<li id="<%= dom_id(user) %>" class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-5">
+  <div class="flex min-w-0 items-center gap-3">
+    <%= render "shared/avatar", user:, size: "size-11 text-sm" %>
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <span class="flex flex-wrap items-center gap-2 font-semibold wrap-anywhere">
+        <%= user.name %>
+        <%= ui_badge t("roles.#{user.role}") unless user.member? %>
+        <%= ui_badge "Pozvánka čaká", tone: :unpaid if user.invited_to_sign_up? && !user.access_revoked? %>
+      </span>
+      <span class="text-sm text-muted wrap-anywhere"><%= user.email %></span>
+      <% if user.access_revoked? %>
+        <span class="text-sm text-muted">Bez prístupu od <%= l user.access_revoked_at.to_date, format: :stay %></span>
+      <% end %>
+    </div>
+  </div>
+  <% if user == current_user %>
+    <span class="shrink-0 text-sm text-muted">To si ty</span>
+  <% elsif user.access_revoked? %>
+    <%= button_to "Vrátiť prístup", restore_access_account_path(user), method: :patch,
+          class: ui_button_classes(:secondary, block: true), form_class: "shrink-0",
+          form: { data: { turbo_confirm: (user.invited_to_sign_up? ? "Pozvánku potom pošli znova." : "Na #{user.email} príde odkaz na nastavenie nového hesla, staré už neplatí."),
+                          confirm_title: "Vrátiť prístup: #{user.name}?", confirm_accept: "Vrátiť prístup", confirm_tone: "primary" } } %>
+  <% else %>
+    <%= button_to "Odobrať prístup", revoke_access_account_path(user), method: :patch,
+          class: ui_button_classes(:danger_outline, block: true), form_class: "shrink-0",
+          form: { data: { turbo_confirm: "Účet sa hneď odhlási na všetkých zariadeniach. Rezervácie ostanú a prístup sa dá vrátiť.",
+                          confirm_title: "Odobrať prístup: #{user.name}?", confirm_accept: "Odobrať prístup" } } %>
+  <% end %>
+</li>

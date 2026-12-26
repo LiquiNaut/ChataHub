@@ -20,6 +20,23 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-26 — Prístup sa odoberá, účty sa nemažú
+**Typ:** Pridané · **PR:** #218 (issue #214)
+
+**Kontext:** Nedalo sa nikomu zavrieť prístup, napríklad po strate telefónu. Zmazať účet nejde, visia na ňom rezervácie
+a platby.
+
+**Rozhodnutie:**
+- Admin na stránke „Ľudia a prístup“ prístup odoberie alebo vráti (`User#revoke_access!`, `restore_access!`), nikdy nie sebe.
+- Odobratie platí okamžite na všetkých zariadeniach, zruší adresu kalendára, zastaví e-maily a zneplatní heslo.
+- Po vrátení príde odkaz na nové heslo. Rezervácie, fotky a nezaplatené pobyty ostávajú.
+- Nehovoríme tomu „blokovanie“, to v appke znamená zatvorené dni.
+
+**Dôvod:** Bez zneplatnenia hesla by po vrátení prístupu ožilo aj prihlásenie v stratenom telefóne.
+**Kedy prehodnotiť:** ak bude treba účet naozaj zmazať (GDPR) → anonymizácia.
+
+---
+
 ## 2026-12-26 — Sprísnenie appky pred deployom
 **Typ:** Rozhodnuté · **PR:** #216 (issue #212)
 

@@ -26,6 +26,8 @@ Invariants every feature must respect (details and open questions in the project
 - **Roles** (`enum :role` on `User`, enforced by Pundit): `member`, `owner` (the cabin's co-owners —
   invite people, cancel others' reservations, block dates), `admin` (also manages roles). Never name
   a role `user`.
+- **Access** is taken away and given back only by an admin (`/accounts`, `User#revoke_access!`), never by deleting the user. Without access:
+  no sign-in, no emails, no calendar feed, not a companion; stays and debts remain. List people with `User.with_access`.
 - Reservations are **auto-confirmed** (first come, first served), **1 to 30 nights**, at most
   2 years ahead (blocks have no night limit).
 - Users edit only their own **name, phone and password** (`User#change_password`, needs the current one);
@@ -68,6 +70,7 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
 | Code | SK (UI, docs) | Meaning |
 | --- | --- | --- |
 | `User`, user | používateľ | Any invited account. Not "member". |
+| access (`access_revoked_at`) | prístup | Whether a user may sign in. Not "blocked", a block is closed dates. |
 | `member` / `owner` / `admin` | člen / majiteľ / admin | Values of `User#role` only. |
 | booker (`reservation.user`) | rezervujúci | Who made the reservation: pays, cancels, marks `no_show`. |
 | companion (`ReservationCompanion`) | spolucestujúci | Another `User` going on the stay (#91). |

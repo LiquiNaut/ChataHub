@@ -3,6 +3,7 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
+#  access_revoked_at      :datetime
 #  calendar_token         :string
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
