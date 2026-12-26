@@ -23,6 +23,7 @@ class SupplyItem < ApplicationRecord
   normalizes :name, with: ->(name) { name.squish }
 
   validates :name, presence: true, length: { maximum: 60 }
+  validates :done, inclusion: [ true, false ]
 
   # Missing things first
   scope :on_board, -> { order(:done, :created_at, :id) }

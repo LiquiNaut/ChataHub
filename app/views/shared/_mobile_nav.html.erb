@@ -1,7 +1,6 @@
 <%# locals: (items:, active:) %>
 <nav aria-label="Hlavná navigácia"
-     class="grid border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
-     style="grid-template-columns: repeat(<%= items.size %>, minmax(0, 1fr))">
+     class="grid auto-cols-fr grid-flow-col border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
   <% items.each do |item| %>
     <%= link_to item[:path],
           "aria-current": ("page" if item[:key] == active),

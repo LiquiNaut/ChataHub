@@ -20,6 +20,24 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-26 — Sprísnenie appky pred deployom
+**Typ:** Rozhodnuté · **PR:** #216 (issue #212)
+
+**Kontext:** Audit podľa OWASP Top 10 (2025) našiel miesta, ktoré treba pred verejným spustením sprísniť.
+
+**Rozhodnutie:**
+- **CSP** s nonce pre každú požiadavku: spustia sa iba naše skripty, formuláre smú odísť len k nám a na Stripe.
+- V produkcii iba HTTPS a iba doména z `APP_HOST`; výnimku má `/up`.
+- Heslo má aspoň 10 znakov a najbežnejšie sa odmietnu. Staršie heslá platia ďalej. Po zmene hesla príde e-mail.
+- Na jeden účet najviac 20 pokusov o prihlásenie a 5 e-mailov na obnovu hesla za hodinu, navyše k limitu na IP adresu.
+- Fotka najviac 120 megapixelov a 300 nahratí za hodinu na človeka.
+
+**Dôvod:** Limit na IP adresu sa dá obísť striedaním adries. Nevýhoda limitu na účet: kto pozná e-mail, vie človeku
+na hodinu zablokovať prihlásenie; zapamätané zariadenia to neovplyvní. Dvojfaktorové prihlásenie je pre ~20 ľudí priveľa.
+**Kedy prehodnotiť:** ak niekto bude prihlasovanie zneužívať, alebo ak majú mať admini druhý faktor.
+
+---
+
 ## 2026-12-26 — Server na Hetzneri, doména cez WebSupport, zálohy robí poskytovateľ
 **Typ:** Rozhodnuté · **PR:** #210 (issue #126, #128)
 

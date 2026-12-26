@@ -78,7 +78,7 @@ module SystemTests
   def saved_pages
     page.evaluate_async_script(<<~JS)
       const done = arguments[0]
-      caches.open("chatahub-pages-v2").then((cache) => cache.keys()).then((keys) => done(keys.map((key) => new URL(key.url).pathname + new URL(key.url).search)))
+      caches.open("chatahub-pages-v3").then((cache) => cache.keys()).then((keys) => done(keys.map((key) => new URL(key.url).pathname + new URL(key.url).search)))
     JS
   end
 

@@ -17,6 +17,8 @@ sk:
           attributes:
             current_password:
               invalid: "nie je správne"
+            password:
+              too_common: "je príliš bežné, zvoľ iné"
   roles:
     member: "Člen"
     owner: "Majiteľ"

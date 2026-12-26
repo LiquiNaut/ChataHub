@@ -36,6 +36,14 @@ RSpec.describe "Changing the password", type: :request do
     expect(user.reload.valid_password?("nove-heslo-1")).to be(true)
   end
 
+  it "tells the owner of the account by email" do
+    log_in
+
+    perform_enqueued_jobs { change }
+
+    expect(ActionMailer::Base.deliveries.last).to have_attributes(to: [ user.email ], subject: "ChataHub – heslo bolo zmenené")
+  end
+
   it "still remembers this device after the browser closes" do
     log_in(remember_me: "1")
     change

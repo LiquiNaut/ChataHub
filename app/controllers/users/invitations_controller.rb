@@ -17,7 +17,10 @@ module Users
       return unless action_name == "create"
 
       role = invite_params[:role] || "member"
-      raise Pundit::NotAuthorizedError unless policy(:invitation).assignable_roles.include?(role)
+      # Resending must not change what an admin gave
+      pending_role = User.invitation_not_accepted.find_by(email: invite_params[:email].to_s.strip.downcase)&.role
+      allowed = policy(:invitation).assignable_roles
+      raise Pundit::NotAuthorizedError unless [ role, pending_role ].compact.all? { |name| allowed.include?(name) }
     end
 
     def invite_params

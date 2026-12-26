@@ -40,7 +40,7 @@ class ApplicationController < ActionController::Base
 
   def configure_permitted_parameters
     devise_parameter_sanitizer.permit(:invite, keys: %i[name role])
-    devise_parameter_sanitizer.permit(:accept_invitation, keys: %i[name phone])
+    devise_parameter_sanitizer.permit(:accept_invitation, keys: %i[name phone], except: %i[email])
   end
 
   def user_not_authorized
