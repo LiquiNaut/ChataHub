@@ -356,5 +356,7 @@ Práca je rozdelená na [GitHub milestones a issues](https://github.com/LiquiNau
 | **M3 – Základy pred platbami** | e-maily cez Sidekiq a Mailpit, `solid_errors`, testy v prehliadači | `v0.3.0` |
 | **M4 – Platby** | Stripe (test mód), webhooky, splatnosť, blokovanie nezaplatených | `v0.4.0` |
 | **M5 – UX a notifikácie** | živý kalendár, iCal feed, e-maily o pobytoch, úprava profilu, slovenské chyby | `v0.5.0` |
-| **M6 – Bonusy** | fotky, nástenka, počasie, štatistiky, PWA, Fio prevody | — |
+| **M6 – Bonusy** | fotky, nástenka, počasie, inštalácia do telefónu, čítanie offline, nový profil | `v0.6.0` |
 | **M7 – Prvý deploy** | produkčný Docker, Kamal, VPS, doména, HTTPS, Resend, zálohy, CD z tagu | — |
+
+Odložené z M6: **štatistiky** (zatiaľ nie sú potrebné) a **Fio prevody** (až po dohode s majiteľmi chaty).

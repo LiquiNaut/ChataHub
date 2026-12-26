@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ChataHub is a Rails 8 family cabin reservation system ("first come, first served" booking with Stripe
 payments, email notifications, weather and calendar integration, and photo management). Users
-(M1), reservations (M2), payments (M4) and notifications (M5) are done; the deploy comes last (M7).
+(M1), reservations (M2), payments (M4), notifications (M5) and extras (M6: photos, board, weather, offline) are done; the deploy comes last (M7).
 
 See `docs/chatahub_project_plan.md` (feature/roadmap) and `docs/project_structure_patterns.md` (intended
 architecture/design patterns) for the full target design before adding new domains.
@@ -235,8 +235,11 @@ admins see `/payment_overview`. Specs stub Stripe with `enable_stripe` + WebMock
 `Reservations::Notifier`, `ArrivalReminderJob`), live calendar (`CalendarSignal`), iCal feed (`CalendarFeed`), editing own
 profile and password, Slovak error pages and error names (`ErrorLabel`).
 
-**Next: M6 – Bonusy.** **The deploy is the last milestone (M7)**,
-after all features. Payments stay in test mode: before real money, the tax questions need an adviser.
+**M6 – Bonusy (`v0.6.0`) is done:** photo gallery (`/photos`), board with notes and supplies (`/board`), weather with a
+detail of each day (`WeatherDay`, `Weather::FetchService`, `FetchWeatherJob`), installable PWA readable offline
+(`service-worker.js`), two-column profile. The secret calendar address loads from `/calendar_token` only when opened.
+
+**Next: M7 – Prvý deploy**, the last milestone. Statistics and Fio transfers were not part of M6, they wait for a decision. Payments stay in test mode: before real money, the tax questions need an adviser.
 
 ## Development Environment
 
