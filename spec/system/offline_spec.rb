@@ -52,9 +52,36 @@ RSpec.describe "Offline mode" do
     expect(page).to have_css("#stay", text: "3 noci")
   end
 
+  it "saves all main pages after signing in, none of them opened" do
+    logout
+    create(:note, body: "Vypni istič")
+    create(:reservation, user:, check_in: Date.current + 5, check_out: Date.current + 7)
+    visit new_user_session_path
+    fill_in "E-mail", with: user.email
+    fill_in "Heslo", with: user.password
+    click_button "Prihlásiť sa"
+    expect(page).to have_css("h2", text: "Nová rezervácia")
+    wait_for_main_pages
+    go_offline
+
+    visit root_path
+    expect(page).to have_text("Bez spojenia · stav z")
+    click_link "Moje rezervácie"
+    expect(page).to have_text("2 noci")
+    click_link "Nástenka"
+    expect(page).to have_text("Vypni istič")
+    click_link "Kalendár"
+    click_link "Nasledujúci mesiac"
+    expect(page).to have_css("[data-date='#{Date.current.next_month.beginning_of_month.iso8601}']")
+    use_phone
+    visit board_path
+    click_link "Zásoby"
+    expect(page).to have_text("Nič nechýba.")
+  end
+
   it "forgets everything after signing out" do
     visit root_path
-    wait_for_saved "/"
+    wait_for_main_pages
     click_link "Profil"
     expect(page).to have_css("h1", text: "Profil")
     expect(saved_pages).not_to include("/profile")
@@ -87,7 +114,7 @@ RSpec.describe "Offline mode" do
 
   it "shows the saved page when the server is too slow" do
     visit root_path
-    wait_for_saved "/"
+    wait_for_main_pages
     allow(Rails.application).to receive(:call).and_wrap_original do |original, env|
       sleep 5 if env["PATH_INFO"] == "/"
       original.call(env)

@@ -25,7 +25,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 **Kontext:** Na chate býva slabý signál a appka bez internetu neukázala nič.
 
-**Rozhodnutie:** Service worker ukladá naposledy otvorený kalendár, rezervácie a nástenku (najviac 14 dní).
+**Rozhodnutie:** Service worker si po otvorení appky sám uloží kalendár, rezervácie a nástenku (najviac 14 dní).
 Vždy sa pýta najprv servera, kópiu ukáže až pri výpadku alebo po 3 sekundách čakania, s časom uloženia
 a vypnutými formulármi. Zmenu spojenia na chvíľu oznámi „matné sklo“ cez celú obrazovku, natrvalo nie, lebo by bránilo čítaniu. Odhlásenie kópie zmaže.
 

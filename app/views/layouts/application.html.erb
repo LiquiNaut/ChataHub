@@ -19,6 +19,9 @@
 
     <%# How old an offline page is %>
     <%= tag.meta name: "rendered-at", content: Time.current.iso8601 %>
+    <% if user_signed_in? %>
+      <%= tag.meta name: "offline-pages", content: offline_pages.join(" ") %>
+    <% end %>
 
     <%= yield :head %>
 

@@ -86,6 +86,11 @@ module SystemTests
     page.document.synchronize(10) { raise Capybara::ElementNotFound, "#{path} is not saved" unless saved_pages.include?(path) }
   end
 
+  # Background requests finished
+  def wait_for_main_pages
+    page.evaluate_script("document.querySelector('meta[name=offline-pages]').content").split.each { |path| wait_for_saved path }
+  end
+
   def use_phone
     page.current_window.resize_to(*PHONE)
   end

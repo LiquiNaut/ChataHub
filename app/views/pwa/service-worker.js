@@ -65,6 +65,8 @@ function giveUp() {
 function keyFor(url, frame) {
   const key = new URL(url)
   key.hash = ""
+  // Same page, two addresses
+  if (key.pathname === "/") key.pathname = "/calendar"
   if (frame) key.searchParams.set("_frame", frame)
   return key.href
 }
