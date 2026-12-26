@@ -37,18 +37,20 @@
   </div>
 </section>
 
-<%# Left on wide screens, an open day may pass the line %>
-<div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-3 xl:row-span-2 xl:row-start-1 xl:h-0 xl:min-h-full xl:has-[details[open]]:after:h-4 xl:has-[details[open]]:after:shrink-0 xl:has-[details[open]]:after:content-['']">
+<%# Left on wide screens, an open day leaves room for one stay %>
+<div class="group/overview flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-3 xl:row-span-2 xl:row-start-1 xl:h-0 xl:min-h-full">
   <%= render "weather/overview", days: WeatherDay.coming.limit(7).to_a %>
 
-  <section aria-labelledby="stays-title" class="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4 xl:min-h-64 xl:flex-1 xl:shrink-0 xl:p-5">
+  <section aria-labelledby="stays-title" class="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4 xl:min-h-64 xl:flex-1 xl:shrink-0 xl:group-has-[details[open]]/overview:min-h-40 xl:group-has-[details[open]]/overview:flex-none xl:p-5">
     <h2 id="stays-title" class="font-bold">Kto je na chate</h2>
     <% if calendar.stays.empty? %>
       <p class="text-sm text-muted">V tomto mesiaci je chata voľná.</p>
     <% end %>
-    <ul class="relative -mx-2 flex flex-col divide-y divide-line xl:h-0 xl:flex-auto xl:overflow-y-auto">
+    <ul class="relative -mx-2 flex flex-col divide-y divide-line xl:h-0 xl:flex-auto xl:overflow-y-auto xl:[scrollbar-width:thin]">
+      <%# The one left is current or next %>
+      <% ahead = calendar.stays.any? { |stay| stay.check_out >= Date.current } %>
       <% calendar.stays.each do |stay| %>
-        <li>
+        <%= tag.li class: ("xl:group-has-[details[open]]/overview:hidden" if ahead && stay.check_out < Date.current) do %>
           <%= link_to reservation_path(stay), data: { turbo_frame: "stay", stay_picker_keep: true, stay_url: reservation_path(stay) },
                 class: "flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-subtle data-open:inset-ring-2 data-open:inset-ring-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent" do %>
             <span class="<%= class_names("flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold", calendar_fill(stay)) %>"><%= calendar_initials(stay) %></span>
@@ -62,7 +64,7 @@
             </span>
             <span class="text-[13px] font-medium text-muted xl:hidden"><%= format_stay(stay.check_in, stay.check_out) %></span>
           <% end %>
-        </li>
+        <% end %>
       <% end %>
     </ul>
   </section>

@@ -15,6 +15,25 @@ RSpec.describe "Weather on the calendar", type: :system do
     find_field(label).execute_script("this.dispatchEvent(new Event('input', { bubbles: true }))")
   end
 
+  def column_bottoms
+    page.evaluate_script(<<~JS)
+      [ "#stays-title", "[data-stay-picker-target=month]", "aside a[href='/photos']" ].map((css) => {
+        const part = document.querySelector(css)
+        return Math.round((part.closest("section") || part).getBoundingClientRect().bottom)
+      })
+    JS
+  end
+
+  def inside?(css, parent)
+    page.evaluate_script(<<~JS)
+      (() => {
+        const item = document.querySelector("#{css}")
+        const [ inner, outer ] = [ item, item.closest("#{parent}") ].map((part) => part.getBoundingClientRect())
+        return inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1
+      })()
+    JS
+  end
+
   it "scrolls the forecast, never the page" do
     [ -> { }, -> { use_phone } ].each do |screen|
       screen.call
@@ -58,17 +77,37 @@ RSpec.describe "Weather on the calendar", type: :system do
     end
   end
 
-  it "ends all columns in one line" do
+  it "ends all columns in one line, also with a day open" do
+    WeatherDay.update_all(details: build(:weather_day, :detailed).details)
     [ 0, 6 ].each do |stays|
-      stays.times { |i| create(:reservation, check_in: check_in + 40 + i, check_out: check_in + 41 + i) }
+      stays.times { |i| create(:reservation, cabin: Cabin.first, check_in: check_in + 40 + i, check_out: check_in + 41 + i) }
       visit_calendar (check_in + 40).beginning_of_month
-      bottoms = page.evaluate_script(<<~JS)
-        [ "#stays-title", "[data-stay-picker-target=month]", "aside a[href='/photos']" ].map((css) => {
-          const part = document.querySelector(css)
-          return Math.round((part.closest("section") || part).getBoundingClientRect().bottom)
-        })
-      JS
-      expect(bottoms.uniq.size).to eq(1), bottoms.inspect
+      wait_for_controller "unfold"
+      expect(column_bottoms.uniq.size).to eq(1), column_bottoms.inspect
+
+      all("summary").last.click
+      expect(page).to have_css("details[open]")
+      page.document.synchronize { raise Capybara::ElementNotFound, "day is cut off" unless inside?("details[open]", "ul") }
+      expect(column_bottoms.uniq.size).to eq(1), column_bottoms.inspect
+    end
+    # One whole stay is left
+    expect(inside?("#stays-title + ul li", "ul")).to be(true)
+  end
+
+  it "leaves the current stay beside an open day, not one that is over" do
+    travel_to(Time.zone.local(2027, 3, 1, 12)) do
+      %w[Eva Jana].each_with_index do |name, i|
+        create(:reservation, cabin: Cabin.first, user: create(:user, name:), check_in: Date.new(2027, 3, 5 + i * 10), check_out: Date.new(2027, 3, 8 + i * 10))
+      end
+    end
+    travel_to(Time.zone.local(2027, 3, 10, 12)) do
+      create(:weather_day, date: Date.current)
+      sign_in create(:user)
+      visit_calendar Date.current
+      expect(page).to have_css("#stays-title + ul li", count: 2)
+
+      find("summary").click
+      expect(page).to have_css("#stays-title + ul li", count: 1, text: "Jana")
     end
   end
 

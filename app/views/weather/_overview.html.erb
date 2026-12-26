@@ -1,17 +1,17 @@
 <%# locals: (days:) %>
 <%# Each day unfolds, one at a time %>
 <% if days.any? %>
-  <section aria-labelledby="weather-overview" data-stay-picker-keep class="flex min-w-0 flex-col gap-2 rounded-[20px] border border-line bg-surface p-4 xl:shrink-0 xl:p-5">
+  <section aria-labelledby="weather-overview" data-stay-picker-keep class="flex min-w-0 flex-col gap-2 rounded-[20px] border border-line bg-surface p-4 xl:min-h-0 xl:p-5">
     <h2 id="weather-overview" class="font-bold">Počasie na chate</h2>
-    <ul class="relative -mx-2 flex flex-col divide-y divide-line">
+    <ul data-controller="unfold" class="relative -mx-2 flex flex-col divide-y divide-line xl:min-h-0 xl:overflow-y-auto xl:[scrollbar-width:thin]">
       <% days.each do |day| %>
         <li>
-          <details name="weather-day" class="group/day">
+          <details name="weather-day" data-action="toggle->unfold#show" class="group/day">
             <summary class="grid min-h-11 cursor-pointer list-none grid-cols-[3rem_2rem_1fr_auto_1rem] items-center gap-1 rounded-xl px-2 py-1.5 hover:bg-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
               <span class="text-sm font-semibold"><%= day.date.today? ? "Dnes" : l(day.date, format: "%a %-d.") %></span>
               <span aria-hidden="true" class="text-xl leading-6"><%= weather_icon(day) %></span>
               <span class="sr-only"><%= weather_name(day) %></span>
-              <span class="text-right text-xs text-muted"><%= render "weather/rain", day: %></span>
+              <span class="text-right text-xs whitespace-nowrap text-muted"><%= render "weather/rain", day: %></span>
               <span class="min-w-16 text-right text-sm font-bold"><%= render "weather/temperatures", day: %></span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-muted group-open/day:rotate-180 motion-safe:transition-transform"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
