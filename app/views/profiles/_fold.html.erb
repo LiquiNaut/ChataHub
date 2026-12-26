@@ -1,0 +1,15 @@
+<%# locals: (title:, hint: nil, css: nil) %>
+<li class="<%= css %>">
+  <details class="group/fold">
+    <summary class="flex min-h-14 items-center justify-between gap-3 px-5 py-2.5 hover:bg-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+      <span class="flex min-w-0 flex-col">
+        <span class="text-[15px] font-semibold"><%= title %></span>
+        <% if hint %>
+          <span class="text-[13px] text-muted"><%= hint %></span>
+        <% end %>
+      </span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-muted group-open/fold:rotate-180 motion-safe:transition-transform"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="flex flex-col gap-4 px-5 pt-1 pb-5"><%= yield %></div>
+  </details>
+</li>

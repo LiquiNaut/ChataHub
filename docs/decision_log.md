@@ -20,6 +20,20 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-26 — Profil sa dá čítať offline, tajná adresa nie
+**Typ:** Rozhodnuté · **PR:** #206 (issue #200)
+
+**Kontext:** Profil sa offline neukladal, lebo obsahoval tajnú adresu kalendára.
+
+**Rozhodnutie:** Adresa má vlastnú stránku `/calendar_token` a do profilu sa načíta až po rozkliknutí. Service worker
+ju neukladá, samotný profil áno. Úpravy a odhlásenie sú bez spojenia vypnuté.
+
+**Dôvod:** Kto má adresu, vidí obsadenosť chaty bez prihlásenia, preto nesmie ostať uložená v zariadení.
+Odhlásenie musí potvrdiť server, inak by prihlásenie platilo ďalej.
+**Kedy prehodnotiť:** ak by do profilu pribudol ďalší tajný údaj, musí ísť tou istou cestou.
+
+---
+
 ## 2026-12-26 — Podrobnosti počasia v jednom JSON stĺpci
 **Typ:** Rozhodnuté · **PR:** #202 (issue #198)
 

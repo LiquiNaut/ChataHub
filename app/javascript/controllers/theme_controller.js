@@ -1,5 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
+const DARK = window.matchMedia("(prefers-color-scheme: dark)")
+
 // Light / dark / system theme switch
 export default class extends Controller {
   static targets = ["option", "sun", "moon"]
@@ -7,19 +9,17 @@ export default class extends Controller {
   connect() {
     this.sync = () => this.render(this.current)
     window.addEventListener("theme:changed", this.sync)
+    DARK.addEventListener("change", this.sync)
     this.render(this.current)
   }
 
   disconnect() {
     window.removeEventListener("theme:changed", this.sync)
+    DARK.removeEventListener("change", this.sync)
   }
 
   select(event) {
     this.apply(event.params.theme)
-  }
-
-  toggle() {
-    this.apply(this.effective === "dark" ? "light" : "dark")
   }
 
   apply(theme) {
@@ -41,11 +41,8 @@ export default class extends Controller {
     })
 
     const dark = this.effective === "dark"
-    this.sunTargets.forEach((icon) => icon.hidden = !dark)
-    this.moonTargets.forEach((icon) => icon.hidden = dark)
-    if (this.sunTargets.length) {
-      this.element.setAttribute("aria-label", dark ? "Prepnúť na svetlý režim" : "Prepnúť na tmavý režim")
-    }
+    this.sunTargets.forEach((icon) => icon.toggleAttribute("hidden", dark))
+    this.moonTargets.forEach((icon) => icon.toggleAttribute("hidden", !dark))
   }
 
   get current() {
@@ -54,6 +51,6 @@ export default class extends Controller {
 
   get effective() {
     if (this.current !== "system") return this.current
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+    return DARK.matches ? "dark" : "light"
   }
 }

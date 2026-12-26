@@ -84,7 +84,7 @@ RSpec.describe "Offline mode" do
     wait_for_main_pages
     click_link "Profil"
     expect(page).to have_css("h1", text: "Profil")
-    expect(saved_pages).not_to include("/profile")
+    expect(saved_pages).to include("/profile")
     click_button "Odhlásiť sa"
     expect(page).to have_button("Prihlásiť sa")
     page.document.synchronize { raise Capybara::ElementNotFound, "still saved" if saved_pages.any? }
@@ -112,6 +112,38 @@ RSpec.describe "Offline mode" do
     expect(page).to have_field("Text pre rodinu", with: "Došlo drevo")
     click_button "Pridať poznámku"
     expect(page).to have_css("p", text: "Došlo drevo")
+  end
+
+  it "shows the profile without the calendar address, the theme still changes" do
+    user.reset_calendar_token!
+    visit profile_path
+    wait_for_main_pages
+    find("summary", text: "Kalendár v telefóne").click
+    expect(page).to have_field("Tvoja tajná adresa")
+    saved = page.evaluate_async_script(<<~JS)
+      const done = arguments[0]
+      caches.keys().then((names) => Promise.all(names.map((name) => caches.open(name).then(async (cache) => {
+        const pages = await Promise.all((await cache.keys()).map((key) => cache.match(key).then((page) => page.text())))
+        return pages.join("")
+      })))).then((all) => done(all.join("")))
+    JS
+    expect(saved).to include(user.email)
+    expect(saved).not_to include(user.calendar_token)
+    go_offline
+
+    visit profile_path
+    expect(page).to have_text("Bez spojenia · stav z")
+    expect(page).to have_button("Odhlásiť sa", disabled: true)
+    expect(page).to have_text("Odhlásiť sa dá až po pripojení.")
+    expect(find_link("Zmeniť heslo").style("pointer-events")).to eq("pointer-events" => "none")
+    find("summary", text: "Kalendár v telefóne").click
+    expect(page).to have_text("Na toto treba spojenie s internetom.")
+
+    wait_for_controller "theme"
+    expect(page).to have_no_text("Nemáš spojenie")
+    click_button "Vzhľad"
+    find("[role=radio]", text: "Tmavý").click
+    expect(page).to have_css("html[data-theme=dark]")
   end
 
   it "shows the saved page when the server is too slow" do

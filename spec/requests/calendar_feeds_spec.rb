@@ -70,7 +70,7 @@ RSpec.describe "Calendar feed", type: :request do
     it "is made on request and replaced by a new one" do
       user = create(:user)
       sign_in user
-      get profile_path
+      get calendar_token_path
       expect(response.body).to include("Vytvoriť adresu")
 
       post calendar_token_path
@@ -85,10 +85,19 @@ RSpec.describe "Calendar feed", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
-    it "needs a signed-in user" do
-      post calendar_token_path
+    it "never gets into the profile page, which is saved offline" do
+      sign_in user
+      get profile_path
 
-      expect(response).to redirect_to(new_user_session_path)
+      expect(response.body).not_to include(user.calendar_token)
+      expect(response.parsed_body.at_css("turbo-frame#calendar-token")).to have_attributes(attributes: include("loading", "src"))
+    end
+
+    it "needs a signed-in user" do
+      [ -> { get calendar_token_path }, -> { post calendar_token_path } ].each do |request|
+        request.call
+        expect(response).to redirect_to(new_user_session_path)
+      end
     end
   end
 end

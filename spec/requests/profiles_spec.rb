@@ -17,6 +17,15 @@ RSpec.describe "Profile", type: :request do
     expect(response.body).to include("Jana", "jana@example.com", "Majiteľ", "Odhlásiť sa")
   end
 
+  it "shows the management only to those who may use it" do
+    { member: [], owner: [ "Pozvať člena", "Prehľad platieb" ], admin: [ "Pozvať člena", "Prehľad platieb", "Chyby v aplikácii" ] }.each do |role, links|
+      sign_in create(:user, role:)
+      get profile_path
+      expect([ "Správa chaty", "Pozvať člena", "Prehľad platieb", "Chyby v aplikácii" ].select { |text| response.body.include?(text) })
+        .to eq(links.any? ? [ "Správa chaty", *links ] : [])
+    end
+  end
+
   it "shows the released version only to signed-in users" do
     version = "v#{Rails.root.join("VERSION").read.strip}"
 

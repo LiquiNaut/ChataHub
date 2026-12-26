@@ -2,7 +2,7 @@ module NavigationHelper
   # Saved for reading without a connection
   def offline_pages
     next_month = Date.current.next_month.strftime("%Y-%m")
-    [ calendar_path, calendar_path(month: next_month), reservations_path, board_path, board_path(tab: "supplies") ]
+    [ calendar_path, calendar_path(month: next_month), reservations_path, board_path, board_path(tab: "supplies"), profile_path ]
   end
 
   def main_navigation_items

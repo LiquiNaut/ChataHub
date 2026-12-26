@@ -13,6 +13,6 @@
                                  item[:key] == active ? "bg-mine font-bold text-mine-ink" : "font-semibold text-ink hover:bg-subtle") %>
       <% end %>
     </nav>
-    <%= render "shared/theme_toggle" %>
+    <%= render "shared/theme_toggle", css: "top-16 right-[max(1.5rem,calc(50%-656px))]" %>
   </div>
 </header>
