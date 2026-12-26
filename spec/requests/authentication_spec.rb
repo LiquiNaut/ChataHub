@@ -22,7 +22,7 @@ RSpec.describe "Authentication", type: :request do
     it "can switch the theme on the login page" do
       get new_user_session_path
 
-      expect(response.body).to include('data-action="theme#toggle"')
+      expect(response.body).to include('popovertarget="theme-menu"')
     end
 
     it "has no sign-up route" do

@@ -1,9 +1,23 @@
-<button type="button" data-controller="theme" data-action="theme#toggle" aria-label="Prepnúť režim"
-        class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-ink hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-  <svg data-theme-target="moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>
-  </svg>
-  <svg data-theme-target="sun" hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>
-  </svg>
-</button>
+<%# locals: (css:) %>
+<div data-controller="theme" class="shrink-0">
+  <button type="button" popovertarget="theme-menu" aria-label="Vzhľad"
+          class="inline-flex size-11 items-center justify-center rounded-xl text-ink hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+    <svg data-theme-target="moon" hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>
+    </svg>
+    <svg data-theme-target="sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>
+    </svg>
+  </button>
+  <div id="theme-menu" popover role="radiogroup" aria-label="Režim zobrazenia"
+       class="<%= class_names("absolute inset-auto m-0 w-44 rounded-2xl border border-line bg-surface p-1.5 text-ink shadow-lg", css) %>">
+    <% { "system" => "Systém", "light" => "Svetlý", "dark" => "Tmavý" }.each do |theme, label| %>
+      <button type="button" role="radio" aria-checked="false" popovertarget="theme-menu" popovertargetaction="hide"
+              data-theme-target="option" data-action="theme#select" data-theme-theme-param="<%= theme %>"
+              class="group/option flex min-h-11 w-full items-center justify-between rounded-xl px-3 text-[15px] font-semibold hover:bg-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
+        <%= label %>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hidden text-accent group-aria-checked/option:block"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      </button>
+    <% end %>
+  </div>
+</div>

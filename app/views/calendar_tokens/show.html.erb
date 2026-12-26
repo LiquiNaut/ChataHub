@@ -1,0 +1,44 @@
+<% content_for :title, "Kalendár v telefóne · ChataHub" %>
+
+<%= render layout: "shared/page", locals: { active: :profile } do %>
+  <%= link_to "‹ Profil", profile_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
+  <h1 class="text-2xl font-bold md:text-[28px]">Kalendár v telefóne</h1>
+  <%= turbo_frame_tag "calendar-token", class: "flex max-w-xl flex-col gap-4" do %>
+    <% if current_user.calendar_token %>
+      <% address = calendar_feed_url(format: :ics, token: current_user.calendar_token) %>
+
+      <div data-controller="copy" class="flex flex-col gap-2">
+        <label for="calendar-address" class="text-sm font-semibold">Tvoja tajná adresa</label>
+        <div class="flex flex-col gap-2 sm:flex-row">
+          <input id="calendar-address" type="text" readonly value="<%= address %>" data-copy-target="source"
+                 class="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-base text-ink">
+          <button type="button" data-action="copy#copy" class="<%= ui_button_classes(:primary) %>">Kopírovať</button>
+        </div>
+        <p role="status" data-copy-target="status" class="text-sm text-muted empty:hidden"></p>
+        <p class="text-sm text-muted">Neposielaj ju nikomu ďalej. Kto ju má, vidí, kto je kedy na chate.</p>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <h3 class="text-base font-bold">iPhone, iPad a Mac</h3>
+        <p class="text-sm text-muted">Klikni na tlačidlo a potvrď odber.</p>
+        <%= link_to "Pridať do Apple kalendára", address.sub(/\Ahttps?/, "webcal"), class: ui_button_classes(:secondary) + " sm:self-start" %>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <h3 class="text-base font-bold">Google kalendár</h3>
+        <ol class="flex list-decimal flex-col gap-1 pl-5 text-sm text-muted">
+          <li>Skopíruj adresu hore.</li>
+          <li>Na počítači otvor calendar.google.com, v aplikácii v telefóne sa to nedá.</li>
+          <li>Vľavo pri „Ďalšie kalendáre“ klikni na + a vyber „Z webovej adresy“.</li>
+          <li>Vlož adresu a klikni na „Pridať kalendár“. Pobyty sa potom ukážu aj v telefóne.</li>
+        </ol>
+      </div>
+
+      <%= button_to "Vytvoriť novú adresu", calendar_token_path, class: ui_button_classes(:secondary),
+            form: { data: { turbo_confirm: "Stará adresa prestane fungovať. Kalendár si budeš musieť pridať znova.",
+                            confirm_title: "Vytvoriť novú adresu?", confirm_accept: "Vytvoriť", confirm_tone: "primary" } } %>
+    <% else %>
+      <%= button_to "Vytvoriť adresu", calendar_token_path, class: ui_button_classes(:secondary) %>
+    <% end %>
+  <% end %>
+<% end %>

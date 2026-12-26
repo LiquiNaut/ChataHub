@@ -1,10 +1,10 @@
 // Read-only offline mode, network always first
-const PAGES = "chatahub-pages-v1"
+const PAGES = "chatahub-pages-v2"
 const ASSETS = "chatahub-assets-v1"
 const OFFLINE_PAGE = "/offline.html"
 const SIGN_IN = "/users/sign_in"
-// No profile, its calendar address is secret
-const READABLE = /^\/($|calendar$|board$|reservations$|reservations\/\d+$)/
+// Never the calendar token, it is secret
+const READABLE = /^\/($|calendar$|board$|reservations$|reservations\/\d+$|profile$)/
 const PATIENCE = 3000
 const MAX_AGE = 14 * 24 * 60 * 60 * 1000
 const MAX_ASSETS = 120

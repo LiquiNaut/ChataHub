@@ -1,59 +1,53 @@
 <% content_for :title, "Profil · ChataHub" %>
 
 <%= render layout: "shared/page", locals: { active: :profile } do %>
-  <h1 class="text-3xl font-bold">Profil</h1>
+  <h1 class="text-2xl font-bold md:text-[28px]">Profil</h1>
 
-  <%= render layout: "shared/card", locals: { class: "flex flex-col gap-4" } do %>
-    <div class="flex items-start justify-between gap-3">
-      <div class="flex flex-col gap-0.5">
-        <span class="text-xl font-bold"><%= current_user.name %></span>
-        <span class="text-base text-muted"><%= current_user.email %></span>
-        <% if current_user.phone.present? %>
-          <span class="text-base text-muted"><%= current_user.phone %></span>
-        <% end %>
+  <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
+    <div class="contents lg:flex lg:flex-col lg:gap-4">
+      <div class="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div class="flex items-start gap-4 p-5">
+          <%= render "shared/avatar", user: current_user, size: "size-14 text-lg" %>
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span class="text-lg font-bold wrap-anywhere"><%= current_user.name %></span>
+            <span class="text-[15px] text-muted wrap-anywhere"><%= current_user.email %></span>
+            <% if current_user.phone.present? %>
+              <span class="text-[15px] text-muted"><%= current_user.phone %></span>
+            <% end %>
+          </div>
+          <%= ui_badge t("roles.#{current_user.role}") %>
+        </div>
+        <ul class="divide-y divide-line border-t border-line">
+          <%= render "row", title: "Upraviť údaje", path: edit_profile_path %>
+          <%= render "row", title: "Zmeniť heslo", path: edit_password_path %>
+        </ul>
       </div>
-      <%= ui_badge t("roles.#{current_user.role}") %>
+      <div class="flex flex-col gap-2 max-lg:order-last">
+        <%= button_to "Odhlásiť sa", destroy_user_session_path, method: :delete, class: ui_button_classes(:secondary, block: true) %>
+        <p class="hidden text-center text-sm text-muted in-data-offline:block">Odhlásiť sa dá až po pripojení.</p>
+      </div>
     </div>
-    <div class="flex flex-col gap-2 sm:flex-row">
-      <%= link_to "Upraviť údaje", edit_profile_path, class: ui_button_classes(:secondary) %>
-      <%= link_to "Zmeniť heslo", edit_password_path, class: ui_button_classes(:secondary) %>
+
+    <div class="flex flex-col gap-6">
+      <%= render layout: "group", locals: { title: "Moje nastavenia" } do %>
+        <%# Bigger screens have it in the header %>
+        <li class="flex flex-col gap-2 px-5 py-3 md:hidden">
+          <span class="text-[15px] font-semibold">Vzhľad</span>
+          <%= render "shared/theme_switcher" %>
+        </li>
+        <%= render "install" %>
+        <%= render "calendar_feed" %>
+      <% end %>
+
+      <% if policy(:invitation).create? || policy(:payment_overview).show? || policy(:error).index? %>
+        <%= render layout: "group", locals: { title: "Správa chaty" } do %>
+          <%= render "row", title: "Pozvať člena", hint: "Pozvánka príde e-mailom", path: new_user_invitation_path if policy(:invitation).create? %>
+          <%= render "row", title: "Prehľad platieb", hint: "Kto ešte nezaplatil a koľko sa vybralo", path: payment_overview_path if policy(:payment_overview).show? %>
+          <%= render "row", title: "Chyby v aplikácii", hint: "O novej príde aj e-mail", path: errors_path if policy(:error).index? %>
+        <% end %>
+      <% end %>
     </div>
-  <% end %>
-
-  <%= render "calendar_feed" %>
-  <%= render "install" %>
-
-  <% if policy(:invitation).create? %>
-    <%= render layout: "shared/card", locals: { class: "flex flex-col gap-3" } do %>
-      <h2 class="text-lg font-bold">Rodina</h2>
-      <p class="text-sm text-muted">Nových členov pridáš pozvánkou e-mailom.</p>
-      <%= link_to "Pozvať člena", new_user_invitation_path, class: ui_button_classes(:secondary) + " md:self-start" %>
-    <% end %>
-  <% end %>
-
-  <% if policy(:payment_overview).show? %>
-    <%= render layout: "shared/card", locals: { class: "flex flex-col gap-3" } do %>
-      <h2 class="text-lg font-bold">Platby</h2>
-      <p class="text-sm text-muted">Kto ešte nezaplatil za pobyt a koľko sa za rok vybralo.</p>
-      <%= link_to "Prehľad platieb", payment_overview_path, class: ui_button_classes(:secondary) + " md:self-start" %>
-    <% end %>
-  <% end %>
-
-  <% if policy(:error).index? %>
-    <%= render layout: "shared/card", locals: { class: "flex flex-col gap-3" } do %>
-      <h2 class="text-lg font-bold">Správa aplikácie</h2>
-      <p class="text-sm text-muted">Chyby, ktoré v aplikácii nastali. O novej príde aj e-mail.</p>
-      <%= link_to "Zobraziť chyby", errors_path, class: ui_button_classes(:secondary) + " md:self-start" %>
-    <% end %>
-  <% end %>
-
-  <%= render layout: "shared/card", locals: { class: "flex flex-col gap-3" } do %>
-    <h2 class="text-lg font-bold">Vzhľad</h2>
-    <%= render "shared/theme_switcher" %>
-  <% end %>
-
-  <%= button_to "Odhlásiť sa", destroy_user_session_path, method: :delete,
-        class: ui_button_classes(:secondary, block: true), form_class: "md:max-w-xs" %>
+  </div>
 
   <p class="text-center text-xs text-muted md:hidden">ChataHub <%= app_version %></p>
 <% end %>

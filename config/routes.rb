@@ -39,7 +39,7 @@ Rails.application.routes.draw do
   resource :calendar, only: :show
   # Token in the query, paths are logged
   resource :calendar_feed, only: :show
-  resource :calendar_token, only: :create
+  resource :calendar_token, only: %i[show create]
 
   resource :board, only: :show
   resources :notes, only: %i[create update destroy]

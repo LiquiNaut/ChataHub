@@ -7,6 +7,7 @@ RSpec.describe "Calendar feed address" do
     sign_in user
     visit profile_path
 
+    find("summary", text: "Kalendár v telefóne").click
     click_button "Vytvoriť adresu"
     address = find_field("Tvoja tajná adresa").value
     expect(address).to end_with("/calendar_feed.ics?token=#{user.reload.calendar_token}")
