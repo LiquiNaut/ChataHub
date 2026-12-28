@@ -80,6 +80,9 @@ RSpec.describe "Profile", type: :request do
       sign_in user
       get edit_profile_path
       expect(response.parsed_body.at_css("#user_name")["value"]).to eq("Jana")
+      email = response.parsed_body.at_css("#profile-email")
+      expect(email.to_h).to include("value" => "jana@example.com", "readonly" => "")
+      expect(email["name"]).to be_nil
 
       patch profile_path, params: { user: { name: "Jana Nováková", phone: "0042 1901 234 567" } }
 
