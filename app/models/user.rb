@@ -40,7 +40,9 @@ class User < ApplicationRecord
     qwertzuiop qwerty12345 qwerty123456 password12 password123 password1234 passw0rd123 heslo12345 heslo123456
     mojeheslo1 mojeheslo123 slovensko1 slovensko123 chatahub123 iloveyou123 administrator
   ].freeze
-  PHONE_FORMAT = /\A\+[1-9]\d{7,14}\z/
+  PHONE_PREFIX = "+421".freeze
+  # Slovak and Czech numbers have 9 digits
+  PHONE_FORMAT = /\A\+(?:42[01]\d{9}|(?!42[01])[1-9]\d{7,14})\z/
 
   # No :registerable, accounts come from invitations
   devise :invitable, :database_authenticatable, :recoverable, :rememberable, :validatable
@@ -55,7 +57,11 @@ class User < ApplicationRecord
   has_many :supply_items, dependent: :restrict_with_error
   has_many :photos, dependent: :restrict_with_error
 
-  normalizes :phone, with: ->(phone) { phone.gsub(/[\s\-()]/, "").sub(/\A00/, "+").presence }
+  # Only the prefilled prefix means no phone
+  normalizes :phone, with: ->(phone) {
+    number = phone.gsub(/[\s\-()]/, "").sub(/\A00/, "+").sub(/\A0(?=[1-9])/, PHONE_PREFIX).sub(/\A\+4210/, PHONE_PREFIX)
+    number unless number.in?([ "", "+", PHONE_PREFIX ])
+  }
 
   validates :name, presence: true, length: { maximum: 80 }
   validate :password_not_common, if: -> { password.present? }

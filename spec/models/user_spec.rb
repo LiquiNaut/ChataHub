@@ -124,11 +124,26 @@ RSpec.describe User, type: :model do
       expect(build(:user, phone: "00421901234567").phone).to eq("+421901234567")
     end
 
-    it "rejects a number without a country code" do
-      user = build(:user, phone: "0901 234 567")
+    it "adds the prefix to a number written the Slovak way" do
+      [ "0901 234 567", "+421 0901 234 567" ].each do |phone|
+        expect(build(:user, phone:).phone).to eq("+421901234567")
+      end
+    end
 
-      expect(user).not_to be_valid
-      expect(user.errors[:phone]).to be_present
+    it "takes the prefilled prefix alone as no phone" do
+      expect(build(:user, phone: "+421 ")).to have_attributes(phone: nil, valid?: true)
+    end
+
+    it "wants exactly 9 digits after +421 and +420" do
+      [ "+42190123456", "+4219012345678", "+42060123456", "901234567", "+1234567", "+1234567890123456" ].each do |phone|
+        user = build(:user, phone:)
+        expect(user).not_to be_valid, phone
+        expect(user.errors[:phone]).to eq([ "musí mať tvar +421 901 234 567" ])
+      end
+    end
+
+    it "accepts numbers from other countries" do
+      [ "+420 601 234 567", "+43 660 1234567", "+44 7911 123456" ].each { |phone| expect(build(:user, phone:)).to be_valid, phone }
     end
 
     it "rejects letters" do

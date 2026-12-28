@@ -1,6 +1,6 @@
 <% content_for :title, "Kalendár v telefóne · ChataHub" %>
 
-<%= render layout: "shared/page", locals: { active: :profile } do %>
+<%= render layout: "shared/page", locals: { active: :profile, narrow: true } do %>
   <%= link_to "‹ Profil", profile_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
   <h1 class="text-2xl font-bold md:text-[28px]">Kalendár v telefóne</h1>
   <%= turbo_frame_tag "calendar-token", class: "flex max-w-xl flex-col gap-4" do %>

@@ -8,6 +8,11 @@ module FormatHelper
     "#{l(check_in, format: stay_start_format(check_in, check_out))} – #{l(check_out, format: :stay)}"
   end
 
+  # Same grouping as phone_controller.js
+  def format_phone(phone)
+    phone&.sub(/\A(\+42[01])(\d{3})(\d{3})(\d{3})\z/, '\1 \2 \3 \4')
+  end
+
   private
 
   # Skip what the end date repeats

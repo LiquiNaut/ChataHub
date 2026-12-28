@@ -53,8 +53,12 @@ RSpec.describe "Photos", type: :request do
     end
 
     it "stops a flood of uploads" do
-      get photos_path
-      301.times { post photos_path, params: { photo: { image: "text" } } }
+      # Counting 300 real requests takes a minute
+      allow(PhotosController.cache_store).to receive(:increment).and_return(300, 301)
+
+      upload
+      expect(response).to have_http_status(:created)
+      upload
 
       expect(response).to have_http_status(:too_many_requests)
       expect(response.parsed_body["error"]).to include("Priveľa fotiek")

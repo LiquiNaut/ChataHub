@@ -1,10 +1,10 @@
 <% content_for :title, "Zmeniť heslo · ChataHub" %>
 
-<%= render layout: "shared/page", locals: { active: :profile } do %>
+<%= render layout: "shared/page", locals: { active: :profile, narrow: true } do %>
   <%= link_to "‹ Profil", profile_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
   <h1 class="text-2xl font-bold md:text-[28px]">Zmeniť heslo</h1>
 
-  <%= render layout: "shared/card", locals: { class: "flex w-full max-w-xl flex-col gap-4" } do %>
+  <%= render layout: "shared/card", locals: { class: "flex flex-col gap-4" } do %>
     <p class="text-sm text-muted">Na ostatných zariadeniach sa budeš musieť prihlásiť znova.</p>
 
     <%= form_with model: @user, url: password_path, method: :patch, class: "flex flex-col gap-4" do |form| %>

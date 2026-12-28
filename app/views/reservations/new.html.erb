@@ -1,6 +1,6 @@
 <% content_for :title, "Nová rezervácia · ChataHub" %>
 
-<%= render layout: "shared/page", locals: { active: :reservations } do %>
+<%= render layout: "shared/page", locals: { active: :reservations, narrow: true } do %>
   <div class="flex flex-col gap-2">
     <%= link_to "‹ Moje rezervácie", reservations_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
     <h1 class="text-2xl font-bold md:text-[28px]">Nová rezervácia</h1>
@@ -9,7 +9,7 @@
   <%= render "reservations/debt_notice" %>
 
   <%# Beside the calendar this frame has no target %>
-  <%= turbo_frame_tag "booking", target: "_top", class: "block max-w-xl" do %>
+  <%= turbo_frame_tag "booking", target: "_top", class: "block" do %>
     <% if overdue_stays.empty? || policy(Reservation).block? %>
       <%= render "reservations/form", reservation: @reservation, panel: turbo_frame_request? %>
     <% elsif turbo_frame_request? %>
