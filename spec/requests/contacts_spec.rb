@@ -21,8 +21,9 @@ RSpec.describe "Contacts", type: :request do
     expect(response.body).not_to include(jana.email)
   end
 
-  it "leaves out people without access and pending invitations" do
+  it "leaves out admins, people without access and pending invitations" do
     member = create(:user, name: "Boris")
+    create(:user, :admin, name: "Admin")
     create(:user, name: "Bývalý").revoke_access!
     User.invite!({ email: "anka@example.com", name: "Anka" }, member)
     joined = User.invite!({ email: "eva@example.com", name: "Eva" }, member)

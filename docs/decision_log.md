@@ -25,7 +25,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 **Kontext:** Telefón v profile ostal kvôli dohode v rodine, ale nikto okrem vlastníka ho nevidel.
 
-**Rozhodnutie:** Stránka `/contacts` ukazuje meno a telefón ľudí s prístupom, e-maily nie. Service worker ju ukladá
+**Rozhodnutie:** Stránka `/contacts` ukazuje meno a telefón ľudí s prístupom okrem admina, e-maily nie. Service worker ju ukladá
 ako kalendár a nástenku, po odhlásení ju zmaže. Pri poli telefónu je napísané, že ho uvidia všetci.
 
 **Dôvod:** Na chate môže fungovať volanie aj vtedy, keď nejde internet. Uzavretá rodinná skupina, mená a pobyty už

@@ -30,7 +30,7 @@ Invariants every feature must respect (details and open questions in the project
   no sign-in, no emails, no calendar feed, not a companion; stays and debts remain. List people with `User.with_access`.
 - Reservations are **auto-confirmed** (first come, first served), **1 to 30 nights**, at most
   2 years ahead (blocks have no night limit).
-- **Contacts** (`/contacts`): every signed-in user sees names and phones of people with access, never emails. Pending invitations are left out.
+- **Contacts** (`/contacts`): every signed-in user sees names and phones of people with access, never emails. Admins and pending invitations are left out.
 - Users edit only their own **name, phone and password** (`User#change_password`, needs the current one);
   never their email or role. A new password signs out the other devices, sends an email, has 10+ characters and is not a common one.
 - **Cancelling** is allowed until the **check-in day inclusive** — by the booker, or by an owner/admin for
