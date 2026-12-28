@@ -11,6 +11,7 @@ sk:
         companions: "Spolucestujúci"
         extra_guests_count: "Ďalší hostia"
         note: "Poznámka"
+        agreed: "Telefonická dohoda"
     errors:
       models:
         reservation:
@@ -26,6 +27,8 @@ sk:
             companions:
               no_access: "obsahujú niekoho, kto už nemá prístup do appky"
               includes_booker: "nemôžu obsahovať teba, s tebou sa už počíta"
+            agreed:
+              accepted: "chýba, najprv zavolaj a potom ju potvrď"
             extra_guests_count:
               out_of_range: "musia byť celé číslo od 0 do 20"
   reservations:

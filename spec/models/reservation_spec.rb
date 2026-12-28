@@ -3,6 +3,7 @@
 # Table name: reservations
 #
 #  id                           :bigint           not null, primary key
+#  agreed_at                    :datetime
 #  arrival_reminded_at          :datetime
 #  check_in                     :date             not null
 #  check_out                    :date             not null
@@ -657,7 +658,7 @@ RSpec.describe Reservation, type: :model do
 
     it "rejects overlapping stays with an exclusion constraint" do
       reservation = create(:reservation)
-      copy = reservation.attributes.except("id", "created_at", "updated_at")
+      copy = reservation.attributes.except("agreed", "id", "created_at", "updated_at")
 
       expect { Reservation.insert!(copy) }.to raise_error(ActiveRecord::ExclusionViolation, /reservations_no_overlap/)
     end

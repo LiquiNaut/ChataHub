@@ -34,15 +34,14 @@
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #
 class User < ApplicationRecord
+  include HasPhone
+
   # First guesses of every attacker
   COMMON_PASSWORDS = %w[
     1234567890 0123456789 0987654321 12345678910 1234567891 123456789a a123456789 1q2w3e4r5t 1qaz2wsx3edc qwertyuiop
     qwertzuiop qwerty12345 qwerty123456 password12 password123 password1234 passw0rd123 heslo12345 heslo123456
     mojeheslo1 mojeheslo123 slovensko1 slovensko123 chatahub123 iloveyou123 administrator
   ].freeze
-  PHONE_PREFIX = "+421".freeze
-  # Slovak and Czech numbers have 9 digits
-  PHONE_FORMAT = /\A\+(?:42[01]\d{9}|(?!42[01])[1-9]\d{7,14})\z/
 
   # No :registerable, accounts come from invitations
   devise :invitable, :database_authenticatable, :recoverable, :rememberable, :validatable
@@ -59,15 +58,8 @@ class User < ApplicationRecord
   has_many :supply_items, dependent: :restrict_with_error
   has_many :photos, dependent: :restrict_with_error
 
-  # Only the prefilled prefix means no phone
-  normalizes :phone, with: ->(phone) {
-    number = phone.gsub(/[\s\-()]/, "").sub(/\A00/, "+").sub(/\A0(?=[1-9])/, PHONE_PREFIX).sub(/\A\+4210/, PHONE_PREFIX)
-    number unless number.in?([ "", "+", PHONE_PREFIX ])
-  }
-
   validates :name, presence: true, length: { maximum: 80 }
   validate :password_not_common, if: -> { password.present? }
-  validates :phone, format: { with: PHONE_FORMAT }, allow_nil: true
   validate :keeps_an_admin, if: -> { role_changed? && role_was == "admin" }
 
   # Devise accepts a blank one and changes nothing

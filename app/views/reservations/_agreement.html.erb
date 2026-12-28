@@ -1,0 +1,26 @@
+<%# locals: (form:, contacts:) %>
+<% error = form.object.errors.full_messages_for(:agreed).first %>
+<fieldset data-stay-price-target="people" class="min-w-0 group-has-[[value=block]:checked]/booking:hidden">
+  <legend class="sr-only">Telefonická dohoda</legend>
+  <div class="flex flex-col gap-1">
+    <p id="agreed_hint" class="text-sm text-muted"><%= contacts.many? ? "Najprv zavolaj jednému z nich:" : "Najprv zavolaj:" %></p>
+    <ul class="flex flex-col">
+      <% contacts.each do |contact| %>
+        <li>
+          <%= link_to "tel:#{contact.phone}", class: "flex min-h-11 items-center justify-between gap-3 text-[15px] font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-accent" do %>
+            <span class="wrap-anywhere"><%= contact.name %></span>
+            <span class="shrink-0 text-accent tabular-nums"><%= format_phone(contact.phone) %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <label class="flex min-h-11 cursor-pointer items-center gap-3 text-[15px] font-semibold">
+      <%= form.check_box :agreed, required: true, "aria-invalid": error.present?, "aria-describedby": class_names("agreed_hint", agreed_error: error),
+            class: "size-5 shrink-0 accent-accent", data: { stay_price_target: "agreed" } %>
+      Termín mám telefonicky dohodnutý
+    </label>
+    <% if error %>
+      <p id="agreed_error" class="text-xs font-medium text-danger-ink"><%= error %></p>
+    <% end %>
+  </div>
+</fieldset>

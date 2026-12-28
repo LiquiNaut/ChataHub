@@ -39,6 +39,7 @@
       <%= render layout: "profiles/group", locals: { title: "Správa chaty", css: "lg:mt-3 lg:border-t lg:border-line lg:pt-4", title_css: "lg:px-3.5 lg:text-[13px]" } do %>
         <%= render "profiles/row", title: "Pozvať člena", hint: "Pozvánka príde e-mailom", path: new_user_invitation_path, current: current == :invitation if policy(:invitation).create? %>
         <%= render "profiles/row", title: "Ľudia a prístup", hint: "Kto sa môže prihlásiť", path: accounts_path, current: current == :accounts if policy(User).index? %>
+        <%= render "profiles/row", title: "Komu volať", hint: "Pred každou rezerváciou", path: call_contacts_path, current: current == :call_contacts if policy(CallContact).index? %>
         <%= render "profiles/row", title: "Prehľad platieb", hint: "Kto ešte nezaplatil a koľko sa vybralo", path: payment_overview_path, current: current == :payments if policy(:payment_overview).show? %>
         <%= render "profiles/row", title: "Chyby v aplikácii", hint: "O novej príde aj e-mail", path: errors_path, current: current == :errors if policy(:error).index? %>
       <% end %>

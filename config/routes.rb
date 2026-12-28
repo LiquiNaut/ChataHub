@@ -41,6 +41,7 @@ Rails.application.routes.draw do
   end
 
   resources :contacts, only: :index
+  resources :call_contacts, only: %i[index create destroy]
 
   resource :profile, only: %i[show edit update]
   resource :install_guide, only: :show

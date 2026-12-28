@@ -27,12 +27,13 @@ RSpec.describe "Profile", type: :request do
   end
 
   it "marks the open page in the menu" do
+    create(:cabin)
     sign_in create(:user, :admin)
 
     { profile_path => "Moje údaje", edit_profile_path => "Moje údaje", edit_password_path => "Zmeniť heslo",
       calendar_token_path => "Kalendár v telefóne", install_guide_path => "Na ploche telefónu", contacts_path => "Kontakty",
       new_user_invitation_path => "Pozvať člena", accounts_path => "Ľudia a prístup",
-      payment_overview_path => "Prehľad platieb", errors_path => "Chyby v aplikácii" }.each do |path, title|
+      call_contacts_path => "Komu volať", payment_overview_path => "Prehľad platieb", errors_path => "Chyby v aplikácii" }.each do |path, title|
       get path
       expect(response.parsed_body.css("nav[aria-label=Profil] [aria-current=page]").map { |link| link.text.squish }).to match([ start_with(title) ]), path
       expect(response.parsed_body.css("h1").map(&:text)).to include(title), path

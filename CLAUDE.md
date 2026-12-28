@@ -30,6 +30,8 @@ Invariants every feature must respect (details and open questions in the project
   no sign-in, no emails, no calendar feed, not a companion; stays and debts remain. List people with `User.with_access`.
 - Reservations are **auto-confirmed** (first come, first served), **1 to 30 nights**, at most
   2 years ahead (blocks have no night limit).
+- A stay needs a **phone agreement** first: the booker ticks `agreed` after calling one of the `CallContact`s (`agreed_at`). Not
+  for blocks, nor for the contacts themselves, nor while the list is empty. Owners and admins edit it at `/call_contacts`; never put the numbers into the repo.
 - **Contacts** (`/contacts`): every signed-in user sees names and phones of people with access, never emails. Admins and pending invitations are left out.
 - Users edit only their own **name, phone and password** (`User#change_password`, needs the current one);
   never their email or role. A new password signs out the other devices, sends an email, has 10+ characters and is not a common one.
@@ -80,6 +82,7 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
 | persons | osoby | booker + companions + guests; the price basis. |
 | `Reservation` | rezervácia | A `stay` or a `block` (`kind`, #122). |
 | stay / block | pobyt / blokovanie | Booking by a user / dates closed by an owner. |
+| `CallContact` | komu volať | Person to call before booking. Not a `User`. |
 | `check_in` / `check_out` | príchod / odchod | Dates of the half-open range `[check_in, check_out)`. |
 | nights | noci | `check_out - check_in`. |
 | `confirmed` / `cancelled` / `no_show` | potvrdená / zrušená / neprišiel | `Reservation#status`. |
