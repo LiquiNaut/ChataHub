@@ -40,6 +40,8 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :contacts, only: :index
+
   resource :profile, only: %i[show edit update]
   resource :install_guide, only: :show
   resource :password, only: %i[edit update]

@@ -20,6 +20,19 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-28 — Telefóny vidia všetci prihlásení, aj bez internetu
+**Typ:** Rozhodnuté · **PR:** #225
+
+**Kontext:** Telefón v profile ostal kvôli dohode v rodine, ale nikto okrem vlastníka ho nevidel.
+
+**Rozhodnutie:** Stránka `/contacts` ukazuje meno a telefón ľudí s prístupom okrem admina, e-maily nie. Service worker ju ukladá
+ako kalendár a nástenku, po odhlásení ju zmaže. Pri poli telefónu je napísané, že ho uvidia všetci.
+
+**Dôvod:** Na chate môže fungovať volanie aj vtedy, keď nejde internet. Uzavretá rodinná skupina, mená a pobyty už
+vidia všetci.
+
+**Kedy prehodnotiť:** ak by do appky pribudli ľudia mimo rodiny.
+
 ## 2026-12-28 — Profil má menu vľavo a obsah vpravo
 **Typ:** Rozhodnuté · **PR:** #224
 

@@ -1,0 +1,17 @@
+<%# locals: (user:) %>
+<li id="<%= dom_id(user, :contact) %>" class="flex items-center gap-3 px-4 py-3 md:px-5">
+  <%= render "shared/avatar", user:, size: "size-11 text-sm" %>
+  <div class="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <span class="flex flex-wrap items-center gap-2 font-semibold wrap-anywhere">
+      <%= user.name %>
+      <%= ui_badge t("roles.#{user.role}") unless user.member? %>
+      <%= ui_badge "Ty" if user == current_user %>
+    </span>
+    <% if user.phone.present? %>
+      <%= link_to format_phone(user.phone), "tel:#{user.phone}", "aria-label": "Zavolať: #{user.name}, #{format_phone(user.phone)}",
+            class: "flex min-h-11 items-center self-start font-semibold text-accent tabular-nums hover:underline focus-visible:outline-2 focus-visible:outline-accent" %>
+    <% else %>
+      <span class="flex min-h-11 items-center text-sm text-muted">Bez telefónu</span>
+    <% end %>
+  </div>
+</li>

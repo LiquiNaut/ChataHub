@@ -50,6 +50,8 @@ class User < ApplicationRecord
   enum :role, { member: 0, owner: 1, admin: 2 }, default: :member, validate: true
 
   scope :with_access, -> { where(access_revoked_at: nil) }
+  # Accepted the invitation or never needed one
+  scope :joined, -> { where.not(id: invitation_not_accepted) }
 
   has_many :reservations, dependent: :restrict_with_error
   has_many :reservation_companions, dependent: :restrict_with_error

@@ -31,6 +31,10 @@
       <%= render "profiles/row", title: "Na ploche telefónu", hint: "ChataHub sa otvorí jedným ťuknutím", path: install_guide_path, current: current == :install, css: "[@media(display-mode:standalone)]:hidden" %>
     <% end %>
 
+    <%= render layout: "profiles/group", locals: { title: "Chata", title_css: "lg:hidden" } do %>
+      <%= render "profiles/row", title: "Kontakty", hint: "Telefóny na ostatných", path: contacts_path, current: current == :contacts %>
+    <% end %>
+
     <% if policy(:invitation).create? || policy(User).index? || policy(:payment_overview).show? || policy(:error).index? %>
       <%= render layout: "profiles/group", locals: { title: "Správa chaty", css: "lg:mt-3 lg:border-t lg:border-line lg:pt-4", title_css: "lg:px-3.5 lg:text-[13px]" } do %>
         <%= render "profiles/row", title: "Pozvať člena", hint: "Pozvánka príde e-mailom", path: new_user_invitation_path, current: current == :invitation if policy(:invitation).create? %>
