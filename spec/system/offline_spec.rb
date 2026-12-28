@@ -9,12 +9,14 @@ RSpec.describe "Offline mode" do
 
   it "shows the last calendar and board, only for reading" do
     create(:supply_item, name: "Drevo")
+    create(:guide_section, body: "Uzáver je v pivnici.")
     visit_calendar check_in
     wait_for_saved "/calendar?month=#{check_in.strftime("%Y-%m")}"
     click_link "Nástenka"
     expect(page).to have_text("Drevo")
     wait_for_saved "/board"
     wait_for_saved "/contacts"
+    wait_for_saved "/guide"
     go_offline
 
     page.refresh
@@ -24,6 +26,8 @@ RSpec.describe "Offline mode" do
 
     visit calendar_path(month: check_in.strftime("%Y-%m"))
     expect(page).to have_text("Jana Nováková")
+    visit guide_sections_path
+    expect(page).to have_text("Uzáver je v pivnici.")
     visit contacts_path
     expect(page).to have_link("+421 901 234 567")
     expect(find_link("Fotky").style("pointer-events")).to eq("pointer-events" => "none")

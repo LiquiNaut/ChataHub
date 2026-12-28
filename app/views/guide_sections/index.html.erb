@@ -1,0 +1,30 @@
+<% content_for :title, "O chate · ChataHub" %>
+<% manage = policy(GuideSection).create? %>
+
+<%= render layout: "profiles/page", locals: { current: :guide, title: "O chate" } do %>
+  <% if @sections.empty? %>
+    <p class="text-[15px] text-muted"><%= manage ? "Zatiaľ tu nič nie je. Napíš, čo treba na chate vedieť, uvidia to všetci." : "Majitelia sem ešte nič nenapísali." %></p>
+  <% end %>
+
+  <% @sections.each do |section| %>
+    <section id="<%= dom_id(section) %>" class="flex max-w-prose flex-col gap-1">
+      <div class="flex min-h-11 items-center justify-between gap-3">
+        <h2 class="text-lg font-bold wrap-anywhere"><%= section.title %></h2>
+        <%= link_to "Upraviť", edit_guide_section_path(section), "aria-label": "Upraviť: #{section.title}", class: ui_button_classes(:ghost) if manage %>
+      </div>
+      <p class="text-base leading-7 whitespace-pre-line wrap-anywhere"><%= section.body %></p>
+    </section>
+  <% end %>
+
+  <% if manage %>
+    <div class="flex flex-col gap-3 border-t border-line pt-6">
+      <h2 class="text-sm font-semibold text-muted">Pridať časť</h2>
+      <div class="flex flex-wrap gap-2">
+        <% (GuideSection::SUGGESTIONS - @sections.map(&:title)).each do |title| %>
+          <%= link_to title, new_guide_section_path(title:), class: ui_button_classes(:secondary) %>
+        <% end %>
+        <%= link_to new_guide_section_path, class: ui_button_classes(:primary) do %><%= render "shared/plus" %>Iná<% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

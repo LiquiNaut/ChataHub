@@ -1,0 +1,5 @@
+<% content_for :title, "Nová časť · ChataHub" %>
+
+<%= render layout: "profiles/page", locals: { current: :guide, narrow: true } do %>
+  <%= render "form", section: @section %>
+<% end %>
