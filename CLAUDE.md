@@ -207,6 +207,8 @@ hex values in views. Touch targets ≥ 44 px, text contrast ≥ 4.5:1.
   `render layout: "shared/card"`, `render "shared/field", form:, attribute:, label:` and the
   navigation partials. Preview everything at **`/styleguide`** (not routed in production).
 - **Pages with one form** are centered: `render layout: "shared/page", locals: { active:, narrow: true }`. Phones go through `shared/phone_field`.
+- **Profile pages** (also invitation, accounts, payments, errors): `render layout: "profiles/page", locals: { current:, title: }`, with the
+  menu on the left from 1024 px. Under it the menu is only at `/profile`. New ones get a row in `profiles/_menu`.
 - **Error pages** are static (`public/4xx.html`, `500.html`, `offline.html`), Slovak, sharing one inline style block (a spec keeps
   it identical): change all of them together. Preview at `/404.html`.
 - **Calendar page:** left is the overview (weather, who is there), the middle the calendar, right the detail of what was
@@ -245,7 +247,7 @@ profile and password, Slovak error pages and error names (`ErrorLabel`).
 
 **M6 – Bonusy (`v0.6.0`) is done:** photo gallery (`/photos`), board with notes and supplies (`/board`), weather with a
 detail of each day (`WeatherDay`, `Weather::FetchService`, `FetchWeatherJob`), installable PWA readable offline
-(`service-worker.js`), two-column profile. The secret calendar address loads from `/calendar_token` only when opened.
+(`service-worker.js`), profile. The secret calendar address is only on `/calendar_token`, never in the profile.
 
 **Next: M7 – Prvý deploy**, the last milestone. Fio transfers (and the account
 balance for owners) wait for an agreement with the owners; statistics were dropped (decision log). Payments stay in test mode: before real money, the tax questions need an adviser.

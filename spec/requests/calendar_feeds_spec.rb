@@ -90,7 +90,6 @@ RSpec.describe "Calendar feed", type: :request do
       get profile_path
 
       expect(response.body).not_to include(user.calendar_token)
-      expect(response.parsed_body.at_css("turbo-frame#calendar-token")).to have_attributes(attributes: include("loading", "src"))
     end
 
     it "needs a signed-in user" do

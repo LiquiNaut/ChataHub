@@ -38,7 +38,8 @@ RSpec.describe "Phone number field" do
     expect(field.value).to eq("+421 918 123 456")
 
     click_button "Uložiť údaje"
-    expect(page).to have_text("+421 918 123 456")
+    expect(page).to have_text("Údaje sú uložené.")
+    expect(field.value).to eq("+421 918 123 456")
     expect(user.reload.phone).to eq("+421918123456")
   end
 

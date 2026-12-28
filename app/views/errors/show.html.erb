@@ -2,7 +2,7 @@
 <% occurrence = @occurrences.last %>
 <% backtrace = occurrence&.parsed_backtrace %>
 
-<%= render layout: "shared/page", locals: { active: :profile } do %>
+<%= render layout: "profiles/page", locals: { current: :errors } do %>
   <%= link_to "‹ Chyby", errors_path(scope: ("resolved" if @error.resolved?)), class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
 
   <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
@@ -27,7 +27,7 @@
   <% end %>
 
   <%= render layout: "shared/card" do %>
-    <dl class="grid gap-4 text-[15px] sm:grid-cols-2 lg:grid-cols-4">
+    <dl class="grid gap-4 text-[15px] sm:grid-cols-2 xl:grid-cols-4">
       <% { "Kde" => error_origin(@error, occurrence),
            "Počet" => "#{@occurrences.length}×",
            "Prvýkrát" => (l(@occurrences.first.created_at, format: :moment) if occurrence),

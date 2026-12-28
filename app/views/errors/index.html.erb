@@ -1,9 +1,6 @@
 <% content_for :title, "Chyby · ChataHub" %>
 
-<%= render layout: "shared/page", locals: { active: :profile } do %>
-  <%= link_to "‹ Profil", profile_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
-  <h1 class="text-2xl font-bold md:text-[28px]">Chyby v aplikácii</h1>
-
+<%= render layout: "profiles/page", locals: { current: :errors, title: "Chyby v aplikácii" } do %>
   <nav aria-label="Stav chýb" class="grid grid-cols-2 gap-1 rounded-xl bg-subtle p-1 md:w-80">
     <% { "Nevyriešené" => nil, "Vyriešené" => "resolved" }.each do |label, scope| %>
       <% current = @resolved == scope.present? %>

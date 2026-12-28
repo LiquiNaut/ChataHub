@@ -1,10 +1,12 @@
-<%# Pointless inside the installed app %>
-<%= render layout: "profiles/fold", locals: { title: "ChataHub na ploche telefónu", hint: "Otvorí sa jedným ťuknutím", css: "[@media(display-mode:standalone)]:hidden" } do %>
+<% content_for :title, "Na ploche telefónu · ChataHub" %>
+
+<%= render layout: "profiles/page", locals: { current: :install, title: "Na ploche telefónu", narrow: true } do %>
+  <p class="text-sm text-muted">ChataHub sa potom otvorí jedným ťuknutím ako iné aplikácie.</p>
   <div class="grid gap-4 sm:grid-cols-2">
     <% { "iPhone a iPad" => [ "Otvor ChataHub v Safari.", "Ťukni na Zdieľať a potom na „Pridať na plochu“.", "Nechaj zapnuté „Otvoriť ako webovú apku“ a potvrď." ],
          "Android" => [ "Otvor ChataHub v prehliadači Chrome.", "Vpravo hore ťukni na tri bodky a potom na „Inštalovať a vytvoriť odkaz“.", "Vyber „Inštalovať“ a potvrď." ] }.each do |phone, steps| %>
       <div class="flex flex-col gap-2">
-        <h3 class="text-base font-bold"><%= phone %></h3>
+        <h2 class="text-base font-bold"><%= phone %></h2>
         <ol class="flex list-decimal flex-col gap-1 pl-5 text-sm text-muted">
           <% steps.each do |step| %>
             <li><%= step %></li>

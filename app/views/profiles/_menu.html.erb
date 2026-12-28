@@ -1,0 +1,49 @@
+<%# locals: (current:) %>
+<div class="flex flex-col gap-6 lg:h-full lg:rounded-2xl lg:border lg:border-line lg:bg-surface lg:p-4">
+  <nav aria-label="Profil" class="flex flex-col gap-6 lg:gap-1">
+    <div class="overflow-hidden rounded-2xl border border-line bg-surface lg:overflow-visible lg:rounded-none lg:border-0">
+      <div class="flex items-start gap-4 border-b border-line p-5 lg:mb-4 lg:items-center lg:gap-3 lg:px-1.5 lg:pt-1 lg:pb-4">
+        <%= render "shared/avatar", user: current_user, size: "size-14 text-lg lg:size-11 lg:text-[15px]" %>
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="text-lg font-bold wrap-anywhere lg:text-base"><%= current_user.name %></span>
+          <span class="text-[13px] text-muted max-lg:hidden"><%= t("roles.#{current_user.role}") %></span>
+          <span class="text-[15px] text-muted wrap-anywhere lg:hidden"><%= current_user.email %></span>
+          <% if current_user.phone.present? %>
+            <span class="text-[15px] text-muted lg:hidden"><%= format_phone(current_user.phone) %></span>
+          <% end %>
+        </div>
+        <span class="lg:hidden"><%= ui_badge t("roles.#{current_user.role}") %></span>
+      </div>
+      <ul class="divide-y divide-line lg:flex lg:flex-col lg:gap-1 lg:divide-y-0">
+        <%= render "profiles/row", title: "Moje údaje", path: edit_profile_path, current: current == :details %>
+        <%= render "profiles/row", title: "Zmeniť heslo", path: edit_password_path, current: current == :password %>
+      </ul>
+    </div>
+
+    <%= render layout: "profiles/group", locals: { title: "Moje nastavenia", title_css: "lg:hidden" } do %>
+      <%# Bigger screens have it in the header %>
+      <li class="flex flex-col gap-2 px-5 py-3 md:hidden">
+        <span class="text-[15px] font-semibold">Vzhľad</span>
+        <%= render "shared/theme_switcher" %>
+      </li>
+      <%= render "profiles/row", title: "Kalendár v telefóne", hint: "Pobyty na chate vo tvojom kalendári", path: calendar_token_path, current: current == :calendar %>
+      <%# Pointless inside the installed app %>
+      <%= render "profiles/row", title: "Na ploche telefónu", hint: "ChataHub sa otvorí jedným ťuknutím", path: install_guide_path, current: current == :install, css: "[@media(display-mode:standalone)]:hidden" %>
+    <% end %>
+
+    <% if policy(:invitation).create? || policy(User).index? || policy(:payment_overview).show? || policy(:error).index? %>
+      <%= render layout: "profiles/group", locals: { title: "Správa chaty", css: "lg:mt-3 lg:border-t lg:border-line lg:pt-4", title_css: "lg:px-3.5 lg:text-[13px]" } do %>
+        <%= render "profiles/row", title: "Pozvať člena", hint: "Pozvánka príde e-mailom", path: new_user_invitation_path, current: current == :invitation if policy(:invitation).create? %>
+        <%= render "profiles/row", title: "Ľudia a prístup", hint: "Kto sa môže prihlásiť", path: accounts_path, current: current == :accounts if policy(User).index? %>
+        <%= render "profiles/row", title: "Prehľad platieb", hint: "Kto ešte nezaplatil a koľko sa vybralo", path: payment_overview_path, current: current == :payments if policy(:payment_overview).show? %>
+        <%= render "profiles/row", title: "Chyby v aplikácii", hint: "O novej príde aj e-mail", path: errors_path, current: current == :errors if policy(:error).index? %>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <div class="flex flex-col gap-2 lg:-mt-2 lg:border-t lg:border-line lg:pt-4">
+    <%= button_to "Odhlásiť sa", destroy_user_session_path, method: :delete,
+          class: "#{ui_button_classes(:secondary, block: true)} lg:justify-start lg:rounded-[10px] lg:border-0 lg:px-3.5" %>
+    <p class="hidden text-center text-sm text-muted in-data-offline:block">Odhlásiť sa dá až po pripojení.</p>
+  </div>
+</div>

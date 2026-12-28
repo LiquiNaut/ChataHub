@@ -1,24 +1,28 @@
-<%= render layout: "devise/shared/auth", locals: { title: "Pozvať do ChataHubu", intro: "Pozvaný dostane e-mail s odkazom, platí 7 dní." } do %>
-  <%= form_for resource, as: resource_name, url: invitation_path(resource_name), html: { method: :post, class: "flex flex-col gap-4" } do |form| %>
-    <%= render "shared/field", form:, attribute: :email, label: "E-mail", type: :email_field,
-          autofocus: true, autocomplete: "off", required: true,
-          error: resource.errors.full_messages_for(:email).first %>
-    <%= render "shared/field", form:, attribute: :name, label: "Meno", required: true,
-          hint: "Pozvaný si ho môže upraviť.",
-          error: resource.errors.full_messages_for(:name).first %>
+<% content_for :title, "Pozvať člena · ChataHub" %>
 
-    <% if policy(:invitation).assignable_roles.include?("owner") %>
-      <label class="flex min-h-11 items-center gap-3 text-[15px]">
-        <%= form.check_box :role, { class: "size-5 shrink-0 accent-accent", "aria-describedby": "user_role_hint" }, "owner", "member" %>
-        <span>
-          Majiteľ chaty
-          <span id="user_role_hint" class="block text-xs text-muted">Môže pozývať ľudí, rušiť cudzie rezervácie a blokovať termíny.</span>
-        </span>
-      </label>
+<%= render layout: "profiles/page", locals: { current: :invitation, title: "Pozvať člena", narrow: true } do %>
+  <%= render layout: "shared/card", locals: { class: "flex flex-col gap-4 lg:border-0 lg:p-0" } do %>
+    <p class="text-sm text-muted">Pozvaný dostane e-mail s odkazom, platí 7 dní.</p>
+
+    <%= form_for resource, as: resource_name, url: invitation_path(resource_name), html: { method: :post, class: "flex flex-col gap-4" } do |form| %>
+      <%= render "shared/field", form:, attribute: :email, label: "E-mail", type: :email_field,
+            autofocus: true, autocomplete: "off", required: true,
+            error: resource.errors.full_messages_for(:email).first %>
+      <%= render "shared/field", form:, attribute: :name, label: "Meno", required: true,
+            hint: "Pozvaný si ho môže upraviť.",
+            error: resource.errors.full_messages_for(:name).first %>
+
+      <% if policy(:invitation).assignable_roles.include?("owner") %>
+        <label class="flex min-h-11 items-center gap-3 text-[15px]">
+          <%= form.check_box :role, { class: "size-5 shrink-0 accent-accent", "aria-describedby": "user_role_hint" }, "owner", "member" %>
+          <span>
+            Majiteľ chaty
+            <span id="user_role_hint" class="block text-xs text-muted">Môže pozývať ľudí, rušiť cudzie rezervácie a blokovať termíny.</span>
+          </span>
+        </label>
+      <% end %>
+
+      <%= form.submit "Poslať pozvánku", class: "#{ui_button_classes(:primary, block: true)} lg:w-auto lg:self-start" %>
     <% end %>
-
-    <%= form.submit "Poslať pozvánku", class: ui_button_classes(:primary, block: true) %>
   <% end %>
-
-  <%= link_to "Späť", profile_path, class: ui_button_classes(:ghost) %>
 <% end %>

@@ -26,6 +26,25 @@ RSpec.describe "Profile", type: :request do
     end
   end
 
+  it "marks the open page in the menu" do
+    sign_in create(:user, :admin)
+
+    { profile_path => "Moje údaje", edit_profile_path => "Moje údaje", edit_password_path => "Zmeniť heslo",
+      calendar_token_path => "Kalendár v telefóne", install_guide_path => "Na ploche telefónu",
+      new_user_invitation_path => "Pozvať člena", accounts_path => "Ľudia a prístup",
+      payment_overview_path => "Prehľad platieb", errors_path => "Chyby v aplikácii" }.each do |path, title|
+      get path
+      expect(response.parsed_body.css("nav[aria-label=Profil] [aria-current=page]").map { |link| link.text.squish }).to match([ start_with(title) ]), path
+      expect(response.parsed_body.css("h1").map(&:text)).to include(title), path
+    end
+  end
+
+  it "needs a signed-in user for the install guide" do
+    get install_guide_path
+
+    expect(response).to redirect_to(new_user_session_path)
+  end
+
   it "shows the released version only to signed-in users" do
     version = "v#{Rails.root.join("VERSION").read.strip}"
 
@@ -60,7 +79,7 @@ RSpec.describe "Profile", type: :request do
     it "changes the name and phone" do
       sign_in user
       get edit_profile_path
-      expect(response.body).to include("Upraviť údaje", "Jana")
+      expect(response.parsed_body.at_css("#user_name")["value"]).to eq("Jana")
 
       patch profile_path, params: { user: { name: "Jana Nováková", phone: "0042 1901 234 567" } }
 

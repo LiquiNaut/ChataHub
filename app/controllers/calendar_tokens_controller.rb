@@ -1,4 +1,4 @@
-# Loaded into the profile, never saved offline
+# Own page, never saved offline
 class CalendarTokensController < ApplicationController
   before_action -> { authorize :calendar, :show? }
 

@@ -73,7 +73,7 @@ RSpec.describe "Live calendar" do
   it "is up to date after going back" do
     open_calendar
     click_link "Profil"
-    expect(page).to have_css("h1", text: "Profil")
+    expect(page).to have_css("h1", text: "Moje údaje")
     create(:reservation, cabin:, user: jana, check_in: month + 9, check_out: month + 12)
 
     page.go_back

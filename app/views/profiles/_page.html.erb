@@ -1,0 +1,28 @@
+<%# locals: (current:, title: nil, narrow: false, home: false) %>
+<%= render layout: "shared/page", locals: { active: :profile } do %>
+  <% if home %>
+    <h1 class="text-2xl font-bold md:text-[28px] lg:hidden">Profil</h1>
+  <% end %>
+
+  <div class="flex flex-col gap-6 lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
+    <%# Small screens have it only at /profile %>
+    <%= tag.aside class: ("max-lg:hidden" unless home) do %>
+      <%= render "profiles/menu", current: %>
+    <% end %>
+
+    <%= tag.section class: class_names("flex min-w-0 flex-col gap-6 lg:rounded-2xl lg:border lg:border-line lg:bg-surface lg:p-8",
+                                       "max-lg:hidden": home, "max-lg:mx-auto max-lg:w-full max-lg:max-w-xl": narrow) do %>
+      <% if title %>
+        <%= link_to "‹ Profil", profile_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent lg:hidden" %>
+        <h1 class="text-2xl font-bold"><%= title %></h1>
+      <% end %>
+      <%= tag.div class: class_names("flex flex-col gap-6", "lg:max-w-xl": narrow) do %>
+        <%= yield %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if home %>
+    <p class="text-center text-xs text-muted md:hidden">ChataHub <%= app_version %></p>
+  <% end %>
+<% end %>

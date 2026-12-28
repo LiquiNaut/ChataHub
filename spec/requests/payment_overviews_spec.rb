@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Payment overview", type: :request do
   let(:cabin) { create(:cabin) }
   let(:owner) { create(:user, :owner) }
-  let(:page) { response.parsed_body.at_css("main") }
+  let(:page) { response.parsed_body.at_css("main aside + section") }
   let(:rows) { page.css("li").map { |row| row.text.squish } }
 
   # Past dates are invalid on create
