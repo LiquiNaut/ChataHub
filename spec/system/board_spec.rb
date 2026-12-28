@@ -51,12 +51,12 @@ RSpec.describe "Board" do
       wait_for_controller "dialog"
       expect(page).to have_no_field("Text pre rodinu")
 
-      click_button "+ Nová poznámka"
+      click_button "Nová poznámka"
       expect(page).to have_field("Text pre rodinu", focused: true)
       fill_in "Text pre rodinu", with: "Nové drevo #{i}"
       click_button "Zavrieť"
       expect(page).to have_no_css("dialog[open]")
-      click_button "+ Nová poznámka"
+      click_button "Nová poznámka"
       expect(page).to have_field("Text pre rodinu", with: "Nové drevo #{i}")
 
       click_button "Pridať poznámku"
@@ -69,7 +69,7 @@ RSpec.describe "Board" do
   it "keeps the dialog open with the error" do
     visit board_path
     wait_for_controller "dialog"
-    click_button "+ Nová poznámka"
+    click_button "Nová poznámka"
     # Spaces pass the browser's own check
     fill_in "Text pre rodinu", with: "   "
     click_button "Pridať poznámku"

@@ -13,7 +13,7 @@
 
   <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
     <% new_note = capture do %>
-      <button type="button" data-action="dialog#open" data-needs-connection class="<%= ui_button_classes(:primary) %> max-lg:w-full">+ Nová poznámka</button>
+      <button type="button" data-action="dialog#open" data-needs-connection class="<%= ui_button_classes(:primary) %> max-lg:w-full"><%= render "shared/plus" %>Nová poznámka</button>
     <% end %>
     <section aria-labelledby="notes-title" data-controller="dialog" data-dialog-open-value="<%= @note.errors.any? %>" data-action="turbo:before-cache@document->dialog#close"
              class="<%= class_names("min-w-0 flex-1 flex-col gap-3 lg:flex", @tab == "notes" ? "flex" : "hidden") %>">

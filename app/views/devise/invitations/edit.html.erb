@@ -4,9 +4,7 @@
 
     <%= render "shared/field", form:, attribute: :name, label: "Meno", required: true, autocomplete: "name",
           error: resource.errors.full_messages_for(:name).first %>
-    <%= render "shared/field", form:, attribute: :phone, label: "Telefón", type: :telephone_field, autocomplete: "tel",
-          hint: "Nepovinné, s predvoľbou krajiny, napr. +421 901 234 567.",
-          error: resource.errors.full_messages_for(:phone).first %>
+    <%= render "shared/phone_field", form: %>
     <%= render "shared/field", form:, attribute: :password, label: "Heslo", type: :password_field,
           autofocus: true, autocomplete: "new-password", required: true,
           hint: "Aspoň #{@minimum_password_length} znakov.",

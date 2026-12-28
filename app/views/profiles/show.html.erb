@@ -12,7 +12,7 @@
             <span class="text-lg font-bold wrap-anywhere"><%= current_user.name %></span>
             <span class="text-[15px] text-muted wrap-anywhere"><%= current_user.email %></span>
             <% if current_user.phone.present? %>
-              <span class="text-[15px] text-muted"><%= current_user.phone %></span>
+              <span class="text-[15px] text-muted"><%= format_phone(current_user.phone) %></span>
             <% end %>
           </div>
           <%= ui_badge t("roles.#{current_user.role}") %>

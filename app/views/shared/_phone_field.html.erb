@@ -1,0 +1,6 @@
+<%# locals: (form:) %>
+<%= render "shared/field", form:, attribute: :phone, label: "Telefón", type: :telephone_field, autocomplete: "tel",
+      value: format_phone(form.object.phone) || "#{User::PHONE_PREFIX} ",
+      data: { controller: "phone", action: "phone#format" },
+      hint: "Nepovinné. Pri zahraničnom čísle prepíš predvoľbu #{User::PHONE_PREFIX}.",
+      error: form.object.errors.full_messages_for(:phone).first %>

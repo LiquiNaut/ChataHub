@@ -47,6 +47,16 @@ RSpec.describe "Profile", type: :request do
       expect(response).to redirect_to(new_user_session_path)
     end
 
+    it "prefills the prefix, which alone means no phone" do
+      sign_in user
+      get edit_profile_path
+      expect(response.parsed_body.at_css("#user_phone")["value"]).to eq("+421 ")
+
+      patch profile_path, params: { user: { name: "Jana", phone: "+421 " } }
+      expect(response).to redirect_to(profile_path)
+      expect(user.reload.phone).to be_nil
+    end
+
     it "changes the name and phone" do
       sign_in user
       get edit_profile_path
