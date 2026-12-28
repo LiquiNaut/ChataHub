@@ -24,6 +24,7 @@ sk:
               too_long_stay: "môže byť najviac %{count} nocí po príchode"
               too_far: "môže byť najviac 2 roky dopredu"
             companions:
+              no_access: "obsahujú niekoho, kto už nemá prístup do appky"
               includes_booker: "nemôžu obsahovať teba, s tebou sa už počíta"
             extra_guests_count:
               out_of_range: "musia byť celé číslo od 0 do 20"

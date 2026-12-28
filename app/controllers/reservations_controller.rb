@@ -71,6 +71,6 @@ class ReservationsController < ApplicationController
   end
 
   def companion_options
-    @companion_options ||= User.not_admin.where.not(id: current_user).order(:name)
+    @companion_options ||= User.with_access.not_admin.where.not(id: current_user).order(:name)
   end
 end

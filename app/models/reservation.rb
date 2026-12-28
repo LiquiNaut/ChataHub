@@ -71,6 +71,7 @@ class Reservation < ApplicationRecord
   validates :extra_guests_count, numericality: { only_integer: true, in: 0..MAX_EXTRA_GUESTS, message: :out_of_range }
   validates :note, length: { maximum: 500 }
   validate :booker_not_companion
+  validate :companions_have_access, on: :create
   validate :check_out_after_check_in
   validate :check_in_not_in_past, on: :create
   validate :stay_not_too_long, on: :create, if: :stay?
@@ -194,6 +195,11 @@ class Reservation < ApplicationRecord
 
   def booker_not_companion
     errors.add(:companions, :includes_booker) if companions.include?(user)
+  end
+
+  # The form may be older
+  def companions_have_access
+    errors.add(:companions, :no_access) if companions.any?(&:access_revoked?)
   end
 
   def booker_has_no_debt

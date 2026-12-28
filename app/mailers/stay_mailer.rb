@@ -17,6 +17,8 @@ class StayMailer < ApplicationMailer
   private
 
   def mail_person(reservation, person, subject)
+    return if person.access_revoked?
+
     @reservation = reservation
     @person = person
     @names = reservation.people

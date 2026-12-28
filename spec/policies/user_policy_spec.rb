@@ -23,6 +23,23 @@ RSpec.describe UserPolicy do
     end
   end
 
+  permissions :index? do
+    it "is for admins" do
+      expect(subject).to permit(admin, User)
+      expect(subject).not_to permit(owner, User)
+      expect(subject).not_to permit(member, User)
+    end
+  end
+
+  permissions :revoke_access?, :restore_access? do
+    it "lets an admin, but never on themselves" do
+      expect(subject).to permit(admin, other)
+      expect(subject).not_to permit(admin, admin)
+      expect(subject).not_to permit(owner, other)
+      expect(subject).not_to permit(member, other)
+    end
+  end
+
   permissions :update_role? do
     it "lets an admin change someone else's role" do
       expect(subject).to permit(admin, other)

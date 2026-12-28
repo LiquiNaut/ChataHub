@@ -2,6 +2,7 @@
 sk:
   devise:
     failure:
+      access_revoked: "Tvoj účet nemá prístup. Ozvi sa správcovi chaty."
       already_authenticated: "Už si prihlásený."
       inactive: "Tvoj účet ešte nie je aktívny."
       invalid: "Nesprávny e-mail alebo heslo."

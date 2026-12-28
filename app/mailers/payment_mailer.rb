@@ -19,6 +19,8 @@ class PaymentMailer < ApplicationMailer
   private
 
   def mail_booker(reservation, subject)
+    return if reservation.user.access_revoked?
+
     @reservation = reservation
     mail to: reservation.user.email, subject:
   end

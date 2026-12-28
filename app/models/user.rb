@@ -3,6 +3,7 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
+#  access_revoked_at      :datetime
 #  calendar_token         :string
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
@@ -46,6 +47,8 @@ class User < ApplicationRecord
 
   enum :role, { member: 0, owner: 1, admin: 2 }, default: :member, validate: true
 
+  scope :with_access, -> { where(access_revoked_at: nil) }
+
   has_many :reservations, dependent: :restrict_with_error
   has_many :reservation_companions, dependent: :restrict_with_error
   has_many :notes, dependent: :restrict_with_error
@@ -69,15 +72,47 @@ class User < ApplicationRecord
 
   # Malformed tokens never reach the database
   def self.find_by_calendar_feed_token(token)
-    find_by(calendar_token: token) if token.is_a?(String) && token.match?(/\A[[:alnum:]]{36}\z/)
+    with_access.find_by(calendar_token: token) if token.is_a?(String) && token.match?(/\A[[:alnum:]]{36}\z/)
   end
 
   def reset_calendar_token!
     update_attribute(:calendar_token, SecureRandom.base58(36))
   end
 
+  def access_revoked?
+    access_revoked_at.present?
+  end
+
+  # A new password, so old sign-ins never come back
+  def revoke_access!
+    return if access_revoked?
+
+    self.password = SecureRandom.base58(40)
+    self.calendar_token = nil
+    self.access_revoked_at = Time.current
+    save!(validate: false)
+  end
+
+  def restore_access!
+    return unless access_revoked?
+
+    update_attribute(:access_revoked_at, nil)
+    send_reset_password_instructions if accepted_or_not_invited?
+  end
+
+  # Devise asks on every request
+  def active_for_authentication?
+    super && !access_revoked?
+  end
+
+  def inactive_message
+    access_revoked? ? :access_revoked : super
+  end
+
   # Devise emails go through Sidekiq
   def send_devise_notification(notification, *args)
+    return if access_revoked?
+
     devise_mailer.public_send(notification, self, *args).deliver_later
   end
 
