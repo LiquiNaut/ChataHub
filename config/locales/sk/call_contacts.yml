@@ -1,0 +1,16 @@
+sk:
+  activerecord:
+    models:
+      call_contact: "Kontakt"
+    attributes:
+      call_contact:
+        name: "Meno"
+        phone: "Telefón"
+    errors:
+      models:
+        call_contact:
+          attributes:
+            phone:
+              blank: "musí byť vyplnený"
+              invalid: "musí mať tvar +421 901 234 567"
+              taken: "už v zozname je"

@@ -47,6 +47,8 @@
   </div>
 
   <div class="<%= class_names("flex flex-col gap-3", card, "border-t border-line pt-4": panel) %>">
+    <% contacts = current_cabin.contacts_to_call(current_user) %>
+    <%= render "reservations/agreement", form: form, contacts: contacts if contacts.any? %>
     <%= render "reservations/price", form: %>
   </div>
 <% end %>

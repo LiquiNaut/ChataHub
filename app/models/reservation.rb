@@ -3,6 +3,7 @@
 # Table name: reservations
 #
 #  id                           :bigint           not null, primary key
+#  agreed_at                    :datetime
 #  arrival_reminded_at          :datetime
 #  check_in                     :date             not null
 #  check_out                    :date             not null
@@ -36,6 +37,9 @@ class Reservation < ApplicationRecord
   has_many :reservation_companions, dependent: :destroy
   has_many :companions, through: :reservation_companions, source: :user
   has_many :payments, dependent: :restrict_with_error
+
+  # Ticked in the form, agreed_at stays
+  attribute :agreed, :boolean, default: false
 
   enum :kind, { stay: 0, block: 1 }, default: :stay, validate: true
   enum :status, { confirmed: 0, cancelled: 1, no_show: 2 }, default: :confirmed, validate: true
@@ -78,10 +82,12 @@ class Reservation < ApplicationRecord
   validate :dates_not_too_far, on: :create
   validate :dates_available, unless: :cancelled?
   validate :booker_has_no_debt, on: :create, if: :stay?
+  validate :agreed_by_phone, on: :create, if: :stay?
 
   before_validation :snapshot_price, on: :create
   before_validation :drop_people, if: :block?
   before_validation :compute_total
+  before_create -> { self.agreed_at = Time.current if stay? && agreed }
   after_commit -> { CalendarSignal.broadcast }, if: -> { previously_new_record? || saved_change_to_status? }
   after_update_commit :close_open_payments, if: -> { saved_change_to_status? && !confirmed? }
 
@@ -204,6 +210,11 @@ class Reservation < ApplicationRecord
 
   def booker_has_no_debt
     errors.add(:base, :overdue_payment) if user&.reservations&.overdue&.exists?
+  end
+
+  # We can only ask, not check the call
+  def agreed_by_phone
+    errors.add(:agreed, :accepted) if !agreed && cabin && user && cabin.contacts_to_call(user).any?
   end
 
   def check_out_after_check_in

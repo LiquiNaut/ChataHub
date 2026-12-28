@@ -3,7 +3,7 @@ import { daysBetween, formatMoney, nightsWord, personsWord } from "stay_format"
 
 // Live estimate, server sets the price
 export default class extends Controller {
-  static targets = ["checkIn", "checkOut", "companion", "guests", "kind", "people", "line", "sum", "total", "warning", "weather", "weatherDay", "weatherGuess"]
+  static targets = ["checkIn", "checkOut", "companion", "guests", "kind", "people", "agreed", "line", "sum", "total", "warning", "weather", "weatherDay", "weatherGuess"]
   static values = { price: Number, capacity: Number }
 
   connect() {
@@ -20,9 +20,12 @@ export default class extends Controller {
     this.update()
   }
 
-  update() {
+  update(event) {
     // Hidden fields must not block submitting
-    this.peopleTarget.disabled = this.kindTargets.some((kind) => kind.checked && kind.value === "block")
+    const block = this.kindTargets.some((kind) => kind.checked && kind.value === "block")
+    this.peopleTargets.forEach((fields) => fields.disabled = block)
+    // Other dates need another agreement
+    if (this.hasAgreedTarget && [this.checkInTarget, this.checkOutTarget].includes(event?.target)) this.agreedTarget.checked = false
     const total = this.nights * this.persons * this.priceValue
     this.sumTarget.hidden = !this.nights
     this.lineTarget.textContent = !this.nights ? `${formatMoney(this.priceValue)} za osobu a noc` : `${nightsWord(this.nights)} × ${personsWord(this.persons)} × ${formatMoney(this.priceValue)}`

@@ -32,6 +32,10 @@
 
   <%= render "weather/forecast", days: WeatherDay.for_stay(reservation).to_a %>
 
+  <% if reservation.agreed_at %>
+    <p class="text-sm text-muted">Termín telefonicky dohodnutý, potvrdené <%= l reservation.agreed_at.to_date, format: :stay %></p>
+  <% end %>
+
   <% if reservation.block? %>
     <p class="text-sm text-muted">Kto zablokoval: <span class="font-semibold text-ink"><%= person_name(booker) %></span></p>
   <% end %>

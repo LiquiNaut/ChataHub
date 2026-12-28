@@ -46,6 +46,39 @@ RSpec.describe "Booking from the calendar" do
     expect(user.reservations).to be_empty
   end
 
+  it "asks for a phone agreement and again for other dates" do
+    create(:call_contact)
+    visit_calendar month
+    pick check_in
+    pick check_out
+    expect(page).to have_link("+421 900 111 222")
+    check "Termín mám telefonicky dohodnutý"
+    pick check_in + 1
+    pick check_out
+
+    click_button "Rezervovať"
+    expect(page).to have_unchecked_field("Termín mám telefonicky dohodnutý")
+    expect(user.reservations).to be_empty
+
+    check "Termín mám telefonicky dohodnutý"
+    click_button "Rezervovať"
+    expect(page).to have_text("Rezervácia je potvrdená.")
+    expect(user.reservations.sole.agreed_at).to be_present
+  end
+
+  it "asks for no agreement when an owner blocks dates" do
+    create(:call_contact)
+    sign_in create(:user, :owner)
+    visit_calendar month
+    pick check_in
+    pick check_out
+    find("label", text: "Blokovať termín").click
+    expect(page).to have_no_link("+421 900 111 222")
+
+    click_button "Zablokovať termín"
+    expect(page).to have_text("Termín je zablokovaný.")
+  end
+
   it "clears the selection with a click outside" do
     visit_calendar month
     pick check_in

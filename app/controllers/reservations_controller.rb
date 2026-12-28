@@ -67,7 +67,7 @@ class ReservationsController < ApplicationController
   end
 
   def reservation_params
-    params.expect(reservation: [ :kind, :check_in, :check_out, :extra_guests_count, :note, { companion_ids: [] } ])
+    params.expect(reservation: [ :kind, :check_in, :check_out, :extra_guests_count, :note, :agreed, { companion_ids: [] } ])
   end
 
   def companion_options

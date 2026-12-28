@@ -20,6 +20,20 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-28 — Pred rezerváciou treba zavolať a potvrdiť dohodu
+**Typ:** Rozhodnuté · **PR:** #227
+
+**Kontext:** O pobytoch majú vedieť pôvodní majitelia, appka ich doteraz obchádzala.
+
+**Rozhodnutie:** Pobyt sa vytvorí, až keď rezervujúci zaškrtne, že má termín telefonicky dohodnutý. Kontroluje to
+model, čas sa uloží do `agreed_at`. Komu sa volá, je v tabuľke `call_contacts` a menia to majitelia v appke, nie v kóde:
+repozitár je verejný. Neplatí to pre blokovanie ani pre toho, komu by sa volalo.
+
+**Dôvod:** Hovor appka overiť nevie, v rodine stačí čestné potvrdenie. Zamietnuté: schvaľovanie majiteľom v appke.
+Niekto by musel vždy kliknúť, pribudol by čakajúci stav v kalendári, e-mailoch aj platbách a skončilo by „kto prvý, ten má“.
+
+**Kedy prehodnotiť:** ak by ľudia potvrdzovali bez volania.
+
 ## 2026-12-28 — Telefóny vidia všetci prihlásení, aj bez internetu
 **Typ:** Rozhodnuté · **PR:** #225
 

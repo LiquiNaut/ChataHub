@@ -3,6 +3,7 @@
 # Table name: reservations
 #
 #  id                           :bigint           not null, primary key
+#  agreed_at                    :datetime
 #  arrival_reminded_at          :datetime
 #  check_in                     :date             not null
 #  check_out                    :date             not null

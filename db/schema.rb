@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -50,6 +50,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_140000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "price_per_person_night_cents", null: false
+  end
+
+  create_table "call_contacts", force: :cascade do |t|
+    t.bigint "cabin_id", null: false
+    t.string "name", null: false
+    t.string "phone", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cabin_id", "phone"], name: "index_call_contacts_on_cabin_id_and_phone", unique: true
   end
 
   create_table "friendly_id_slugs", force: :cascade do |t|
@@ -123,6 +132,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_140000) do
     t.datetime "payment_reminded_at"
     t.datetime "overdue_reminded_at"
     t.datetime "arrival_reminded_at"
+    t.datetime "agreed_at"
     t.index ["cabin_id"], name: "index_reservations_on_cabin_id"
     t.index ["user_id"], name: "index_reservations_on_user_id"
     t.check_constraint "check_out > check_in", name: "check_out_after_check_in"
@@ -204,6 +214,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_140000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "call_contacts", "cabins"
   add_foreign_key "notes", "users"
   add_foreign_key "payments", "reservations"
   add_foreign_key "photos", "users"
