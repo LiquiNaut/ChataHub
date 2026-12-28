@@ -41,6 +41,7 @@ Rails.application.routes.draw do
   end
 
   resource :profile, only: %i[show edit update]
+  resource :install_guide, only: :show
   resource :password, only: %i[edit update]
   resource :payment_overview, only: :show
   resource :calendar, only: :show

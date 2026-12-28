@@ -83,7 +83,7 @@ RSpec.describe "Offline mode" do
     visit root_path
     wait_for_main_pages
     click_link "Profil"
-    expect(page).to have_css("h1", text: "Profil")
+    expect(page).to have_css("h1", text: "Moje údaje")
     expect(saved_pages).to include("/profile")
     click_button "Odhlásiť sa"
     expect(page).to have_button("Prihlásiť sa")
@@ -118,7 +118,7 @@ RSpec.describe "Offline mode" do
     user.reset_calendar_token!
     visit profile_path
     wait_for_main_pages
-    find("summary", text: "Kalendár v telefóne").click
+    click_link "Kalendár v telefóne"
     expect(page).to have_field("Tvoja tajná adresa")
     saved = page.evaluate_async_script(<<~JS)
       const done = arguments[0]
@@ -135,9 +135,9 @@ RSpec.describe "Offline mode" do
     expect(page).to have_text("Bez spojenia · stav z")
     expect(page).to have_button("Odhlásiť sa", disabled: true)
     expect(page).to have_text("Odhlásiť sa dá až po pripojení.")
-    expect(find_link("Zmeniť heslo").style("pointer-events")).to eq("pointer-events" => "none")
-    find("summary", text: "Kalendár v telefóne").click
-    expect(page).to have_text("Na toto treba spojenie s internetom.")
+    [ "Zmeniť heslo", "Kalendár v telefóne" ].each do |link|
+      expect(find_link(link).style("pointer-events")).to eq("pointer-events" => "none")
+    end
 
     wait_for_controller "theme"
     expect(page).to have_no_text("Nemáš spojenie")

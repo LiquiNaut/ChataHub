@@ -20,6 +20,19 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-28 — Profil má menu vľavo a obsah vpravo
+**Typ:** Rozhodnuté · **PR:** #224
+
+**Kontext:** Karty profilu na počítači nelícovali a každá podstránka vyzerala inak.
+
+**Rozhodnutie:** Všetky stránky profilu majú spoločné rozloženie `profiles/_page`: od 1024 px menu vľavo, obsah vpravo.
+Na mobile je menu samostatná stránka. Kalendár v telefóne a návod na inštaláciu sa už nerozbaľujú, majú vlastné stránky.
+
+**Dôvod:** Profil je rozcestník, zarovnať iba jeho úvod by podstránky nezjednotilo. Zamietnuté: dve karty pod sebou
+s pásom hore (bežný člen by mal jednu širokú) a jeden stĺpec v strede (admin by musel posúvať).
+
+**Kedy prehodnotiť:** ak menu narastie tak, že sa nezmestí na bežnú obrazovku.
+
 ## 2026-12-26 — Prístup sa odoberá, účty sa nemažú
 **Typ:** Pridané · **PR:** #218 (issue #214)
 

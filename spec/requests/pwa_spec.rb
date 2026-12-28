@@ -22,9 +22,9 @@ RSpec.describe "Installing the app", type: :request do
     expect(response.headers["Cache-Control"]).to include("max-age=0")
   end
 
-  it "links the manifest and explains the steps in the profile" do
+  it "links the manifest and explains the steps" do
     sign_in create(:user)
-    get profile_path
+    get install_guide_path
 
     expect(response.parsed_body.at_css("link[rel=manifest]")[:href]).to eq("/manifest.json")
     expect(response.body).to include("Pridať na plochu", "Inštalovať")

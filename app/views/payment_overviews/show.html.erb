@@ -1,9 +1,6 @@
 <% content_for :title, "Prehľad platieb · ChataHub" %>
 
-<%= render layout: "shared/page", locals: { active: :profile } do %>
-  <%= link_to "‹ Profil", profile_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
-  <h1 class="text-2xl font-bold md:text-[28px]">Prehľad platieb</h1>
-
+<%= render layout: "profiles/page", locals: { current: :payments, title: "Prehľad platieb" } do %>
   <section aria-labelledby="unpaid-title" class="flex flex-col gap-3">
     <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
       <h2 id="unpaid-title" class="text-lg font-bold">Nezaplatené pobyty</h2>

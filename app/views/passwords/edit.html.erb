@@ -1,10 +1,7 @@
 <% content_for :title, "Zmeniť heslo · ChataHub" %>
 
-<%= render layout: "shared/page", locals: { active: :profile, narrow: true } do %>
-  <%= link_to "‹ Profil", profile_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
-  <h1 class="text-2xl font-bold md:text-[28px]">Zmeniť heslo</h1>
-
-  <%= render layout: "shared/card", locals: { class: "flex flex-col gap-4" } do %>
+<%= render layout: "profiles/page", locals: { current: :password, title: "Zmeniť heslo", narrow: true } do %>
+  <%= render layout: "shared/card", locals: { class: "flex flex-col gap-4 lg:border-0 lg:p-0" } do %>
     <p class="text-sm text-muted">Na ostatných zariadeniach sa budeš musieť prihlásiť znova.</p>
 
     <%= form_with model: @user, url: password_path, method: :patch, class: "flex flex-col gap-4" do |form| %>
@@ -20,7 +17,7 @@
       <%= render "shared/field", form:, attribute: :password_confirmation, label: "Zopakuj nové heslo", type: :password_field,
             autocomplete: "new-password", required: true,
             error: @user.errors.full_messages_for(:password_confirmation).first %>
-      <%= form.submit "Zmeniť heslo", class: ui_button_classes(:primary, block: true) %>
+      <%= form.submit "Zmeniť heslo", class: "#{ui_button_classes(:primary, block: true)} lg:w-auto lg:self-start" %>
     <% end %>
   <% end %>
 <% end %>

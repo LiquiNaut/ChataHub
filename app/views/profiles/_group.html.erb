@@ -1,5 +1,5 @@
-<%# locals: (title:) %>
-<section class="flex flex-col gap-2">
-  <h2 class="px-1 text-sm font-bold text-muted"><%= title %></h2>
-  <ul class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface"><%= yield %></ul>
+<%# locals: (title:, css: nil, title_css: nil) %>
+<section class="<%= class_names("flex flex-col gap-2", css) %>">
+  <h2 class="<%= class_names("px-1 text-sm font-bold text-muted", title_css) %>"><%= title %></h2>
+  <ul class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface lg:flex lg:flex-col lg:gap-1 lg:divide-y-0 lg:overflow-visible lg:rounded-none lg:border-0"><%= yield %></ul>
 </section>

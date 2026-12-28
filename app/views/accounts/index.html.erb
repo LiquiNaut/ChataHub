@@ -1,9 +1,6 @@
 <% content_for :title, "Ľudia a prístup · ChataHub" %>
 
-<%= render layout: "shared/page", locals: { active: :profile } do %>
-  <%= link_to "‹ Profil", profile_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
-  <h1 class="text-2xl font-bold md:text-[28px]">Ľudia a prístup</h1>
-
+<%= render layout: "profiles/page", locals: { current: :accounts, title: "Ľudia a prístup" } do %>
   <section aria-labelledby="active-title" class="flex flex-col gap-3">
     <h2 id="active-title" class="text-lg font-bold">Majú prístup</h2>
     <ul class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">

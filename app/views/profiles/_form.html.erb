@@ -1,0 +1,17 @@
+<%# locals: (user:) %>
+<%= render layout: "shared/card", locals: { class: "lg:border-0 lg:p-0" } do %>
+  <%= form_with model: user, url: profile_path, method: :patch, class: "flex flex-col gap-4" do |form| %>
+    <%= render "shared/field", form:, attribute: :name, label: "Meno", required: true, autocomplete: "name",
+          hint: "Uvidia ho všetci používatelia.",
+          error: user.errors.full_messages_for(:name).first %>
+    <%= render "shared/phone_field", form: %>
+    <div class="flex flex-col gap-1.5">
+      <label for="profile-email" class="text-sm font-semibold">E-mail</label>
+      <%# No name, so it is never sent %>
+      <input id="profile-email" type="email" readonly value="<%= user.email %>" aria-describedby="profile-email-hint"
+             class="h-12 rounded-xl border border-line bg-subtle px-3.5 text-base text-muted focus:outline-2 focus:outline-offset-0 focus:outline-accent">
+      <p id="profile-email-hint" class="text-xs text-muted">Slúži na prihlásenie, zmeniť sa nedá.</p>
+    </div>
+    <%= form.submit "Uložiť údaje", class: "#{ui_button_classes(:primary, block: true)} lg:w-auto lg:self-start" %>
+  <% end %>
+<% end %>
