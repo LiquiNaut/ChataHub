@@ -14,6 +14,7 @@ RSpec.describe "Offline mode" do
     click_link "Nástenka"
     expect(page).to have_text("Drevo")
     wait_for_saved "/board"
+    wait_for_saved "/contacts"
     go_offline
 
     page.refresh
@@ -23,6 +24,8 @@ RSpec.describe "Offline mode" do
 
     visit calendar_path(month: check_in.strftime("%Y-%m"))
     expect(page).to have_text("Jana Nováková")
+    visit contacts_path
+    expect(page).to have_link("+421 901 234 567")
     expect(find_link("Fotky").style("pointer-events")).to eq("pointer-events" => "none")
     visit photos_path
     expect(page).to have_css("h1", text: "Si offline")

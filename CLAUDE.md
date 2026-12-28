@@ -30,6 +30,7 @@ Invariants every feature must respect (details and open questions in the project
   no sign-in, no emails, no calendar feed, not a companion; stays and debts remain. List people with `User.with_access`.
 - Reservations are **auto-confirmed** (first come, first served), **1 to 30 nights**, at most
   2 years ahead (blocks have no night limit).
+- **Contacts** (`/contacts`): every signed-in user sees names and phones of people with access, never emails. Pending invitations are left out.
 - Users edit only their own **name, phone and password** (`User#change_password`, needs the current one);
   never their email or role. A new password signs out the other devices, sends an email, has 10+ characters and is not a common one.
 - **Cancelling** is allowed until the **check-in day inclusive** — by the booker, or by an owner/admin for
@@ -213,7 +214,7 @@ hex values in views. Touch targets ≥ 44 px, text contrast ≥ 4.5:1.
   it identical): change all of them together. Preview at `/404.html`.
 - **Calendar page:** left is the overview (weather, who is there), the middle the calendar, right the detail of what was
   clicked (dates → booking, stay → its detail). Weather days unfold in their own card. From 1280 px all columns end in one line. Under 1280 px the overview goes below the calendar.
-- **Offline (read-only):** `app/views/pwa/service-worker.js` saves the calendar, reservations, board and profile on opening the app (`READABLE`
+- **Offline (read-only):** `app/views/pwa/service-worker.js` saves the calendar, reservations, board, profile and contacts on opening the app (`READABLE`
   is an allowlist, never add pages with secrets), network first, wiped on sign-out. `offline_controller` flashes the
   glass, shows the banner and switches forms off. New caching rules mean a new cache version (`PAGES` / `ASSETS`).
 - **Live calendar:** `CalendarSignal` broadcasts "reload the frame", never HTML (colours differ per user). The tab that

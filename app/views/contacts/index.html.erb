@@ -1,0 +1,8 @@
+<% content_for :title, "Kontakty · ChataHub" %>
+
+<%= render layout: "profiles/page", locals: { current: :contacts, title: "Kontakty" } do %>
+  <ul class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+    <%= render partial: "contact", collection: @users, as: :user %>
+  </ul>
+  <p class="text-[13px] leading-5 text-muted">Čísla vidia iba prihlásení. Svoje zmeníš v časti <%= link_to "Moje údaje", edit_profile_path, class: "font-semibold text-accent" %>.</p>
+<% end %>
