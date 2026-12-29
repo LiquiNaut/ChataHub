@@ -1,5 +1,20 @@
 sk:
   date:
+    # "Január 2027", the gem has "januára"
+    month_names:
+      -
+      - Január
+      - Február
+      - Marec
+      - Apríl
+      - Máj
+      - Jún
+      - Júl
+      - August
+      - September
+      - Október
+      - November
+      - December
     formats:
       stay: "%-d. %-m. %Y"
       stay_day_month: "%-d. %-m."

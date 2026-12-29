@@ -19,7 +19,7 @@ RSpec.describe Payments::CheckoutService do
       body = Rack::Utils.parse_nested_query(request.body)
       item = body["line_items"].values.first["price_data"]
       item["unit_amount"] == reservation.total_cents.to_s && item["currency"] == "eur" &&
-        body["payment_method_types"].values == [ "card" ] && body["success_url"] == "http://app/ok"
+        body["allowed_payment_method_types"].values == [ "card" ] && body["success_url"] == "http://app/ok"
     }.to_return(stripe_session)
 
     expect(checkout).to eq("https://checkout.stripe.com/c/pay/cs_test_1")

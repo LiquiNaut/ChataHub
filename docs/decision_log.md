@@ -20,6 +20,23 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-29 — Aktualizácia knižníc pred prvým deployom
+**Typ:** Rozhodnuté · **PR:** #234
+
+**Kontext:** Automatické aktualizácie sú od #107 vypnuté, takže sa ich nazbieralo asi 65.
+
+**Rozhodnutie:**
+- Všetky gemy sú na najnovšej verzii, ktorú dovolia ostatné. Nové hlavné verzie: `stripe` 19 → 22, `redis` 5 → 6, `webmock` 3 → 6.
+- `devise_invitable` ostáva na 2.0, verzia 3 rozbije pozvánky.
+- Platba posiela `allowed_payment_method_types` namiesto `payment_method_types`, ktoré Stripe od verzie API 2026-09-30 odmieta.
+- Názvy mesiacov máme vlastné: `rails-i18n` 8.1.2 ich dáva do druhého pádu a nadpis kalendára by bol „januára 2027“.
+- Dependabot a upozornenia GitHubu ostávajú vypnuté, zapnú sa tesne pred deployom (#109).
+
+**Dôvod:** Na server pôjde aktuálna verzia bez známych zraniteľností (overené v databáze OSV) a nebudeme ju hneď
+veľkým skokom meniť. Zmenu v Stripe testy nezachytili, lebo Stripe iba napodobňujú; našiel ju až changelog a skúšobná platba.
+
+**Kedy prehodnotiť:** `devise_invitable`, keď vyjde verzia, s ktorou pozvánky fungujú.
+
 ## 2026-12-29 — Preč s nepoužívanými gemami, v produkcii iba jedna databáza
 **Typ:** Odstránené · **PR:** #230
 

@@ -8,7 +8,7 @@ gem "propshaft"
 # Use postgresql as the database for Active Record
 gem "pg", "~> 1.5"
 # Redis for caching, sessions, and Action Cable
-gem "redis", "~> 5.4"
+gem "redis", "~> 6.1"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", "~> 8.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
