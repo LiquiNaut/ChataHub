@@ -87,4 +87,4 @@ production:
   <<: *default
   database: chata_hub_production
   username: chata_hub
-  password: <%= ENV["CHATA_HUB_DATABASE_PASSWORD"] %>
+  password: <%= ENV["POSTGRES_PASSWORD"] %>

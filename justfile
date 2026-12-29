@@ -90,3 +90,13 @@ audit:
 # Full CI bundle (runs inside the container so the DB host resolves)
 ci:
     docker compose exec app bin/ci
+
+# --- Server (settings in .env.production, see docs/deploy.md) ---
+
+# Run Kamal, e.g. `just kamal deploy`
+kamal *args:
+    #!/usr/bin/env sh
+    set -e
+    [ -f .env.production ] || { echo "Copy .env.production.example to .env.production and fill it in"; exit 1; }
+    set -a; . ./.env.production; set +a
+    bundle exec kamal {{ args }}

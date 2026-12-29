@@ -1,42 +1,41 @@
-# chatahub/Dockerfile
+# Two images: "dev" for compose.yml, "production" (last, the default) for Kamal
 
-# --- Builder Stage ---
-# Použije presnú verziu Ruby z tvojho plánu
-FROM ruby:4.0.10-alpine AS builder
-
-# Inštalácia závislostí pre buildovanie gemov
-RUN apk add --no-cache build-base git libpq-dev postgresql-client nodejs npm yaml-dev vips-dev
-
-# Nastavenie pracovného adresára
+FROM ruby:4.0.10-alpine AS base
 WORKDIR /app
-
-# Inštalácia gemov
-COPY Gemfile Gemfile.lock ./
-RUN test -f Gemfile.lock || bundle lock
-RUN bundle install
-
-# --- Runner Stage ---
-# Použije rovnakú base image pre menší finálny image
-FROM ruby:4.0.10-alpine AS runner
-
-# Inštalácia run-time závislostí
-# vips = runtime knižnica pre image_processing/ruby-vips (ActiveStorage varianty fotiek).
-# Builder má vips-dev (na build gemu), runner potrebuje runtime vips, inak spracovanie fotiek spadne.
+# vips makes photo variants
 RUN apk add --no-cache libpq postgresql-client tzdata vips
 
-# Skopírovanie závislostí z builder stage
-COPY --from=builder /usr/local/bundle /usr/local/bundle
-COPY --from=builder /app /app
+FROM base AS build
+RUN apk add --no-cache build-base git libpq-dev yaml-dev vips-dev
+COPY Gemfile Gemfile.lock ./
 
-# Nastavenie pracovného adresára
-WORKDIR /app
+# --- Development ---
+FROM build AS dev-gems
+RUN bundle install
 
-# Skopírovanie zvyšku aplikácie
+FROM base AS dev
+COPY --from=dev-gems /usr/local/bundle /usr/local/bundle
 COPY . .
-
-# Fix line endings for Windows
-RUN sed -i 's/\r$//' bin/* && chmod +x bin/*
-
-# Spustenie servera
 EXPOSE 3000
 CMD ["./bin/rails", "server", "-b", "0.0.0.0"]
+
+# --- Production ---
+FROM build AS production-build
+ENV RAILS_ENV=production BUNDLE_WITHOUT=development:test BUNDLE_FROZEN=true
+RUN bundle install && rm -rf /usr/local/bundle/cache
+COPY . .
+# No secrets needed here
+RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile && bundle exec bootsnap precompile -j 1 --gemfile app/ lib/
+
+FROM base AS production
+ENV RAILS_ENV=production BUNDLE_WITHOUT=development:test BUNDLE_FROZEN=true
+RUN adduser -D -u 1000 rails
+COPY --from=production-build /usr/local/bundle /usr/local/bundle
+COPY --from=production-build /app /app
+# The rest stays read-only
+RUN mkdir -p db log storage tmp && chown -R rails:rails log storage tmp
+USER rails
+EXPOSE 80
+ENTRYPOINT ["./bin/docker-entrypoint"]
+# Thruster compresses and passes on to Puma
+CMD ["./bin/thrust", "./bin/rails", "server"]

@@ -29,6 +29,9 @@ Rails.application.configure do
   config.force_ssl = true
   config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
 
+  # kamal-proxy sets X-Forwarded-For, a made-up Client-IP must not raise
+  config.action_dispatch.ip_spoofing_check = false
+
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]
   config.logger   = ActiveSupport::TaggedLogging.logger(STDOUT)

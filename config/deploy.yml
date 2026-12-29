@@ -1,0 +1,79 @@
+# Run through `just kamal`, values come from .env.production
+<% server = ENV.fetch("SERVER_IP") %>
+service: chatahub
+image: chatahub
+
+servers:
+  web:
+    - <%= server %>
+  job:
+    hosts:
+      - <%= server %>
+    cmd: bundle exec sidekiq
+
+proxy:
+  ssl: true
+  host: <%= ENV.fetch("APP_HOST") %>
+  buffering:
+    requests: true
+    responses: true
+    # Photos have up to 20 MB
+    max_request_body: 25_000_000
+
+# Runs on this computer, no account needed
+registry:
+  server: localhost:5555
+
+builder:
+  arch: amd64
+
+env:
+  clear:
+    APP_HOST: <%= ENV.fetch("APP_HOST") %>
+    DB_HOST: chatahub-db
+    REDIS_URL: redis://chatahub-redis:6379/0
+    MAILER_SENDER: <%= ENV["MAILER_SENDER"].to_json %>
+    SMTP_ADDRESS: <%= ENV["SMTP_ADDRESS"].to_json %>
+    SMTP_USERNAME: <%= ENV["SMTP_USERNAME"].to_json %>
+    SOLIDERRORS_EMAIL_TO: <%= ENV["SOLIDERRORS_EMAIL_TO"].to_json %>
+    PAYMENTS_SINCE: <%= ENV["PAYMENTS_SINCE"].to_s.to_json %>
+  secret:
+    - SECRET_KEY_BASE
+    - POSTGRES_PASSWORD
+    - SMTP_PASSWORD
+    - STRIPE_SECRET_KEY
+    - STRIPE_WEBHOOK_SECRET
+
+volumes:
+  - chatahub_storage:/app/storage
+
+# Old pages still find their styles
+asset_path: /app/public/assets
+
+# Starting includes migrations
+deploy_timeout: 60
+
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  logs: app logs --follow
+
+# No ports, only our containers reach them
+accessories:
+  db:
+    image: postgres:16-alpine
+    host: <%= server %>
+    env:
+      clear:
+        POSTGRES_USER: chata_hub
+        POSTGRES_DB: chata_hub_production
+      secret:
+        - POSTGRES_PASSWORD
+    volumes:
+      - chatahub_db:/var/lib/postgresql/data
+  redis:
+    image: redis:7-alpine
+    host: <%= server %>
+    # Waiting jobs survive a restart
+    cmd: redis-server --appendonly yes
+    volumes:
+      - chatahub_redis:/data
