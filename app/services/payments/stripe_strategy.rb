@@ -29,7 +29,7 @@ module Payments
         sessions.create(
           {
             mode: "payment",
-            payment_method_types: [ "card" ],
+            allowed_payment_method_types: [ "card" ],
             locale: "sk",
             line_items: [ {
               quantity: 1,
