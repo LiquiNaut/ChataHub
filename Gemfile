@@ -19,19 +19,12 @@ gem "turbo-rails"
 gem "stimulus-rails"
 # Use Tailwind CSS [https://github.com/rails/tailwindcss-rails]
 gem "tailwindcss-rails"
-# Build JSON APIs with ease [https://github.com/rails/jbuilder]
-gem "jbuilder"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
-
-# Use the database-backed adapters for Rails.cache, Active Job, and Action Cable
-gem "solid_cache"
-gem "solid_queue"
-gem "solid_cable"
 
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
@@ -69,13 +62,6 @@ gem "icalendar"
 # image_processing 2.x no longer pulls in a backend — ruby-vips must be listed explicitly
 gem "image_processing", "~> 2.2"
 gem "ruby-vips", require: false
-gem "aws-sdk-s3", require: false
-
-# Utilities
-gem "friendly_id"
-gem "kaminari"
-gem "ransack"
-gem "chronic"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
@@ -85,7 +71,6 @@ group :development, :test do
   gem "factory_bot_rails"
   gem "faker"
   gem "shoulda-matchers"
-  gem "database_cleaner-active_record"
 
   # Static analysis for security vulnerabilities [https://brakemanscanner.org/]
   # gem "brakeman", require: false
@@ -101,24 +86,13 @@ end
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
-  gem "listen"
-  gem "spring"
-  gem "spring-watcher-listen"
   gem "rubocop-rails", require: false
   gem "brakeman", require: false
   gem "annot8", "~> 1.0", ">= 1.0.1"
-  gem "bigdecimal"
 end
 
 group :test do
   gem "capybara"
   gem "selenium-webdriver"
-  gem "simplecov", require: false
-  gem "vcr"
   gem "webmock"
-end
-
-# Production
-group :production do
-  gem "lograge"
 end

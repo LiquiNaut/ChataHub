@@ -8,7 +8,6 @@
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #
-# One topic on the page about the cabin
 class GuideSection < ApplicationRecord
   SUGGESTIONS = [ "Cesta na chatu", "Po príchode", "Voda", "Kúrenie", "Pred odchodom", "Keď sa niečo pokazí" ].freeze
 
