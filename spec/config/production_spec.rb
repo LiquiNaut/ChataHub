@@ -32,6 +32,12 @@ RSpec.describe "Production settings" do
     expect(JSON.parse(output.lines.last)).to eq([ true, true, [ "chata.example" ] ])
   end
 
+  it "counts sign-in attempts in Redis, shared by all processes" do
+    output, = boot(settings.merge("REDIS_URL" => "redis://cache.example:6380"), "puts Rails.cache.class; puts Rails.cache.redis.with(&:id)")
+
+    expect(output.lines.last(2).map(&:strip)).to eq([ "ActiveSupport::Cache::RedisCacheStore", "redis://cache.example:6380" ])
+  end
+
   it "does not boot without them and names what is missing" do
     output, status = boot(settings.merge("SMTP_PASSWORD" => ""))
 

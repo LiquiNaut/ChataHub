@@ -20,6 +20,24 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-29 — Preč s nepoužívanými gemami, v produkcii iba jedna databáza
+**Typ:** Odstránené · **PR:** #230
+
+**Kontext:** Podľa auditu (#212) je každý nepoužívaný gem a adresa miesto navyše, kde môže vzniknúť zraniteľnosť.
+
+**Rozhodnutie:**
+- Preč sú `aws-sdk-s3`, `friendly_id` aj s prázdnou tabuľkou, `kaminari`, `ransack`, `chronic`, `jbuilder`, `lograge`,
+  `listen`, `spring`, `vcr`, `simplecov`, `database_cleaner` a priamy zápis `bigdecimal`. S tým, čo ťahali, je to 32 gemov.
+- Action Text a Action Mailbox sa nenačítajú, Mailbox mal vlastné verejné adresy na príjem pošty.
+- Solid Queue, Solid Cache a Solid Cable sú preč, úlohy aj živý kalendár idú cez Redis. Do Redisu ide aj cache,
+  takže limity prihlásení platia pre všetky procesy a v produkcii stačí jedna databáza namiesto štyroch.
+- **`bundler-audit` do CI nepôjde.** Stačia upozornenia GitHubu (Dependabot alerts), zapnú sa pred nasadením (#109).
+
+**Dôvod:** Upozornenie príde aj vtedy, keď sa v projekte nič nemení. Kontrola v CI beží len pri zmene a nová zraniteľnosť
+by zablokovala aj PR, ktorý s ňou nesúvisí.
+
+**Kedy prehodnotiť:** gem sa vráti s funkciou, ktorá ho naozaj potrebuje.
+
 ## 2026-12-29 — Nahrávanie fotiek sa po výpadku dokončí samo, bez Uppy
 **Typ:** Pridané · **PR:** #229
 

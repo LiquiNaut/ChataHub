@@ -21,11 +21,11 @@ Ukázať schopnosť navrhnúť, implementovať a nasadiť produkčne pripravenú
 | **UI Components**   | Flowbite + TailwindUI                        |
 | **Database**        | PostgreSQL (primárna) + Redis (cache/jobs)   |
 | **Deploy**          | Kamal + Docker (na Fly.io alebo Railway)     |
-| **Storage**         | ActiveStorage + cloud (S3/Cloudflare R2)     |
+| **Storage**         | ActiveStorage na disku servera               |
 | **Auth**            | Devise + Pundit (autorizácia)                |
 | **Jobs**            | Sidekiq (notifikácie, cleanup)               |
 | **Payments**        | Stripe (test mód) → neskôr prevod + Fio API   |
-| **Testing**         | RSpec + FactoryBot + SimpleCov               |
+| **Testing**         | RSpec + FactoryBot                           |
 | **CI/CD**           | GitHub Actions                               |
 | **Dev tooling**     | just (task runner) + Docker Compose          |
 
@@ -158,7 +158,7 @@ Jeden postup pre všetky integrácie. Do CLAUDE.md sa presunie pri prvej integr�
   dostať do logov ani do error trackera (`filter_parameters`, vlastná chybová hláška bez URL).
 - **Čo používateľ nepotrebuje hneď, beží v Sidekiq jobe** (e-maily, sťahovanie pohybov z Fio, počasie).
   Job neopakuje chybu, ktorú opakovanie neopraví.
-- **Testy:** WebMock/VCR, žiadne skutočné volania v testoch; spec pre timeout, 5xx, 4xx aj zlú odpoveď.
+- **Testy:** WebMock, žiadne skutočné volania v testoch; spec pre timeout, 5xx, 4xx aj zlú odpoveď.
 
 ### ⚡ Živý kalendár obsadenosti
 - Kalendár mesiaca sa vykresľuje **na serveri** (partial); Stimulus iba na výber rozsahu dátumov –
