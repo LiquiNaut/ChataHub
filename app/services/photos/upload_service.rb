@@ -12,12 +12,14 @@ module Photos
     def call
       # Also blocks unsafe file formats
       require "image_processing/vips"
-      photo = @user.photos.build(image: @file, taken_on: Date.current)
+      photo = Photo.new(user: @user, image: @file, taken_on: Date.current)
       return photo unless photo.valid?
       return refuse(photo, :too_many_pixels) if header.width * header.height > Photo::MAX_PIXELS
 
       photo.taken_on = taken_on || Date.current
-      photo.save!
+      saved = save_once(photo)
+      return saved unless saved == photo
+
       %i[thumb large].each { |size| photo.image.variant(size).processed }
       photo
     rescue Vips::Error
@@ -26,6 +28,14 @@ module Photos
     end
 
     private
+
+    # The same photo comes again after a lost answer
+    def save_once(photo)
+      @user.with_lock do
+        same = Photo.joins(:image_blob).find_by(user: @user, active_storage_blobs: { checksum: photo.image.blob.checksum })
+        same || photo.tap(&:save!)
+      end
+    end
 
     def refuse(photo, reason)
       photo.errors.add(:image, reason)

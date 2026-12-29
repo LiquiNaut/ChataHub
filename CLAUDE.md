@@ -221,6 +221,8 @@ hex values in views. Touch targets ≥ 44 px, text contrast ≥ 4.5:1.
 - **Offline (read-only):** `app/views/pwa/service-worker.js` saves the calendar, reservations, board, profile, contacts and the guide on opening the app (`READABLE`
   is an allowlist, never add pages with secrets), network first, wiped on sign-out. `offline_controller` flashes the
   glass, shows the banner and switches forms off. New caching rules mean a new cache version (`PAGES` / `ASSETS`).
+- **Photo uploads:** one request per photo, `upload_controller` repeats a lost one by itself, so `Photos::UploadService` must keep the same
+  file of one user only once. No Uppy (see decision log).
 - **Live calendar:** `CalendarSignal` broadcasts "reload the frame", never HTML (colours differ per user). The tab that
   made the change ignores it. In dev the cable is in-process, so changes from the console do not show up live.
 - **Fonts are self-hosted** (`app/assets/fonts`, OFL) — never link Google Fonts (GDPR).

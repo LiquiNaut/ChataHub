@@ -20,6 +20,22 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-29 — Nahrávanie fotiek sa po výpadku dokončí samo, bez Uppy
+**Typ:** Pridané · **PR:** #229
+
+**Kontext:** Na chate býva slabý signál a nedokončené fotky bolo treba vyberať znova.
+
+**Rozhodnutie:** `upload_controller` pri strate spojenia počká na `online` alebo na časovač (2 s až 1 min) a pošle fotku
+znova. Server tú istú fotku od toho istého človeka (kontrolný súčet súboru) neuloží dvakrát, súbežné pokusy
+zoradí zámok na používateľovi. Odmietnutá fotka sa neopakuje, po odhlásení sa skončí.
+
+**Dôvod:** Posiela sa jedna fotka na požiadavku, výpadok stojí najviac jednu. Zamietnuté: Uppy s protokolom tus.
+Pokračuje aj uprostred súboru, ale potrebuje vlastný server alebo ďalší gem a pri fotkách do 20 MB to nestojí za to.
+
+**Obmedzenia:** Appka musí ostať otvorená, po jej zatvorení sa zvyšné fotky vyberajú znova.
+
+**Kedy prehodnotiť:** ak by sa nahrávali videá.
+
 ## 2026-12-29 — Komu volať sa v appke nemení
 **Typ:** Odstránené · **PR:** #228
 
