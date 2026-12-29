@@ -20,6 +20,30 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-29 — Komu volať sa v appke nemení
+**Typ:** Odstránené · **PR:** #228
+
+**Kontext:** Ľudia, ktorým sa pred rezerváciou volá, sa zatiaľ nebudú meniť.
+
+**Rozhodnutie:** Stránka `/call_contacts` je iba na čítanie, bez pridávania aj mazania. Zoznam sa mení v konzole.
+
+**Dôvod:** Mazanie bez pridávania by sa po omyle nedalo v appke vrátiť a rezervovalo by sa bez volania.
+
+**Kedy prehodnotiť:** keď sa ľudia alebo čísla budú meniť.
+
+## 2026-12-28 — Stránka O chate z častí, ktoré píšu majitelia
+**Typ:** Pridané · **PR:** #228
+
+**Kontext:** Cesta, voda, kúrenie a čo spraviť pred odchodom nemali v appke miesto.
+
+**Rozhodnutie:** `/guide` skladá časti s názvom a obyčajným textom (`GuideSection`), majitelia a admin ich menia
+v appke. Číta sa aj bez internetu. Bez formátovania, obrázkov a zmeny poradia, sú zoradené podľa pridania.
+
+**Dôvod:** Pevné polia by nesedeli na každú tému, editor s formátovaním je na pár odsekov zbytočný. Heslá tam nepatria,
+stránka ostáva uložená v prehliadači. Wi-Fi na chate nie je a kľúče majú vždy majitelia.
+
+**Kedy prehodnotiť:** ak bude treba obrázky alebo iné poradie.
+
 ## 2026-12-28 — Pred rezerváciou treba zavolať a potvrdiť dohodu
 **Typ:** Rozhodnuté · **PR:** #227
 

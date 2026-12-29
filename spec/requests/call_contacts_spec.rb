@@ -2,43 +2,25 @@ require "rails_helper"
 
 RSpec.describe "People to call", type: :request do
   let!(:cabin) { create(:cabin) }
-  let(:params) { { call_contact: { name: "Dedko", phone: "0900 333 444" } } }
 
-  it "is only for owners and admins" do
-    contact = create(:call_contact, cabin:)
+  it "are listed only for owners and admins" do
+    create(:call_contact, cabin:, name: "Dedko", phone: "0900 333 444")
     sign_in create(:user)
-
     get call_contacts_path
     expect(response).to redirect_to(root_path)
-    expect { post call_contacts_path, params: }.not_to change(CallContact, :count)
-    expect { delete call_contact_path(contact) }.not_to change(CallContact, :count)
     get profile_path
     expect(response.body).not_to include(call_contacts_path)
-  end
 
-  it "lets an owner add and remove them" do
     sign_in create(:user, :owner)
     get call_contacts_path
-    expect(response.body).to include("rezervovať sa dá bez volania")
-
-    post(call_contacts_path, params:)
-    expect(cabin.call_contacts.sole).to have_attributes(name: "Dedko", phone: "+421900333444")
-    follow_redirect!
     expect(response.body).to include("Dedko", "+421 900 333 444")
-
-    delete call_contact_path(cabin.call_contacts.sole)
-    expect(cabin.call_contacts).to be_empty
   end
 
-  it "explains a wrong, missing or repeated phone" do
-    create(:call_contact, cabin:, phone: "+421900333444")
+  it "warns owners when nobody is listed" do
     sign_in create(:user, :owner)
+    get call_contacts_path
 
-    { "123" => "Telefón musí mať tvar", "+421 " => "Telefón musí byť vyplnený", "0900 333 444" => "Telefón už v zozname je" }.each do |phone, message|
-      post call_contacts_path, params: { call_contact: { name: "Dedko", phone: } }
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include(message)
-    end
+    expect(response.body).to include("rezervovať sa dá bez volania")
   end
 
   describe "booking" do

@@ -1,5 +1,6 @@
-<%# locals: (form:, required: false, autocomplete: "tel", hint: "Nepovinné. Uvidia ho všetci používatelia. Pri zahraničnom čísle prepíš predvoľbu #{HasPhone::PHONE_PREFIX}.") %>
-<%= render "shared/field", form:, attribute: :phone, label: "Telefón", type: :telephone_field, required:, autocomplete:, hint:,
+<%# locals: (form:) %>
+<%= render "shared/field", form:, attribute: :phone, label: "Telefón", type: :telephone_field, autocomplete: "tel",
       value: format_phone(form.object.phone) || "#{HasPhone::PHONE_PREFIX} ",
       data: { controller: "phone", action: "phone#format" },
+      hint: "Nepovinné. Uvidia ho všetci používatelia. Pri zahraničnom čísle prepíš predvoľbu #{HasPhone::PHONE_PREFIX}.",
       error: form.object.errors.full_messages_for(:phone).first %>

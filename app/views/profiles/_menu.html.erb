@@ -32,6 +32,7 @@
     <% end %>
 
     <%= render layout: "profiles/group", locals: { title: "Chata", title_css: "lg:hidden" } do %>
+      <%= render "profiles/row", title: "O chate", hint: "Cesta, voda, kúrenie, odchod", path: guide_sections_path, current: current == :guide %>
       <%= render "profiles/row", title: "Kontakty", hint: "Telefóny na ostatných", path: contacts_path, current: current == :contacts %>
     <% end %>
 

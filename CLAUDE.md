@@ -31,7 +31,7 @@ Invariants every feature must respect (details and open questions in the project
 - Reservations are **auto-confirmed** (first come, first served), **1 to 30 nights**, at most
   2 years ahead (blocks have no night limit).
 - A stay needs a **phone agreement** first: the booker ticks `agreed` after calling one of the `CallContact`s (`agreed_at`). Not
-  for blocks, nor for the contacts themselves, nor while the list is empty. Owners and admins edit it at `/call_contacts`; never put the numbers into the repo.
+  for blocks, nor for the contacts themselves, nor while the list is empty. Owners and admins see it at `/call_contacts`, it changes only in the console; never put the numbers into the repo.
 - **Contacts** (`/contacts`): every signed-in user sees names and phones of people with access, never emails. Admins and pending invitations are left out.
 - Users edit only their own **name, phone and password** (`User#change_password`, needs the current one);
   never their email or role. A new password signs out the other devices, sends an email, has 10+ characters and is not a common one.
@@ -93,6 +93,7 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
 | `Cabin`, `current_cabin` | chata | The cabin; code reaches it via `current_cabin` (#77). |
 | `Photo` | fotka | In the gallery at `/photos`. |
 | `Season` | album | Photos of one season, computed from `taken_on`, never stored. |
+| `GuideSection` | časť (O chate) | One topic about the cabin at `/guide`, written by owners. No passwords, it is saved offline. |
 | board | nástenka | Notes + supplies checklist, at `/board`. |
 | `Note` / `SupplyItem` | poznámka / položka (zásoby) | On the board. Not `Reservation#note`. |
 
@@ -217,7 +218,7 @@ hex values in views. Touch targets ≥ 44 px, text contrast ≥ 4.5:1.
   it identical): change all of them together. Preview at `/404.html`.
 - **Calendar page:** left is the overview (weather, who is there), the middle the calendar, right the detail of what was
   clicked (dates → booking, stay → its detail). Weather days unfold in their own card. From 1280 px all columns end in one line. Under 1280 px the overview goes below the calendar.
-- **Offline (read-only):** `app/views/pwa/service-worker.js` saves the calendar, reservations, board, profile and contacts on opening the app (`READABLE`
+- **Offline (read-only):** `app/views/pwa/service-worker.js` saves the calendar, reservations, board, profile, contacts and the guide on opening the app (`READABLE`
   is an allowlist, never add pages with secrets), network first, wiped on sign-out. `offline_controller` flashes the
   glass, shows the banner and switches forms off. New caching rules mean a new cache version (`PAGES` / `ASSETS`).
 - **Live calendar:** `CalendarSignal` broadcasts "reload the frame", never HTML (colours differ per user). The tab that

@@ -1,0 +1,17 @@
+sk:
+  activerecord:
+    models:
+      guide_section: "Časť"
+    attributes:
+      guide_section:
+        title: "Názov"
+        body: "Text"
+    errors:
+      models:
+        guide_section:
+          attributes:
+            title:
+              blank: "musí byť vyplnený"
+              taken: "už má iná časť"
+            body:
+              blank: "musí byť vyplnený"

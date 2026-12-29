@@ -1,0 +1,18 @@
+<%# locals: (section:) %>
+<% error = section.errors.full_messages_for(:body).first %>
+<%= link_to "‹ O chate", guide_sections_path, class: "flex min-h-11 items-center self-start text-[15px] font-semibold text-accent" %>
+<%= render layout: "shared/card", locals: { class: "flex flex-col gap-4 lg:border-0 lg:p-0" } do %>
+  <h1 class="text-2xl font-bold"><%= section.persisted? ? "Upraviť časť" : "Nová časť" %></h1>
+  <%= form_with model: section, class: "flex flex-col gap-4" do |form| %>
+    <%= render "shared/field", form:, attribute: :title, label: "Názov", required: true, maxlength: 60, autocomplete: "off",
+          error: section.errors.full_messages_for(:title).first %>
+    <div class="flex flex-col gap-1.5">
+      <%= form.label :body, "Text", class: "text-sm font-semibold" %>
+      <%= form.text_area :body, rows: 10, required: true, maxlength: 3000, "aria-invalid": error.present?, "aria-describedby": "guide_section_body_message",
+            class: class_names("rounded-xl bg-surface px-3.5 py-2.5 text-base text-ink focus:outline-2 focus:outline-offset-0 focus:outline-accent",
+                               error ? "border-2 border-danger-ink" : "border border-field") %>
+      <p id="guide_section_body_message" class="<%= class_names("text-xs", error ? "font-medium text-danger-ink" : "text-muted") %>"><%= error || "Uvidia ho všetci používatelia, aj bez internetu. Heslá sem nepíš." %></p>
+    </div>
+    <%= form.submit "Uložiť", class: "#{ui_button_classes(:primary, block: true)} lg:w-auto lg:self-start" %>
+  <% end %>
+<% end %>

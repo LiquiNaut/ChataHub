@@ -31,7 +31,7 @@ RSpec.describe "Profile", type: :request do
     sign_in create(:user, :admin)
 
     { profile_path => "Moje údaje", edit_profile_path => "Moje údaje", edit_password_path => "Zmeniť heslo",
-      calendar_token_path => "Kalendár v telefóne", install_guide_path => "Na ploche telefónu", contacts_path => "Kontakty",
+      calendar_token_path => "Kalendár v telefóne", install_guide_path => "Na ploche telefónu", contacts_path => "Kontakty", guide_sections_path => "O chate",
       new_user_invitation_path => "Pozvať člena", accounts_path => "Ľudia a prístup",
       call_contacts_path => "Komu volať", payment_overview_path => "Prehľad platieb", errors_path => "Chyby v aplikácii" }.each do |path, title|
       get path
