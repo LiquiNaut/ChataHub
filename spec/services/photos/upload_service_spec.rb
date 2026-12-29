@@ -29,6 +29,15 @@ RSpec.describe Photos::UploadService do
     end
   end
 
+  it "keeps the same photo of one user only once" do
+    first = upload("photo.jpg")
+
+    expect(upload("photo.jpg")).to eq(first)
+    expect(upload("no_date.png", "image/png")).not_to eq(first)
+    described_class.new(user: create(:user), file: Rack::Test::UploadedFile.new(file_fixture("photo.jpg"), "image/jpeg")).call
+    expect(Photo.count).to eq(3)
+  end
+
   it "refuses other and broken files and keeps nothing" do
     { "document.jpg" => "Súbor musí byť fotka JPEG, PNG alebo WebP", "broken.jpg" => "Súbor je poškodený a nedá sa otvoriť" }.each do |name, message|
       expect(upload(name).errors.full_messages).to eq([ message ])
