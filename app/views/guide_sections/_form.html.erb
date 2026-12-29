@@ -15,8 +15,4 @@
     </div>
     <%= form.submit "Uložiť", class: "#{ui_button_classes(:primary, block: true)} lg:w-auto lg:self-start" %>
   <% end %>
-  <% if section.persisted? %>
-    <%= button_to "Odstrániť časť", guide_section_path(section), method: :delete, class: "#{ui_button_classes(:danger_outline, block: true)} lg:w-auto",
-          form: { data: { turbo_confirm: "Text sa už nedá vrátiť.", confirm_title: "Odstrániť: #{section.title_in_database}?", confirm_accept: "Odstrániť" } } %>
-  <% end %>
 <% end %>

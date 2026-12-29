@@ -42,7 +42,7 @@ Rails.application.routes.draw do
 
   resources :contacts, only: :index
   resources :guide_sections, path: "guide", except: :show
-  resources :call_contacts, only: %i[index create destroy]
+  resources :call_contacts, only: :index
 
   resource :profile, only: %i[show edit update]
   resource :install_guide, only: :show

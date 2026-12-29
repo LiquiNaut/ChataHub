@@ -1,35 +1,18 @@
 <% content_for :title, "Komu volať · ChataHub" %>
-<% contacts = current_cabin.call_contacts.order(:id) %>
 
 <%= render layout: "profiles/page", locals: { current: :call_contacts, title: "Komu volať", narrow: true } do %>
-  <p class="text-sm text-muted">Pred rezerváciou treba zavolať jednému z týchto ľudí a termín dohodnúť. Čísla uvidia všetci používatelia.</p>
+  <p class="text-sm text-muted">Pred rezerváciou treba zavolať jednému z týchto ľudí a termín dohodnúť. Čísla vidia všetci používatelia.</p>
 
-  <% if contacts.any? %>
+  <% if @call_contacts.any? %>
     <ul class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
-      <% contacts.each do |contact| %>
-        <li class="flex items-center justify-between gap-3 px-4 py-3 md:px-5">
-          <div class="flex min-w-0 flex-col">
-            <span class="font-semibold wrap-anywhere"><%= contact.name %></span>
-            <span class="text-sm text-muted tabular-nums"><%= format_phone(contact.phone) %></span>
-          </div>
-          <%= button_to "Odstrániť", call_contact_path(contact), method: :delete, "aria-label": "Odstrániť: #{contact.name}",
-                class: ui_button_classes(:danger_outline), form_class: "shrink-0",
-                form: { data: { turbo_confirm: (contacts.one? ? "V zozname nikto neostane a rezervovať sa bude dať bez volania." : "Pri rezervácii sa už nebude ponúkať."),
-                                confirm_title: "Odstrániť: #{contact.name}?", confirm_accept: "Odstrániť" } } %>
+      <% @call_contacts.each do |contact| %>
+        <li class="flex flex-col px-4 py-3 md:px-5">
+          <span class="font-semibold wrap-anywhere"><%= contact.name %></span>
+          <span class="text-sm text-muted tabular-nums"><%= format_phone(contact.phone) %></span>
         </li>
       <% end %>
     </ul>
   <% else %>
     <p class="rounded-xl bg-warning px-4 py-3 text-sm font-medium text-warning-ink">Zoznam je prázdny, rezervovať sa dá bez volania.</p>
-  <% end %>
-
-  <%= render layout: "shared/card", locals: { class: "flex flex-col gap-4" } do %>
-    <h2 class="text-base font-bold">Pridať kontakt</h2>
-    <%= form_with model: @call_contact, class: "flex flex-col gap-4" do |form| %>
-      <%= render "shared/field", form:, attribute: :name, label: "Meno", required: true, maxlength: 80, autocomplete: "off",
-            error: @call_contact.errors.full_messages_for(:name).first %>
-      <%= render "shared/phone_field", form:, required: true, autocomplete: "off", hint: "Pri zahraničnom čísle prepíš predvoľbu #{HasPhone::PHONE_PREFIX}." %>
-      <%= form.submit "Pridať", class: "#{ui_button_classes(:primary, block: true)} lg:w-auto lg:self-start" %>
-    <% end %>
   <% end %>
 <% end %>

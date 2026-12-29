@@ -20,6 +20,17 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-29 — Komu volať sa v appke nemení
+**Typ:** Odstránené · **PR:** #228
+
+**Kontext:** Ľudia, ktorým sa pred rezerváciou volá, sa zatiaľ nebudú meniť.
+
+**Rozhodnutie:** Stránka `/call_contacts` je iba na čítanie, bez pridávania aj mazania. Zoznam sa mení v konzole.
+
+**Dôvod:** Mazanie bez pridávania by sa po omyle nedalo v appke vrátiť a rezervovalo by sa bez volania.
+
+**Kedy prehodnotiť:** keď sa ľudia alebo čísla budú meniť.
+
 ## 2026-12-28 — Stránka O chate z častí, ktoré píšu majitelia
 **Typ:** Pridané · **PR:** #228
 

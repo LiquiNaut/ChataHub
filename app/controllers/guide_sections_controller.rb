@@ -25,7 +25,7 @@ class GuideSectionsController < ApplicationController
 
   def destroy
     @section.destroy!
-    redirect_to guide_sections_path, notice: "Časť je odstránená."
+    redirect_to guide_sections_path, notice: "Časť je zmazaná."
   end
 
   private

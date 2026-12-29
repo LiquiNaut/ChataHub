@@ -15,7 +15,7 @@ RSpec.describe "About the cabin", type: :request do
 
     get guide_sections_path
     expect(response.body).to include("Kúrenie", section.body)
-    expect(response.body).not_to include("Upraviť: Kúrenie", new_guide_section_path)
+    expect(response.body).not_to include("Upraviť: Kúrenie", "Zmazať: Kúrenie", new_guide_section_path)
 
     [ -> { get new_guide_section_path }, -> { get edit_guide_section_path(section) } ].each do |request|
       request.call
