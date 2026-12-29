@@ -1,0 +1,19 @@
+#cloud-config
+# Paste into "Cloud config" when creating the server
+package_update: true
+package_upgrade: true
+packages: [ unattended-upgrades ]
+write_files:
+  - path: /etc/ssh/sshd_config.d/10-keys-only.conf
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin prohibit-password
+  - path: /etc/apt/apt.conf.d/52-automatic
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      Unattended-Upgrade::Automatic-Reboot "true";
+      Unattended-Upgrade::Automatic-Reboot-Time "04:00";
+runcmd:
+  - systemctl restart ssh

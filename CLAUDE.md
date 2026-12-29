@@ -270,7 +270,9 @@ balance for owners) wait for an agreement with the owners; statistics were dropp
 - App code lives in WSL2 filesystem (`~/projects/chatahub`), NOT in `/mnt/c/` — critical for
   I/O performance
 - VSCode + Remote WSL as primary editor
-- Dockerfile uses `ruby:4.0.10-alpine`; if native gem build issues arise, switch to
+- Dockerfile has two targets: `dev` (compose) and `production` (Kamal, `config/deploy.yml`). Server settings are only in
+  `.env.production`, never in the repo; run Kamal as `just kamal …`, guide in `docs/deploy.md`
+- It uses `ruby:4.0.10-alpine`; if native gem build issues arise, switch to
   `ruby:4.0.10-slim` (Debian-based)
 
 ## Mobile Strategy

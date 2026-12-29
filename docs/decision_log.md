@@ -20,6 +20,24 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 
 ---
 
+## 2026-12-29 — Produkčný obraz a Kamal
+**Typ:** Rozhodnuté · **PR:** #PRNUM (issue #235)
+
+**Kontext:** Príprava prvého deployu (#126). Doterajší obraz obsahoval vývojárske gemy a bežal ako root.
+
+**Rozhodnutie:**
+- Jeden `Dockerfile`, dva ciele: `dev` pre `compose.yml` a `production` pre Kamal (bez vývojárskych gemov, beží ako `rails`, zapisuje iba do `log`, `storage` a `tmp`).
+- Web, Sidekiq, Postgres a Redis sú na jednom serveri. Databáza a Redis nemajú otvorený port, vidí ich iba appka.
+- Obraz ide na server cez **dočasný lokálny register Kamalu**, nie cez `ghcr.io`: netreba ďalší účet ani token.
+- Adresa servera, doména a tajomstvá sú iba v `.env.production` mimo repozitára. Namiesto `RAILS_MASTER_KEY` sa používa `SECRET_KEY_BASE`,
+  lebo kľúč k `credentials.yml.enc` nemáme a nič v ňom nepotrebujeme.
+- Doména má iba A záznam, bez IPv6: cez Docker by všetci návštevníci s IPv6 mali jednu spoločnú adresu a spoločný limit prihlásení.
+- Kontrola `Client-IP` v Rails je vypnutá. Skutočnú adresu nastavuje kamal-proxy, vymyslená hlavička iba vyvolávala chybu 500.
+
+**Dôvod:** Overené lokálne za skutočným kamal-proxy: podvrhnutá `X-Forwarded-For` limit prihlásenia neobíde a požiadavka nad 25 MB sa odmietne.
+Appka, Sidekiq, databáza a Redis spolu zaberú asi 460 MB, na CX23 to stačí.
+**Kedy prehodnotiť:** pri automatickom deployi (#123), ak by lokálny register v GitHub Actions nestačil.
+
 ## 2026-12-29 — Aktualizácia knižníc pred prvým deployom
 **Typ:** Rozhodnuté · **PR:** #234
 

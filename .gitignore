@@ -9,8 +9,9 @@
 
 # Ignore all environment files.
 /.env*
-# ...but keep the committed template.
+# ...but keep the committed templates.
 !/.env.example
+!/.env.production.example
 
 # Ignore all logfiles and tempfiles.
 /log/*

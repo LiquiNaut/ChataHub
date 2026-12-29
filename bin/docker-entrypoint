@@ -1,14 +1,8 @@
-#!/bin/bash -e
+#!/bin/sh -e
 
-# Enable jemalloc for reduced memory usage and latency.
-if [ -z "${LD_PRELOAD+x}" ]; then
-    LD_PRELOAD=$(find /usr/lib -name libjemalloc.so.2 -print -quit)
-    export LD_PRELOAD
-fi
+# Only the web migrates, not Sidekiq
+case "$*" in
+  *"rails server"*) ./bin/rails db:prepare ;;
+esac
 
-# If running the rails server then create or migrate existing database
-if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
-  ./bin/rails db:prepare
-fi
-
-exec "${@}"
+exec "$@"

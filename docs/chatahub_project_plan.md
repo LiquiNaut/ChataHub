@@ -20,7 +20,7 @@ Ukázať schopnosť navrhnúť, implementovať a nasadiť produkčne pripravenú
 | **Frontend**        | Hotwire (Turbo + Stimulus) + Tailwind CSS    |
 | **UI Components**   | Flowbite + TailwindUI                        |
 | **Database**        | PostgreSQL (primárna) + Redis (cache/jobs)   |
-| **Deploy**          | Kamal + Docker (na Fly.io alebo Railway)     |
+| **Deploy**          | Kamal + Docker na Hetzneri (`docs/deploy.md`) |
 | **Storage**         | ActiveStorage na disku servera               |
 | **Auth**            | Devise + Pundit (autorizácia)                |
 | **Jobs**            | Sidekiq (notifikácie, cleanup)               |
@@ -289,15 +289,7 @@ FROM ruby:4.0.10-alpine AS runner
 ```
 
 ### **Kamal Configuration**
-```yaml
-# deploy.yml
-service: chatahub
-image: chatahub
-servers:
-  - your-server.com
-registry:
-  server: ghcr.io
-```
+Nastavenie je v `config/deploy.yml`, postup v `docs/deploy.md`.
 
 ### **CI/CD Pipeline**
 - **CI** (`.github/workflows/ci.yml`, beží) – pri každom PR a pushi na `master`: Brakeman,
