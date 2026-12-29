@@ -164,6 +164,7 @@ One meaning per term. Code uses the English term, UI and Slovak docs the Slovak 
   major-version bumps read the changelog and verify in the container (`just upd`, `just test`, boot
   `/up`). Watch for dependencies a bump silently drops from `Gemfile.lock`, and for **transitive
   major bumps** in the lockfile diff (e.g. #60 pulled `json` 2 → 3 and broke session cookies, #96).
+  Specs only imitate Stripe: after a `stripe` bump create a real test-mode session too.
 - **Dependabot version updates are off** until release (#107) — only security PRs arrive. So when
   `scan_ruby` fails because a new Brakeman is out (`--ensure-latest`), bump it by hand:
   `bundle update brakeman --conservative`. Re-enable `dependabot.yml` before the first deploy (M7).
