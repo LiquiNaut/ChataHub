@@ -21,7 +21,7 @@ pridaj nový záznam (starý nemaž ani neprepisuj).
 ---
 
 ## 2026-12-29 — Produkčný obraz a Kamal
-**Typ:** Rozhodnuté · **PR:** #PRNUM (issue #235)
+**Typ:** Rozhodnuté · **PR:** #236 (issue #235)
 
 **Kontext:** Príprava prvého deployu (#126). Doterajší obraz obsahoval vývojárske gemy a bežal ako root.
 
