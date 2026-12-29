@@ -79,6 +79,9 @@ RSpec.describe "Photo gallery" do
 
       go_online
       expect(page).to have_text("Nahrané fotky: 0 z 2.\nPrihlásenie vypršalo.")
+      # Time enough to leave for the sign-in page
+      sleep 1
+      expect(page).to have_text("Prihlásenie vypršalo.")
     end
 
     it "asks before leaving" do

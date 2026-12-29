@@ -27,12 +27,14 @@ export default class extends Controller {
     const files = [...this.inputTarget.files]
     const problems = []
     let saved = 0
+    let signedOut = false
     this.start()
 
     for (const [index, file] of files.entries()) {
       const error = await this.deliver(file, index, files.length)
       if (!this.uploading) return
       if (error === SIGNED_OUT) {
+        signedOut = true
         problems.push("Prihlásenie vypršalo. Prihlás sa a vyber zvyšné fotky znova.")
         break
       }
@@ -43,7 +45,8 @@ export default class extends Controller {
     this.inputTarget.value = ""
     this.inputTarget.disabled = false
     this.statusTarget.textContent = [`Nahrané fotky: ${saved} z ${files.length}.`, ...problems].join("\n")
-    this.showGallery()
+    // It would leave for the sign-in page
+    if (!signedOut) this.showGallery()
   }
 
   start() {

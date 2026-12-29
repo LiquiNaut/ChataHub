@@ -23,6 +23,13 @@ RSpec.describe CalendarSignal do
     })
   end
 
+  it "names the request, so its own tab stays as it is" do
+    stay
+    expect { Turbo.with_request_id("abc") { stay.cancel! } }.to(
+      have_broadcasted_to("calendar").from_channel(Turbo::StreamsChannel).with { |html| expect(html).to include('request-id="abc"') }
+    )
+  end
+
   it "never breaks a booking when Redis is down" do
     allow(ActionCable.server).to receive(:broadcast).and_raise(Redis::CannotConnectError)
     expect(Rails.error).to receive(:report).with(Redis::CannotConnectError, any_args)
