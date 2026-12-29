@@ -35,6 +35,20 @@ RSpec.describe "Live calendar" do
     expect(page.evaluate_script("window.samePage")).to be(true)
   end
 
+  it "stays as it is in the tab that booked" do
+    open_calendar
+    page.execute_script(<<~JS)
+      window.reloads = 0
+      window.addEventListener("turbo:before-fetch-request", ({ target }) => { if (target.id === "calendar") window.reloads++ })
+    JS
+    pick month + 9
+    pick month + 12
+    within("#booking") { click_button "Rezervovať" }
+
+    expect(page).to have_text("Rezervácia je potvrdená.")
+    expect(page.evaluate_script("window.reloads")).to eq(0)
+  end
+
   it "keeps the picked dates and the form when other dates change" do
     open_calendar
     pick month + 9
